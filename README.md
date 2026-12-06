@@ -8,8 +8,8 @@ The project itself is in `"godot-cpp-template/project"` and any CPP code is in `
 
 # Requirements
 
-## scons 
-To compile CPP and implement it into GoDot, "scons" will be needed which I beleive is a python build tool, isntalled through `pip install scons`.
+## scons through Python
+To compile CPP and implement it into GoDot, "scons" will be needed which is a python build tool, isntalled through `pip install scons`. Which means you need to have Python isntalled as well.
 
 Before you do anything, type `scons` in the terminal in the `"godot-cpp-template"` directory.
 
