@@ -1,3 +1,4 @@
-[submodule "godot-cpp-template"]
-	path = godot-cpp-template
-	url = https://github.com/godotengine/godot-cpp-template.git
+[submodule "godot-cpp-template/godot-cpp"]
+	path = godot-cpp-template/godot-cpp
+	url = https://github.com/godotengine/godot-cpp.git
+	branch = 4.5
