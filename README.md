@@ -14,3 +14,7 @@ After cloning the repository, type `scons` in the terminal in the `"AttroneyPlea
 ## initialize module
 If you encounter an error with `scons` or open any C++ file in the `"godot-cpp-template/src"` where any `#include` has an unrecognized path, do `git submodule update --init --recursive` on the same `"AttroneyPlease/godot-cpp-template"` directory before trying `scons` again.
 
+# Modifying and adding C++ files that that are not on the surface src folder.
+Before you go ahead with adding or changing any C++ files inside `"AttroneyPlease/godot-cpp-template/src/AnotherFolder"` to organize each code or other purposes, make sure that the directory that you are modifying in is included in the SConstruct file. 
+
+In the SConstruct file, look for the `sources = Glob("src/*.cpp")` (Line 41 as of recently) and make sure to add `sources.extend(Glob("src/NewFolderName/*.cpp"))` to let `scons` compile your C++ code.
