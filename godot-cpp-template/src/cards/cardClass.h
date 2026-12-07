@@ -1,0 +1,26 @@
+#pragma once
+
+#include "godot_cpp/classes/wrapped.hpp"
+#include "godot_cpp/variant/variant.hpp"
+#include <godot_cpp/classes/sprite2d.hpp>
+
+using namespace godot;
+
+class Card : public Sprite2D {
+	GDCLASS(Card, Sprite2D)
+
+private:
+	double time_passed;
+	double speed;
+	int testValue;
+
+protected:
+	static void _bind_methods();
+
+public:
+	Card();
+	~Card() override = default;
+
+	void _process(double delta) override;
+	void testMethod();
+};

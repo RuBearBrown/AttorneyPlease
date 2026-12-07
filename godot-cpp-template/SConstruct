@@ -39,6 +39,7 @@ env = SConscript("godot-cpp/SConstruct", {"api_version": 4.3, "env": env, "custo
 
 env.Append(CPPPATH=["src/"])
 sources = Glob("src/*.cpp")
+sources.extend(Glob("src/cards/*.cpp"))
 
 if env["target"] in ["editor", "template_debug"]:
     try:
