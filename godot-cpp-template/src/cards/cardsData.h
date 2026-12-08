@@ -1,5 +1,7 @@
+//cardData.h
 #include <string>
-#include <godot.hpp>
+#include <godot_cpp/godot.hpp>
+#include <godot_cpp/variant/string.hpp>
 
 using namespace std;
 
@@ -83,7 +85,7 @@ struct Evidence {
 						break;
 					case 2: //Letter C
 						evidence_id = C * Tes;
-						textureDir = "./image_assets/T_Confession.png";
+						textureDir = "res://image_assets/T_Confession.png";
 						break;
 					case 3: //Letter D
 						evidence_id = D * Tes;

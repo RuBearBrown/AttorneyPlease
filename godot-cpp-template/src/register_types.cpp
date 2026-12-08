@@ -7,6 +7,7 @@
 #include <godot_cpp/godot.hpp>
 
 #include "cards/cardClass.h"
+#include "cards/dealerClass.h"
 
 using namespace godot;
 
@@ -16,6 +17,7 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level)
 		return;
 	}
 	GDREGISTER_CLASS(Card);
+	GDREGISTER_CLASS(Dealer);
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {

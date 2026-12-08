@@ -1,0 +1,2 @@
+C:\Users\acade\Desktop\Programming\GoDot\Godot_v4.7.2-stable_win64_console.exe" --editor --verbose --path "C:\Users\acade\Documents\Academic Documents\YEAR 2\Sem 1\CMSC 123\FINAL PROJECT\AttorneyPlease\godot-cpp-template\project"
+For running the Project
