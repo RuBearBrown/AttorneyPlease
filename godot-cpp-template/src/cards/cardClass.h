@@ -1,7 +1,7 @@
 #pragma once
 
+#include "cardsData.h"
 #include "godot_cpp/classes/wrapped.hpp"
-#include "godot_cpp/variant/variant.hpp"
 #include <godot_cpp/classes/sprite2d.hpp>
 
 using namespace godot;
@@ -10,6 +10,8 @@ class Card : public Sprite2D {
 	GDCLASS(Card, Sprite2D)
 
 private:
+	Evidence *evi;
+	Texture2D texture;
 	double time_passed;
 	double speed;
 	int testValue;
@@ -23,4 +25,5 @@ public:
 
 	void _process(double delta) override;
 	void testMethod();
+	Evidence setEvi(EvidenceType evi_type, int evi_let);
 };

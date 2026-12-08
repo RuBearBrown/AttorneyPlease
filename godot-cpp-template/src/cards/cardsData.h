@@ -1,4 +1,6 @@
-#include <iostream>
+#include <string>
+#include <godot.hpp>
+
 using namespace std;
 
 enum class EvidenceType {
@@ -40,36 +42,172 @@ enum EvidenceName : int {
 	Criminal_Record, // 22
 	Deleted_Messages, // 23
 	Evasive_Behavior, // 24
-    Count, // 25
+	Count, // 25
 };
 
 struct Evidence {
-	EvidenceType evidence_type;
-	EvidenceName evidence_name;
-	int evidence_id;
+	EvidenceType evidence_type; //Testimonial, Documentary, Physical, Forensic or Circumstancial
+	EvidenceName evidence_name; //Actual name, to be determined.
+	int evidence_letter; //A B C D or E
+	int evidence_id; //Primes for category.
+	godot::String textureDir;
 
-	Evidence(EvidenceType evi_type, int evi_id) {
+	int A, B, C, D, E, Tes, Doc, Phy, For, Cir;
+
+	Evidence(EvidenceType evi_type, int evi_let /* 0 to 4 */) {
+		A = 2;
+		B = 3;
+		C = 5;
+		D = 7;
+		E = 11;
+		Tes = 13;
+		Doc = 17;
+		Phy = 19;
+		For = 23;
+		Cir = 29;
+
 		evidence_type = evi_type;
+		evidence_letter = evi_let;
 
 		switch (evi_type) {
 			case EvidenceType::Testimonial:
-				evidence_name = EvidenceName{ (5 * 0) + evi_id };
+				evidence_name = EvidenceName{ (5 * 0) + evi_let };
+				switch (evi_let) {
+					case 0: //Letter A
+						evidence_id = A * Tes;
+						textureDir = "";
+						break;
+					case 1: //Letter B
+						evidence_id = B * Tes;
+						textureDir = "";
+						break;
+					case 2: //Letter C
+						evidence_id = C * Tes;
+						textureDir = "./image_assets/T_Confession.png";
+						break;
+					case 3: //Letter D
+						evidence_id = D * Tes;
+						textureDir = "";
+						break;
+					case 4: //Letter E
+						evidence_id = E * Tes;
+						textureDir = "";
+						break;
+					default:
+						break;
+				}
 				break;
 
 			case EvidenceType::Documentary:
-				evidence_name = EvidenceName{ (5 * 1) + evi_id };
+				evidence_name = EvidenceName{ (5 * 1) + evi_let };
+				switch (evi_let) {
+					case 0: //Letter A
+						evidence_id = A * Doc;
+						textureDir = "";
+						break;
+					case 1: //Letter B
+						evidence_id = B * Doc;
+						textureDir = "";
+						break;
+					case 2: //Letter C
+						evidence_id = C * Doc;
+						textureDir = "";
+						break;
+					case 3: //Letter D
+						evidence_id = D * Doc;
+						textureDir = "";
+						break;
+					case 4: //Letter E
+						evidence_id = E * Doc;
+						textureDir = "";
+						break;
+					default:
+						break;
+				}
 				break;
 
 			case EvidenceType::Physical:
-				evidence_name = EvidenceName{ (5 * 2) + evi_id };
+				evidence_name = EvidenceName{ (5 * 2) + evi_let };
+				switch (evi_let) {
+					case 0: //Letter A
+						evidence_id = A * Phy;
+						textureDir = "";
+						break;
+					case 1: //Letter B
+						evidence_id = B * Phy;
+						textureDir = "";
+						break;
+					case 2: //Letter C
+						evidence_id = C * Phy;
+						textureDir = "";
+						break;
+					case 3: //Letter D
+						evidence_id = D * Phy;
+						textureDir = "";
+						break;
+					case 4: //Letter E
+						evidence_id = E * Phy;
+						textureDir = "";
+						break;
+					default:
+						break;
+				}
 				break;
 
 			case EvidenceType::Forensic:
-				evidence_name = EvidenceName{ (5 * 3) + evi_id };
+				evidence_name = EvidenceName{ (5 * 3) + evi_let };
+				switch (evi_let) {
+					case 0: //Letter A
+						evidence_id = A * For;
+						textureDir = "";
+						break;
+					case 1: //Letter B
+						evidence_id = B * For;
+						textureDir = "";
+						break;
+					case 2: //Letter C
+						evidence_id = C * For;
+						textureDir = "";
+						break;
+					case 3: //Letter D
+						evidence_id = D * For;
+						textureDir = "";
+						break;
+					case 4: //Letter E
+						evidence_id = E * For;
+						textureDir = "";
+						break;
+					default:
+						break;
+				}
 				break;
 
 			case EvidenceType::Circumstancial:
-				evidence_name = EvidenceName{ (5 * 4) + evi_id };
+				evidence_name = EvidenceName{ (5 * 4) + evi_let };
+				switch (evi_let) {
+					case 0: //Letter A
+						evidence_id = A * Cir;
+						textureDir = "";
+						break;
+					case 1: //Letter B
+						evidence_id = B * Cir;
+						textureDir = "";
+						break;
+					case 2: //Letter C
+						evidence_id = C * Cir;
+						textureDir = "";
+						break;
+					case 3: //Letter D
+						evidence_id = D * Cir;
+						textureDir = "";
+						break;
+					case 4: //Letter E
+						evidence_id = E * Cir;
+						textureDir = "";
+						break;
+					default:
+						break;
+				}
 				break;
 
 			default:

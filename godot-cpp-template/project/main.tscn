@@ -1,3 +1,6 @@
 [gd_scene format=3 uid="uid://bwl46plhuf5ym"]
 
 [node name="Node2D" type="Node2D" unique_id=3405726]
+
+[node name="Card" type="Card" parent="." unique_id=1701301502]
+position = Vector2(10, 20)

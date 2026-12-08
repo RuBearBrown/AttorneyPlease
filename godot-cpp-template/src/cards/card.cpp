@@ -1,4 +1,5 @@
 #include "cardClass.h"
+#include <godot_cpp/classes/resource_loader.hpp>
 
 void Card::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("testMethod"), &Card::testMethod);
@@ -22,4 +23,11 @@ void Card::_process(double delta) {
 
 void Card::testMethod() {
     print_line("This is a test method");
+}
+
+Evidence Card::setEvi(EvidenceType evi_type, int evi_let) {
+    ResourceLoader*rs_ldr = new ResourceLoader();
+
+    evi = new Evidence(evi_type, evi_let);
+    auto texture = rs_ldr->load(evi->textureDir);
 }
