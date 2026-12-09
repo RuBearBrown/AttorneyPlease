@@ -1,0 +1,200 @@
+[gd_scene format=3 uid="uid://b5fwevxiqux3g"]
+
+[sub_resource type="GDScript" id="GDScript_fi0y5"]
+script/source = "extends Control
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	$VBoxContainer/Panel/Label.text = GameState.selected_court
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+
+func _on_start_pressed() -> void:
+	print(\"START\")
+
+
+func _on_shop_pressed() -> void:
+	print(\"SHOP\")
+
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file(\"res://Scenes/choose_diff.tscn\")
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yyh2q"]
+bg_color = Color(0.9262248, 0.92622477, 0.92622477, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fi0y5"]
+bg_color = Color(0.28191885, 0.2819192, 0.2819198, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sdw7l"]
+bg_color = Color(0.380189, 0.380189, 0.38018888, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u87ml"]
+bg_color = Color(0.9262248, 0.92622477, 0.92622477, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xarxi"]
+bg_color = Color(0.67700064, 0.12025573, 0.12730196, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="Court" type="Control" unique_id=1465123477]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_fi0y5")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=768135750]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -576.0
+offset_top = -321.0
+offset_right = 576.0
+offset_bottom = 324.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="VBoxContainer" unique_id=2031612162]
+custom_minimum_size = Vector2(1000, 600)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/Panel" unique_id=2008219747]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -83.0
+offset_top = -244.0
+offset_right = 83.0
+offset_bottom = -204.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 29
+text = "CITY COURT"
+
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer/Panel" unique_id=1177809388]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -332.5
+offset_top = -153.0
+offset_right = 332.5
+offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 450
+theme_override_constants/v_separation = 15
+columns = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/Panel/GridContainer" unique_id=1049515169]
+layout_mode = 2
+text = "Round:
+	1
+"
+horizontal_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer/Panel/GridContainer" unique_id=2131927180]
+layout_mode = 2
+text = "Targe Score:
+100"
+horizontal_alignment = 1
+
+[node name="Label3" type="Label" parent="VBoxContainer/Panel/GridContainer" unique_id=1159817580]
+layout_mode = 2
+text = "Money:
+0"
+horizontal_alignment = 1
+
+[node name="Label4" type="Label" parent="VBoxContainer/Panel/GridContainer" unique_id=937330272]
+layout_mode = 2
+text = "Jokers:
+None"
+horizontal_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Panel" unique_id=1037045420]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -61.5
+offset_top = 57.5
+offset_right = 61.5
+offset_bottom = 150.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Button" type="Button" parent="VBoxContainer/Panel/VBoxContainer" unique_id=642212431]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.077628665, 0.07762893, 0.077628724, 1)
+theme_override_colors/font_pressed_color = Color(0.08701607, 0.08701607, 0.08701607, 1)
+theme_override_colors/font_hover_color = Color(0.08078321, 0.080783345, 0.08078361, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_yyh2q")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fi0y5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sdw7l")
+text = "Start"
+
+[node name="Button2" type="Button" parent="VBoxContainer/Panel/VBoxContainer" unique_id=2057394317]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.077628665, 0.07762893, 0.077628724, 1)
+theme_override_colors/font_pressed_color = Color(0.08701607, 0.08701607, 0.08701607, 1)
+theme_override_colors/font_hover_color = Color(0.08078321, 0.080783345, 0.08078361, 1)
+theme_override_colors/font_disabled_color = Color(0.014275181, 0.014275239, 0.0142751895, 0.5019608)
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fi0y5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sdw7l")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_xarxi")
+disabled = true
+text = "Shop"
+
+[node name="Button3" type="Button" parent="VBoxContainer/Panel/VBoxContainer" unique_id=1755950181]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.077628665, 0.07762893, 0.077628724, 1)
+theme_override_colors/font_pressed_color = Color(0.08701607, 0.08701607, 0.08701607, 1)
+theme_override_colors/font_hover_color = Color(0.08078321, 0.080783345, 0.08078361, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fi0y5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sdw7l")
+text = "Back
+"
+
+[connection signal="pressed" from="VBoxContainer/Panel/VBoxContainer/Button" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="VBoxContainer/Panel/VBoxContainer/Button2" to="." method="_on_shop_pressed"]
+[connection signal="pressed" from="VBoxContainer/Panel/VBoxContainer/Button3" to="." method="_on_back_pressed"]
