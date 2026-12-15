@@ -215,6 +215,7 @@ struct Evidence {
 				break;
 
 			default:
+				evidence_id = 0;
 				break;
 		}
 	}

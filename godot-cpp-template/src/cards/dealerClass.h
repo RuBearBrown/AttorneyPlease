@@ -31,6 +31,8 @@ public:
 	void generateCard();
 	void clearCard();
 
-	void shuffleCards(int max, Card ** arr);
+	Card ** initializeCardArr(int max);
+
+	Card ** shuffleCards(int max, Card ** arr);
 	void displayCardInfo(int max, Card** arr);
 };

@@ -38,6 +38,16 @@ void Card::setEvi(EvidenceType evi_type, int evi_let) {
 	set_texture(texture);
 }
 
+void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
+	evi = memnew(Evidence(evi_type, EvidenceName::NameCount));
+
+	godot::String tempPath;
+	tempPath = "res://icon.svg";
+
+	auto texture = ResourceLoader::get_singleton()->load(tempPath);
+	set_texture(texture);
+}
+
 void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) {
 	switch (evi_type) {
 		case 0:
@@ -62,7 +72,7 @@ void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) {
 	}
 }
 
-Evidence* Card::getEvi() {
+Evidence *Card::getEvi() {
 	return evi;
 }
 
@@ -70,4 +80,6 @@ Card::Card() {
 	testValue = 10;
 	time_passed = 0.0;
 	speed = 1.0;
+
+	evi = memnew(Evidence(EvidenceType::TypeCount, EvidenceName::NameCount));
 }
