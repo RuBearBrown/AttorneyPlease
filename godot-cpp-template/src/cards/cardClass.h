@@ -30,4 +30,6 @@ public:
 
 	void testMethod();
 	void setEvi(EvidenceType evi_type, int evi_let);
+	void setEvi(int evi_type, int evi_let);
+	Evidence* getEvi();
 };

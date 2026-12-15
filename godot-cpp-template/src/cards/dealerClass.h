@@ -10,9 +10,12 @@ class Dealer: public Node2D {
 	GDCLASS(Dealer, Node2D)
 
 private:
-    Card *discard;
-    Card *hand;
-    Card *deck;
+    Card **discard; //Array of Card pointers.
+	int discardSize;
+    Card **hand; 
+	int handSize;
+    Card **deck;
+	int deckSize;
 
 
 protected:
@@ -25,5 +28,9 @@ public:
 	void _process(double delta) override;
 	void _ready() override;
 
-    void testAddCard(Card *testCard);
+	void generateCard();
+	void clearCard();
+
+	void shuffleCards(int max, Card ** arr);
+	void displayCardInfo(int max, Card** arr);
 };

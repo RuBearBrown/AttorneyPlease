@@ -5,12 +5,13 @@
 
 using namespace std;
 
-enum class EvidenceType {
+enum EvidenceType : int {
 	Testimonial,
 	Documentary,
 	Physical,
 	Forensic,
-	Circumstancial
+	Circumstancial,
+	TypeCount, //For counting and as "Uninitialized" type.
 };
 
 enum EvidenceName : int {
@@ -44,7 +45,8 @@ enum EvidenceName : int {
 	Criminal_Record, // 22
 	Deleted_Messages, // 23
 	Evasive_Behavior, // 24
-	Count, // 25
+	////For counting and as "Uninitialized" type.
+	NameCount, // 25
 };
 
 struct Evidence {
@@ -215,5 +217,15 @@ struct Evidence {
 			default:
 				break;
 		}
+	}
+	
+	EvidenceType getEviType() {
+		return evidence_type;
+	}
+	EvidenceName getEviName() {
+		return evidence_name;
+	}
+	int getEviId() {
+		return evidence_id;
 	}
 };

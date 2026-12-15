@@ -25,11 +25,45 @@ void Card::testMethod() {
 
 // ==================== Game Loop ====================//
 
-
 void Card::setEvi(EvidenceType evi_type, int evi_let) {
 	evi = memnew(Evidence(evi_type, evi_let));
-	auto texture = ResourceLoader::get_singleton()->load(evi->textureDir);
-    set_texture(texture);
+
+	godot::String tempPath;
+	if (evi->textureDir != "") {
+		tempPath = evi->textureDir;
+	} else {
+		tempPath = "res://icon.svg";
+	}
+	auto texture = ResourceLoader::get_singleton()->load(tempPath);
+	set_texture(texture);
+}
+
+void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) {
+	switch (evi_type) {
+		case 0:
+			setEvi(EvidenceType::Testimonial, evi_let);
+			break;
+		case 1:
+			setEvi(EvidenceType::Documentary, evi_let);
+			break;
+		case 2:
+			setEvi(EvidenceType::Physical, evi_let);
+			break;
+		case 3:
+			setEvi(EvidenceType::Forensic, evi_let);
+			break;
+		case 4:
+			setEvi(EvidenceType::Circumstancial, evi_let);
+			break;
+
+		default:
+
+			break;
+	}
+}
+
+Evidence* Card::getEvi() {
+	return evi;
 }
 
 Card::Card() {

@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bwl46plhuf5ym"]
 
-[node name="Node2D" type="Node2D" unique_id=432795475]
+[node name="Node2D" type="Node2D" unique_id=992939481]
 
-[node name="Dealer" type="Dealer" parent="." unique_id=1419833987]
-position = Vector2(160, 75)
+[node name="Dealer" type="Dealer" parent="." unique_id=1639305855]
