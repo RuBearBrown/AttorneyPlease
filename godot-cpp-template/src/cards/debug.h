@@ -1,4 +1,10 @@
 bool debug = false;
-void setDebugTo(bool stat) {
-    debug = stat;
+bool drawCardDebug = false;
+
+void setAllTo(bool stat) {
+    debug = drawCardDebug = stat;
+}
+
+void setThisTo(bool *debugStat, bool stat) {
+    *debugStat = stat;
 }
