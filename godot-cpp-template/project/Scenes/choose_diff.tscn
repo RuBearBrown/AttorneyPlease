@@ -1,0 +1,221 @@
+[gd_scene format=3 uid="uid://bk6ubnmg2um47"]
+
+[sub_resource type="GDScript" id="GDScript_fv7le"]
+script/source = "extends Control
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file(\"res://Scenes/main_menu.tscn\")
+
+
+func _on_Ccourt_pressed() -> void:
+	GameState.selected_court = \"City Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+
+
+func _on_Hcourt_pressed() -> void:
+	GameState.selected_court = \"High Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+
+
+func _on_Scourt_pressed() -> void:
+	GameState.selected_court = \"Supreme Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u87ml"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fv7le"]
+bg_color = Color(0.2065543, 0.2065543, 0.20655426, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tux0o"]
+bg_color = Color(0.38321832, 0.38321835, 0.38321832, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mopeh"]
+bg_color = Color(0.2065543, 0.2065543, 0.20655426, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xk70s"]
+bg_color = Color(0.38321832, 0.38321835, 0.38321832, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eyvs7"]
+bg_color = Color(0.2065543, 0.2065543, 0.20655426, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ola7y"]
+bg_color = Color(0.38321832, 0.38321835, 0.38321832, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gl0fa"]
+bg_color = Color(0.2065543, 0.2065543, 0.20655426, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8w3f2"]
+bg_color = Color(0.38321832, 0.38321835, 0.38321832, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[node name="ChooseDiff" type="Control" unique_id=683894137]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_fv7le")
+
+[node name="Label" type="Label" parent="." unique_id=1211350879]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -86.0
+offset_top = -259.5
+offset_right = 86.0
+offset_bottom = -236.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 30
+text = "CHOOSE YOUR COURT"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1101762137]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -124.0
+offset_right = 150.0
+offset_bottom = 124.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 41
+
+[node name="Ccourt" type="Button" parent="VBoxContainer" unique_id=1581156601]
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(6.180691e-05, 6.180692e-05, 6.180691e-05, 1)
+theme_override_colors/font_pressed_color = Color(0.022979883, 0.022979883, 0.022979883, 1)
+theme_override_colors/font_hover_color = Color(0.005198896, 0.0051989057, 0.0051989323, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fv7le")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tux0o")
+text = "City Court"
+
+[node name="Hcourt" type="Button" parent="VBoxContainer" unique_id=704643516]
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(6.180691e-05, 6.180692e-05, 6.180691e-05, 1)
+theme_override_colors/font_pressed_color = Color(0.07123137, 0.07123139, 0.07123137, 1)
+theme_override_colors/font_hover_color = Color(0.051096, 0.051096126, 0.05109632, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_mopeh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_xk70s")
+text = "High Court"
+
+[node name="Scourt" type="Button" parent="VBoxContainer" unique_id=1808224628]
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(6.180691e-05, 6.180692e-05, 6.180691e-05, 1)
+theme_override_colors/font_pressed_color = Color(0.054573774, 0.054573774, 0.05457376, 1)
+theme_override_colors/font_hover_color = Color(0.054573663, 0.054573804, 0.05457399, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_eyvs7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ola7y")
+text = "Supreme Court"
+
+[node name="Back" type="Button" parent="." unique_id=2014648948]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -22.5
+offset_top = 217.5
+offset_right = 22.5
+offset_bottom = 248.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.054573618, 0.054573856, 0.0545737, 1)
+theme_override_colors/font_pressed_color = Color(0.083911665, 0.083911665, 0.083911665, 1)
+theme_override_colors/font_hover_color = Color(0.083911575, 0.08391168, 0.08391195, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_gl0fa")
+theme_override_styles/hover = SubResource("StyleBoxFlat_8w3f2")
+text = "Back"
+
+[connection signal="pressed" from="VBoxContainer/Ccourt" to="." method="_on_Ccourt_pressed"]
+[connection signal="pressed" from="VBoxContainer/Hcourt" to="." method="_on_Hcourt_pressed"]
+[connection signal="pressed" from="VBoxContainer/Scourt" to="." method="_on_Scourt_pressed"]
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
