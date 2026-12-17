@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://du8ombmm8dx6d"]
 
+[ext_resource type="Script" path="res://Scenes/hand.gd" id="HandScript"]
 [ext_resource type="PackedScene" path="res://Scenes/card.tscn" id="Card"]
 
 [sub_resource type="GDScript" id="GameFlow"]
@@ -23,7 +24,6 @@ script/source = "extends Control
 @onready var gavel: Node2D = $Board/Statistics/Gavel
 @onready var result: Label = $Board/Statistics/HandTotal
 @onready var current: Label = $Board/Statistics/CurrentScore/Contents/Value
-@onready var play: Button = $Board/Actions/PlayHand
 @onready var ink: StyleBoxFlat = ring.get_theme_stylebox(\"panel\")
 
 
@@ -31,7 +31,6 @@ func _ready() -> void:
 	var boss: Label = $Board/Statistics/Round
 	boss.visible = GameState.round_index == GameState.ROUNDS.size() - 1
 	boss.text = boss_names.get(GameState.selected_court, \"\") if boss.visible else \"\"
-	play.pressed.connect(_preview_hand)
 	_set_factors(preview_score, preview_multiplier)
 
 	var title: Label = $Board/Statistics/CourtName
@@ -52,11 +51,10 @@ func _set_factors(points: int, multiplier: int) -> void:
 
 func _preview_hand() -> void:
 	var award := preview_score * preview_multiplier
-	show_hand_result(preview_hand, preview_score, preview_multiplier, award, current.text.to_int() + award)
+	await show_hand_result(preview_hand, preview_score, preview_multiplier, award, current.text.to_int() + award)
 
 
 func show_hand_result(hand_name: String, points: int, multiplier: int, award: int, new_total: int) -> void:
-	play.disabled = true
 	_set_factors(points, multiplier)
 	stamp.text = hand_name.to_upper().replace(\" \", \"\\n\")
 	var font := stamp.get_theme_font(\"font\")
@@ -99,8 +97,7 @@ func show_hand_result(hand_name: String, points: int, multiplier: int, award: in
 	calculation.show()
 	ring.hide()
 	stamp.text = \"\"
-	create_tween().tween_property(current, \"modulate\", Color.WHITE, 0.25)
-	play.disabled = false
+	await create_tween().tween_property(current, \"modulate\", Color.WHITE, 0.25).finished
 
 
 func _on_court_advanced() -> void:
@@ -768,40 +765,6 @@ mouse_filter = 2
 material = SubResource("Dashes")
 color = Color(0.396078, 0.490196, 0.458824, 1)
 
-[node name="Evidence1" instance=ExtResource("Card") parent="Board/PlayedEvidence"]
-layout_mode = 0
-offset_left = 255.0
-offset_top = 51.0
-offset_right = 333.0
-offset_bottom = 161.0
-
-[node name="Rank" parent="Board/PlayedEvidence/Evidence1/Placeholder" index="1"]
-theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
-theme_override_fonts/font = SubResource("Bold")
-theme_override_font_sizes/font_size = 28
-text = "7"
-
-[node name="Category" parent="Board/PlayedEvidence/Evidence1/Placeholder" index="2"]
-theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
-theme_override_font_sizes/font_size = 13
-
-[node name="Evidence2" instance=ExtResource("Card") parent="Board/PlayedEvidence"]
-layout_mode = 0
-offset_left = 343.0
-offset_top = 51.0
-offset_right = 421.0
-offset_bottom = 161.0
-
-[node name="Rank" parent="Board/PlayedEvidence/Evidence2/Placeholder" index="1"]
-theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
-theme_override_fonts/font = SubResource("Bold")
-theme_override_font_sizes/font_size = 28
-text = "7"
-
-[node name="Category" parent="Board/PlayedEvidence/Evidence2/Placeholder" index="2"]
-theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
-theme_override_font_sizes/font_size = 13
-
 [node name="Heading" type="Label" parent="Board/PlayedEvidence"]
 layout_mode = 0
 offset_left = 71.0
@@ -845,6 +808,7 @@ offset_left = 275.0
 offset_top = 370.0
 offset_right = 991.0
 offset_bottom = 514.0
+script = ExtResource("HandScript")
 
 [node name="Heading" type="Label" parent="Board/Hand"]
 layout_mode = 0
@@ -895,6 +859,7 @@ vertical_alignment = 1
 clip_text = true
 
 [node name="Evidence1" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -1
 layout_mode = 0
 offset_left = 77.0
 offset_top = 34.0
@@ -902,6 +867,7 @@ offset_right = 144.0
 offset_bottom = 142.0
 
 [node name="Evidence2" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -2
 layout_mode = 0
 offset_left = 148.0
 offset_top = 33.0
@@ -919,6 +885,7 @@ theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence3" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -3
 layout_mode = 0
 offset_left = 219.0
 offset_top = 33.0
@@ -936,6 +903,7 @@ theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence4" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -4
 layout_mode = 0
 offset_left = 290.0
 offset_top = 33.0
@@ -953,6 +921,7 @@ theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence5" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -5
 layout_mode = 0
 offset_left = 360.0
 offset_top = 33.0
@@ -970,6 +939,7 @@ theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence6" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -6
 layout_mode = 0
 offset_left = 430.0
 offset_top = 33.0
@@ -987,6 +957,7 @@ theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence7" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -7
 layout_mode = 0
 offset_left = 500.0
 offset_top = 33.0
@@ -1004,6 +975,7 @@ theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
 theme_override_font_sizes/font_size = 11
 
 [node name="Evidence8" instance=ExtResource("Card") parent="Board/Hand"]
+card_id = -8
 layout_mode = 0
 offset_left = 570.0
 offset_top = 33.0
@@ -1037,7 +1009,7 @@ offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
 theme_override_fonts/font = SubResource("Bold")
 theme_override_font_sizes/font_size = 25
-text = "44"
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -1133,10 +1105,6 @@ text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
-
-[editable path="Board/PlayedEvidence/Evidence1"]
-
-[editable path="Board/PlayedEvidence/Evidence2"]
 
 [editable path="Board/Hand/Evidence1"]
 
