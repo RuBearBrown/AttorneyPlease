@@ -3,6 +3,7 @@ extends Control
 signal submitted(card_ids: Array[int], is_discard: bool)
 
 const MAX_SELECTED := 5
+const DECK_SIZE := 60
 
 @onready var play: Button = $"../Actions/PlayHand"
 @onready var discard: Button = $"../Actions/Discard"
@@ -12,6 +13,7 @@ const MAX_SELECTED := 5
 var cards: Array[TextureButton] = []
 var busy := false
 var discarded_count := 0
+var draw_count := DECK_SIZE
 var hands_left := 4
 var discards_left := 3
 
@@ -23,6 +25,18 @@ func _ready() -> void:
 			child.toggled.connect(_on_card_toggled.bind(child))
 	play.pressed.connect(_submit.bind(false))
 	discard.pressed.connect(_submit.bind(true))
+	$DrawPile/Count.text = str(draw_count)
+	for card in cards:
+		card.hide()
+	_set_busy(true)
+	await _deal(cards)
+	_set_busy(false)
+
+
+func _set_busy(value: bool) -> void:
+	busy = value
+	for card in cards:
+		card.disabled = busy
 	_update_actions()
 
 
@@ -68,10 +82,7 @@ func _submit(is_discard: bool) -> void:
 		if hands_left <= 0:
 			return
 		hands_left -= 1
-	busy = true
-	_update_actions()
-	for card in cards:
-		card.disabled = true
+	_set_busy(true)
 	var ids: Array[int] = []
 	for card in selected:
 		ids.append(card.card_id)
@@ -82,11 +93,11 @@ func _submit(is_discard: bool) -> void:
 		await _shred(selected)
 	else:
 		await _play_cards(selected)
-	await _refill_preview(selected)
-	for card in cards:
-		card.disabled = false
-	busy = false
-	_update_actions()
+		if game.goal_reached():
+			GameState.complete_level()
+			return
+	await _deal(selected)
+	_set_busy(false)
 
 
 func _play_cards(selected: Array[TextureButton]) -> void:
@@ -157,13 +168,21 @@ func _shred(selected: Array[TextureButton]) -> void:
 	$DiscardPile/Count.text = str(discarded_count)
 
 
-# Replace this visual refill with the Dealer's next hand when it is available.
-func _refill_preview(selected: Array[TextureButton]) -> void:
+func _draw_card(card: TextureButton) -> void:
+	draw_count -= 1
+	$DrawPile/Count.text = str(draw_count)
+	card.show()
+
+
+func _deal(slots: Array[TextureButton]) -> void:
+	var amount := mini(draw_count, slots.size())
+	if amount == 0:
+		return
 	var refill := create_tween().set_parallel()
-	for i in selected.size():
-		var card := selected[i]
+	for i in amount:
+		var card := slots[i]
 		var target := card.position
 		card.position = $DrawPile.position
-		refill.tween_callback(card.show).set_delay(i * 0.045)
+		refill.tween_callback(_draw_card.bind(card)).set_delay(i * 0.045)
 		refill.tween_property(card, "position", target, 0.20).set_delay(i * 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await refill.finished

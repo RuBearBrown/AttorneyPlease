@@ -13,9 +13,10 @@ script/source = "extends Control
 }
 
 @export_range(0.05, 2.0, 0.01, \"suffix:s\") var score_travel_time := 0.24
+@export_range(1, 1000000, 1) var target_score := 100
 @export_group(\"Hand Preview\")
 @export var preview_hand := \"PAIR\"
-@export var preview_score := 10
+@export var preview_score := 15
 @export var preview_multiplier := 2
 
 @onready var stamp: Label = $Board/PlayedEvidence/Heading
@@ -27,7 +28,12 @@ script/source = "extends Control
 @onready var ink: StyleBoxFlat = ring.get_theme_stylebox(\"panel\")
 
 
+var round_score := 0
+
+
 func _ready() -> void:
+	$Board/Statistics/TargetScore/Contents/Value.text = str(target_score)
+	current.text = str(round_score)
 	var boss: Label = $Board/Statistics/Round
 	boss.visible = GameState.round_index == GameState.ROUNDS.size() - 1
 	boss.text = boss_names.get(GameState.selected_court, \"\") if boss.visible else \"\"
@@ -51,7 +57,7 @@ func _set_factors(points: int, multiplier: int) -> void:
 
 func _preview_hand() -> void:
 	var award := preview_score * preview_multiplier
-	await show_hand_result(preview_hand, preview_score, preview_multiplier, award, current.text.to_int() + award)
+	await show_hand_result(preview_hand, preview_score, preview_multiplier, award, round_score + award)
 
 
 func show_hand_result(hand_name: String, points: int, multiplier: int, award: int, new_total: int) -> void:
@@ -92,7 +98,8 @@ func show_hand_result(hand_name: String, points: int, multiplier: int, award: in
 	await flight.finished
 
 	result.hide()
-	current.text = str(new_total)
+	round_score = new_total
+	current.text = str(round_score)
 	current.modulate = result.get_theme_color(\"font_color\")
 	calculation.show()
 	ring.hide()
@@ -100,8 +107,12 @@ func show_hand_result(hand_name: String, points: int, multiplier: int, award: in
 	await create_tween().tween_property(current, \"modulate\", Color.WHITE, 0.25).finished
 
 
+func goal_reached() -> bool:
+	return round_score >= target_score
+
+
 func _on_court_advanced() -> void:
-	get_tree().change_scene_to_file(\"res://Scenes/court.tscn\")
+	get_tree().change_scene_to_file(\"res://Scenes/shop.tscn\")
 
 
 func _on_run_completed() -> void:
@@ -426,7 +437,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
 theme_override_fonts/font = SubResource("Bold")
 theme_override_font_sizes/font_size = 26
-text = "10"
+text = "15"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -840,7 +851,7 @@ offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
 theme_override_fonts/font = SubResource("Bold")
 theme_override_font_sizes/font_size = 25
-text = "44"
+text = "60"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
