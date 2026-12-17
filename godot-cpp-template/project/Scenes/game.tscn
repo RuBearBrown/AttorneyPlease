@@ -24,8 +24,7 @@ script/source = "extends Control
 @onready var result: Label = $Board/Statistics/HandTotal
 @onready var current: Label = $Board/Statistics/CurrentScore/Contents/Value
 @onready var play: Button = $Board/Actions/PlayHand
-@onready var idle_heading := stamp.text
-@onready var idle_font_size := stamp.get_theme_font_size(\"font_size\")
+@onready var ink: StyleBoxFlat = ring.get_theme_stylebox(\"panel\")
 
 
 func _ready() -> void:
@@ -66,13 +65,14 @@ func show_hand_result(hand_name: String, points: int, multiplier: int, award: in
 		font_size -= 1
 	stamp.add_theme_font_size_override(\"font_size\", font_size)
 	stamp.scale = Vector2.ONE * 1.4
-	stamp.modulate.a = 0.0
+	stamp.self_modulate.a = 0.0
+	ink.bg_color = ink.border_color
 	ring.show()
 	var strike := create_tween()
 	strike.tween_property(stamp, \"scale\", Vector2.ONE * 0.94, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	strike.parallel().tween_property(stamp, \"modulate:a\", 1.0, 0.12)
 	strike.tween_property(stamp, \"scale\", Vector2.ONE, 0.08)
-	strike.tween_interval(0.15)
+	strike.parallel().tween_property(ink, \"bg_color:a\", 0.0, 0.16)
+	strike.tween_property(stamp, \"self_modulate:a\", 1.0, 0.08)
 	strike.tween_callback(gavel.show)
 	strike.tween_property(gavel, \"rotation\", 0.55, 0.15).from(0.22)
 	strike.tween_property(gavel, \"rotation\", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -98,8 +98,7 @@ func show_hand_result(hand_name: String, points: int, multiplier: int, award: in
 	current.modulate = result.get_theme_color(\"font_color\")
 	calculation.show()
 	ring.hide()
-	stamp.text = idle_heading
-	stamp.add_theme_font_size_override(\"font_size\", idle_font_size)
+	stamp.text = \"\"
 	create_tween().tween_property(current, \"modulate\", Color.WHITE, 0.25)
 	play.disabled = false
 
@@ -113,12 +112,13 @@ func _on_run_completed() -> void:
 "
 
 [sub_resource type="StyleBoxFlat" id="StampOutline"]
-draw_center = false
+resource_local_to_scene = true
+bg_color = Color(1, 1, 1, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.85098, 0.070588, 0.070588, 1)
+border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 83
 corner_radius_top_right = 83
 corner_radius_bottom_right = 83
@@ -811,10 +811,11 @@ offset_bottom = 175.0
 rotation = -0.2443461
 pivot_offset = Vector2(268.5, 80)
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.85098, 0.070588, 0.070588, 1)
+theme_override_colors/outline_color = Color(0.08, 0.12, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = SubResource("Bold")
 theme_override_font_sizes/font_size = 24
-text = "PLAYED\nEVIDENCE"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
