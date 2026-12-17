@@ -20,3 +20,6 @@ func _on_settings_pressed() -> void:
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()
+	
+	
+	#a

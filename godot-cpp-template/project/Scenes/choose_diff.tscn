@@ -1,6 +1,37 @@
-[gd_scene format=3 uid="uid://cjau3tlnu35yc"]
+[gd_scene format=3 uid="uid://bk6ubnmg2um47"]
 
-[ext_resource type="Script" uid="uid://lggn2xfuegt5" path="res://Scenes/choose_diff.gd" id="1_tux0o"]
+[sub_resource type="GDScript" id="GDScript_fv7le"]
+script/source = "extends Control
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file(\"res://Scenes/main_menu.tscn\")
+
+
+func _on_Ccourt_pressed() -> void:
+	GameState.selected_court = \"City Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+
+
+func _on_Hcourt_pressed() -> void:
+	GameState.selected_court = \"High Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+
+
+func _on_Scourt_pressed() -> void:
+	GameState.selected_court = \"Supreme Court\"
+	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
+"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u87ml"]
 bg_color = Color(1, 1, 1, 1)
@@ -90,7 +121,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_tux0o")
+script = SubResource("GDScript_fv7le")
 
 [node name="Label" type="Label" parent="." unique_id=1211350879]
 layout_mode = 1
