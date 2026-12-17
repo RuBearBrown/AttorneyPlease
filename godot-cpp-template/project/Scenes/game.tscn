@@ -1,5 +1,221 @@
 [gd_scene format=3 uid="uid://du8ombmm8dx6d"]
 
+[ext_resource type="PackedScene" path="res://Scenes/card.tscn" id="Card"]
+
+[sub_resource type="GDScript" id="GameFlow"]
+script/source = "extends Control
+
+@export var boss_names: Dictionary = {
+	\"City Court\": \"Judge Reyes\",
+	\"High Court\": \"Justice Navarro\",
+	\"Supreme Court\": \"Chief Justice Cruz\",
+}
+
+@export_range(0.05, 2.0, 0.01, \"suffix:s\") var score_travel_time := 0.24
+@export_group(\"Hand Preview\")
+@export var preview_hand := \"PAIR\"
+@export var preview_score := 10
+@export var preview_multiplier := 2
+
+@onready var stamp: Label = $Board/PlayedEvidence/Heading
+@onready var ring: Panel = stamp.get_node(\"StampRing\")
+@onready var calculation: Control = $Board/Statistics/Calculation
+@onready var gavel: Node2D = $Board/Statistics/Gavel
+@onready var result: Label = $Board/Statistics/HandTotal
+@onready var current: Label = $Board/Statistics/CurrentScore/Contents/Value
+@onready var play: Button = $Board/Actions/PlayHand
+@onready var idle_heading := stamp.text
+@onready var idle_font_size := stamp.get_theme_font_size(\"font_size\")
+
+
+func _ready() -> void:
+	var boss: Label = $Board/Statistics/Round
+	boss.visible = GameState.round_index == GameState.ROUNDS.size() - 1
+	boss.text = boss_names.get(GameState.selected_court, \"\") if boss.visible else \"\"
+	play.pressed.connect(_preview_hand)
+	_set_factors(preview_score, preview_multiplier)
+
+	var title: Label = $Board/Statistics/CourtName
+	title.text = GameState.court_title()
+	var font := title.get_theme_font(\"font\")
+	var font_size := title.get_theme_font_size(\"font_size\")
+	while font_size > 16 and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > title.size.x:
+		font_size -= 1
+	title.add_theme_font_size_override(\"font_size\", font_size)
+	GameState.court_advanced.connect(_on_court_advanced)
+	GameState.run_completed.connect(_on_run_completed)
+
+
+func _set_factors(points: int, multiplier: int) -> void:
+	$Board/Statistics/Calculation/Score/Contents/Value.text = str(points)
+	$Board/Statistics/Calculation/Multiplier/Contents/Value.text = str(multiplier)
+
+
+func _preview_hand() -> void:
+	var award := preview_score * preview_multiplier
+	show_hand_result(preview_hand, preview_score, preview_multiplier, award, current.text.to_int() + award)
+
+
+func show_hand_result(hand_name: String, points: int, multiplier: int, award: int, new_total: int) -> void:
+	play.disabled = true
+	_set_factors(points, multiplier)
+	stamp.text = hand_name.to_upper().replace(\" \", \"\\n\")
+	var font := stamp.get_theme_font(\"font\")
+	var font_size := 32
+	while font_size > 10 and font.get_multiline_string_size(stamp.text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size).length() > 136:
+		font_size -= 1
+	stamp.add_theme_font_size_override(\"font_size\", font_size)
+	stamp.scale = Vector2.ONE * 1.4
+	stamp.modulate.a = 0.0
+	ring.show()
+	var strike := create_tween()
+	strike.tween_property(stamp, \"scale\", Vector2.ONE * 0.94, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	strike.parallel().tween_property(stamp, \"modulate:a\", 1.0, 0.12)
+	strike.tween_property(stamp, \"scale\", Vector2.ONE, 0.08)
+	strike.tween_interval(0.15)
+	strike.tween_callback(gavel.show)
+	strike.tween_property(gavel, \"rotation\", 0.55, 0.15).from(0.22)
+	strike.tween_property(gavel, \"rotation\", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await strike.finished
+
+	calculation.hide()
+	result.text = str(award)
+	result.position = calculation.position + (calculation.size - result.size) / 2
+	result.pivot_offset = result.size / 2
+	result.scale = Vector2.ONE * 0.6
+	result.show()
+	var flight := create_tween()
+	flight.tween_property(gavel, \"rotation\", 0.48, 0.12)
+	flight.parallel().tween_property(result, \"scale\", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	flight.tween_callback(gavel.hide)
+	flight.tween_interval(0.12)
+	var destination := current.global_position + (current.size - result.size) / 2
+	flight.tween_property(result, \"global_position\", destination, score_travel_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await flight.finished
+
+	result.hide()
+	current.text = str(new_total)
+	current.modulate = result.get_theme_color(\"font_color\")
+	calculation.show()
+	ring.hide()
+	stamp.text = idle_heading
+	stamp.add_theme_font_size_override(\"font_size\", idle_font_size)
+	create_tween().tween_property(current, \"modulate\", Color.WHITE, 0.25)
+	play.disabled = false
+
+
+func _on_court_advanced() -> void:
+	get_tree().change_scene_to_file(\"res://Scenes/court.tscn\")
+
+
+func _on_run_completed() -> void:
+	get_tree().change_scene_to_file(\"res://Scenes/main_menu.tscn\")
+"
+
+[sub_resource type="StyleBoxFlat" id="StampOutline"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85098, 0.070588, 0.070588, 1)
+corner_radius_top_left = 83
+corner_radius_top_right = 83
+corner_radius_bottom_right = 83
+corner_radius_bottom_left = 83
+corner_detail = 24
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="Shader" id="DashedOutline"]
+code = "shader_type canvas_item;
+
+void fragment() {
+    vec2 size_px = 1.0 / fwidth(UV);
+    vec2 point = abs((UV - 0.5) * size_px);
+    vec2 q = point - size_px * 0.5 + 9.0;
+    float edge = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - 9.0;
+    float along = q.x > q.y ? point.y : point.x;
+    COLOR.a *= (1.0 - smoothstep(0.0, 1.0, abs(edge + 0.5))) * step(mod(along, 6.0), 3.0);
+}"
+
+[sub_resource type="ShaderMaterial" id="Dashes"]
+shader = SubResource("DashedOutline")
+
+[sub_resource type="StyleBoxFlat" id="Box_242a32"]
+bg_color = Color(0.141176, 0.164706, 0.196078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34902, 0.392157, 0.423529, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="Box_363b45"]
+bg_color = Color(0.211765, 0.231373, 0.270588, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_434c57"]
+bg_color = Color(0.262745, 0.298039, 0.341176, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_275a89"]
+bg_color = Color(0.152941, 0.352941, 0.537255, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_8e4140"]
+bg_color = Color(0.556863, 0.254902, 0.25098, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_1d302e"]
+bg_color = Color(0.113725, 0.188235, 0.180392, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Box_424c5b"]
+bg_color = Color(0.258824, 0.298039, 0.356863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.529412, 0.572549, 0.623529, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_286ba1"]
+bg_color = Color(0.156863, 0.419608, 0.631373, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_a34242"]
+bg_color = Color(0.639216, 0.258824, 0.258824, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [node name="Game" type="Control" unique_id=49197305]
 layout_mode = 3
 anchors_preset = 15
@@ -7,41 +223,932 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1516914925]
+script = SubResource("GameFlow")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.090196, 0.168627, 0.164706, 1)
+
+[node name="Board" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -577.0
-offset_top = -324.0
-offset_right = 576.0
-offset_bottom = 321.0
+offset_left = -500.0
+offset_top = -300.0
+offset_right = 500.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
 
-[node name="Panel" type="Panel" parent="HBoxContainer" unique_id=22690691]
-custom_minimum_size = Vector2(280, 0)
+[node name="Statistics" type="Panel" parent="Board"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 269.0
+offset_bottom = 586.0
+theme_override_styles/panel = SubResource("Box_242a32")
+
+[node name="CourtName" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 241.0
+offset_bottom = 47.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 24
+text = "CITY COURT I"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Round" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 48.0
+offset_right = 240.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="TargetScore" type="Panel" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 86.0
+offset_right = 239.0
+offset_bottom = 172.0
+theme_override_styles/panel = SubResource("Box_363b45")
+
+[node name="Contents" type="VBoxContainer" parent="Board/Statistics/TargetScore"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Board/Statistics/TargetScore/Contents"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 14
+text = "TARGET SCORE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Panel" unique_id=1049618915]
+[node name="Value" type="Label" parent="Board/Statistics/TargetScore/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 36
+text = "100"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="CurrentScore" type="Panel" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 183.0
+offset_right = 239.0
+offset_bottom = 269.0
+theme_override_styles/panel = SubResource("Box_363b45")
+
+[node name="Contents" type="VBoxContainer" parent="Board/Statistics/CurrentScore"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Board/Statistics/CurrentScore/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 14
+text = "CURRENT SCORE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Value" type="Label" parent="Board/Statistics/CurrentScore/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 36
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Money" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 428.0
+offset_right = 239.0
+offset_bottom = 477.0
+theme_override_colors/font_color = Color(0.937255, 0.8, 0.47451, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 32
+text = "$0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Options" type="Button" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 498.0
+offset_right = 239.0
+offset_bottom = 543.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Box_434c57")
+text = "OPTIONS"
+
+[node name="Calculation" type="Control" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 285.0
+offset_right = 241.0
+offset_bottom = 410.0
+mouse_filter = 2
+
+[node name="Score" type="Panel" parent="Board/Statistics/Calculation"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 40.0
+offset_right = 84.0
+offset_bottom = 91.0
+theme_override_styles/panel = SubResource("Box_275a89")
+
+[node name="Contents" type="VBoxContainer" parent="Board/Statistics/Calculation/Score"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Board/Statistics/Calculation/Score/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 14
+text = "Score"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Value" type="Label" parent="Board/Statistics/Calculation/Score/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "10"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Multiplier" type="Panel" parent="Board/Statistics/Calculation"]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 39.0
+offset_right = 208.0
+offset_bottom = 90.0
+theme_override_styles/panel = SubResource("Box_8e4140")
+
+[node name="Contents" type="VBoxContainer" parent="Board/Statistics/Calculation/Multiplier"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Board/Statistics/Calculation/Multiplier/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 14
+text = "Mult"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Value" type="Label" parent="Board/Statistics/Calculation/Multiplier/Contents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Times" type="Label" parent="Board/Statistics/Calculation"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 45.0
+offset_right = 123.0
+offset_bottom = 85.0
+theme_override_colors/font_color = Color(0.854902, 0.062745, 0.062745, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 32
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="HandTotal" type="Label" parent="Board/Statistics"]
+visible = false
+layout_mode = 0
+offset_left = 19.0
+offset_top = 321.0
+offset_right = 241.0
+offset_bottom = 375.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.81, 0.54, 1, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gavel" type="Node2D" parent="Board/Statistics"]
+visible = false
+position = Vector2(222, 318)
+
+[node name="HandleEdge" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.19608, 0.11373, 0.10196, 1)
+polygon = PackedVector2Array(-96, -7, 10, -7, 10, 7, -96, 7)
+antialiased = true
+
+[node name="Handle" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.6, 0.31765, 0.17255, 1)
+polygon = PackedVector2Array(-94, -5, 8, -5, 8, 5, -94, 5)
+antialiased = true
+
+[node name="Highlight" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.85882, 0.55686, 0.31765, 1)
+polygon = PackedVector2Array(-94, -4, 5, -4, 5, -2, -94, -2)
+antialiased = true
+
+[node name="Grip" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.89412, 0.68235, 0.33333, 1)
+polygon = PackedVector2Array(-6, -8, 6, -8, 6, 8, -6, 8)
+antialiased = true
+
+[node name="Head" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.20784, 0.1098, 0.09412, 1)
+polygon = PackedVector2Array(-109, -26, -71, -26, -71, 26, -109, 26)
+antialiased = true
+
+[node name="Wood" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.51765, 0.2549, 0.14118, 1)
+polygon = PackedVector2Array(-106, -24, -74, -24, -74, 24, -106, 24)
+antialiased = true
+
+[node name="Grain" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.72549, 0.41176, 0.22353, 1)
+polygon = PackedVector2Array(-103, -23, -97, -23, -97, 23, -103, 23)
+antialiased = true
+
+[node name="Band" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.85098, 0.59216, 0.23137, 1)
+polygon = PackedVector2Array(-106, -7, -74, -7, -74, 7, -106, 7)
+antialiased = true
+
+[node name="Glint" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(1.0, 0.89412, 0.60392, 1)
+polygon = PackedVector2Array(-106, -6, -74, -6, -74, -2, -106, -2)
+antialiased = true
+
+[node name="Top" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.27843, 0.13725, 0.09804, 1)
+polygon = PackedVector2Array(-113, -28, -67, -28, -67, -19, -113, -19)
+antialiased = true
+
+[node name="TopTrim" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.94902, 0.7451, 0.41961, 1)
+polygon = PackedVector2Array(-112, -21, -68, -21, -68, -18, -112, -18)
+antialiased = true
+
+[node name="Face" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.27843, 0.13725, 0.09804, 1)
+polygon = PackedVector2Array(-113, 19, -67, 19, -67, 28, -113, 28)
+antialiased = true
+
+[node name="FaceTrim" type="Polygon2D" parent="Board/Statistics/Gavel"]
+color = Color(0.94902, 0.7451, 0.41961, 1)
+polygon = PackedVector2Array(-112, 17, -68, 17, -68, 20, -112, 20)
+antialiased = true
+
+[node name="IDClearance" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 296.0
+offset_top = 22.0
+offset_right = 724.0
+offset_bottom = 158.0
+
+[node name="Heading" type="Label" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 0.0
+offset_right = 269.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.815686, 0.862745, 0.839216, 1)
+theme_override_font_sizes/font_size = 16
+text = "ID CLEARANCE"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+
+[node name="Slot1" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 32.0
+offset_right = 76.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Slot2" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 88.0
+offset_top = 32.0
+offset_right = 164.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Slot3" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 176.0
+offset_top = 32.0
+offset_right = 252.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Slot4" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 264.0
+offset_top = 32.0
+offset_right = 340.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Slot5" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 32.0
+offset_right = 428.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot5"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Tickets" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 22.0
+offset_right = 985.0
+offset_bottom = 158.0
+
+[node name="Heading" type="Label" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 0.0
+offset_right = 110.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.815686, 0.862745, 0.839216, 1)
+theme_override_font_sizes/font_size = 16
+text = "TICKETS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+
+[node name="Slot1" type="TextureButton" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 32.0
+offset_right = 76.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="Slot2" type="TextureButton" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 32.0
+offset_right = 176.0
+offset_bottom = 136.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.470588, 0.572549, 0.541176, 1)
+
+[node name="PlayedEvidence" type="Panel" parent="Board"]
+layout_mode = 0
+offset_left = 294.0
+offset_top = 178.0
+offset_right = 981.0
+offset_bottom = 358.0
+theme_override_styles/panel = SubResource("Box_1d302e")
+
+[node name="Outline" type="ColorRect" parent="Board/PlayedEvidence"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Dashes")
+color = Color(0.396078, 0.490196, 0.458824, 1)
+
+[node name="Evidence1" instance=ExtResource("Card") parent="Board/PlayedEvidence"]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 51.0
+offset_right = 333.0
+offset_bottom = 161.0
+
+[node name="Rank" parent="Board/PlayedEvidence/Evidence1/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 28
+text = "7"
+
+[node name="Category" parent="Board/PlayedEvidence/Evidence1/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 13
+
+[node name="Evidence2" instance=ExtResource("Card") parent="Board/PlayedEvidence"]
+layout_mode = 0
+offset_left = 343.0
+offset_top = 51.0
+offset_right = 421.0
+offset_bottom = 161.0
+
+[node name="Rank" parent="Board/PlayedEvidence/Evidence2/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 28
+text = "7"
+
+[node name="Category" parent="Board/PlayedEvidence/Evidence2/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 13
+
+[node name="Heading" type="Label" parent="Board/PlayedEvidence"]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 15.0
+offset_right = 608.0
+offset_bottom = 175.0
+rotation = -0.2443461
+pivot_offset = Vector2(268.5, 80)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85098, 0.070588, 0.070588, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 24
+text = "PLAYED\nEVIDENCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="StampRing" type="Panel" parent="Board/PlayedEvidence/Heading"]
+visible = false
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -83.0
+offset_top = -83.0
+offset_right = 83.0
+offset_bottom = 83.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 15
+pivot_offset = Vector2(83, 83)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StampOutline")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1767813833]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="Hand" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 275.0
+offset_top = 370.0
+offset_right = 991.0
+offset_bottom = 514.0
+
+[node name="Heading" type="Label" parent="Board/Hand"]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 0.0
+offset_right = 669.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.72549, 0.788235, 0.760784, 1)
+theme_override_font_sizes/font_size = 15
+text = "YOUR HAND"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+
+[node name="DrawPile" type="Panel" parent="Board/Hand"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 33.0
+offset_right = 69.0
+offset_bottom = 144.0
+theme_override_styles/panel = SubResource("Box_424c5b")
+
+[node name="Count" type="Label" parent="Board/Hand/DrawPile"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 69.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "44"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Caption" type="Label" parent="Board/Hand/DrawPile"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 66.0
+offset_right = 69.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 13
+text = "DRAW"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Evidence1" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 34.0
+offset_right = 144.0
+offset_bottom = 142.0
+
+[node name="Evidence2" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 148.0
+offset_top = 33.0
+offset_right = 215.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence2/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "7"
+
+[node name="Category" parent="Board/Hand/Evidence2/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence3" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 219.0
+offset_top = 33.0
+offset_right = 286.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence3/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "7"
+
+[node name="Category" parent="Board/Hand/Evidence3/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence4" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 33.0
+offset_right = 357.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence4/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "9"
+
+[node name="Category" parent="Board/Hand/Evidence4/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence5" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 360.0
+offset_top = 33.0
+offset_right = 427.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence5/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "10"
+
+[node name="Category" parent="Board/Hand/Evidence5/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence6" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 430.0
+offset_top = 33.0
+offset_right = 497.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence6/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "J"
+
+[node name="Category" parent="Board/Hand/Evidence6/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence7" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 33.0
+offset_right = 567.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence7/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "Q"
+
+[node name="Category" parent="Board/Hand/Evidence7/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="Evidence8" instance=ExtResource("Card") parent="Board/Hand"]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 33.0
+offset_right = 637.0
+offset_bottom = 141.0
+
+[node name="Rank" parent="Board/Hand/Evidence8/Placeholder" index="1"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "A"
+
+[node name="Category" parent="Board/Hand/Evidence8/Placeholder" index="2"]
+theme_override_colors/font_color = Color(0.14902, 0.231373, 0.266667, 0.89)
+theme_override_font_sizes/font_size = 11
+
+[node name="DiscardPile" type="Panel" parent="Board/Hand"]
+layout_mode = 0
+offset_left = 647.0
+offset_top = 29.0
+offset_right = 716.0
+offset_bottom = 140.0
+theme_override_styles/panel = SubResource("Box_424c5b")
+
+[node name="Count" type="Label" parent="Board/Hand/DiscardPile"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 69.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "44"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Caption" type="Label" parent="Board/Hand/DiscardPile"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 66.0
+offset_right = 69.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 0.89)
+theme_override_font_sizes/font_size = 13
+text = "DISCARD"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Actions" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 351.0
+offset_top = 529.0
+offset_right = 882.0
+offset_bottom = 577.0
+
+[node name="HandsLeft" type="Panel" parent="Board/Actions"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 1.0
+offset_right = 55.0
+offset_bottom = 46.0
+theme_override_styles/panel = SubResource("Box_275a89")
+
+[node name="Value" type="Label" parent="Board/Actions/HandsLeft"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="PlayHand" type="Button" parent="Board/Actions"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 0.0
+offset_right = 258.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "PLAY HAND"
+
+[node name="Discard" type="Button" parent="Board/Actions"]
+layout_mode = 0
+offset_left = 273.0
+offset_top = 0.0
+offset_right = 467.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Box_a34242")
+text = "DISCARD"
+
+[node name="DiscardsLeft" type="Panel" parent="Board/Actions"]
+layout_mode = 0
+offset_left = 476.0
+offset_top = 1.0
+offset_right = 531.0
+offset_bottom = 46.0
+theme_override_styles/panel = SubResource("Box_8e4140")
+
+[node name="Value" type="Label" parent="Board/Actions/DiscardsLeft"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.952941, 0.94902, 0.92549, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[editable path="Board/PlayedEvidence/Evidence1"]
+
+[editable path="Board/PlayedEvidence/Evidence2"]
+
+[editable path="Board/Hand/Evidence1"]
+
+[editable path="Board/Hand/Evidence2"]
+
+[editable path="Board/Hand/Evidence3"]
+
+[editable path="Board/Hand/Evidence4"]
+
+[editable path="Board/Hand/Evidence5"]
+
+[editable path="Board/Hand/Evidence6"]
+
+[editable path="Board/Hand/Evidence7"]
+
+[editable path="Board/Hand/Evidence8"]

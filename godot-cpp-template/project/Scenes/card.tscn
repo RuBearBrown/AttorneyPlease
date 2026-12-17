@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="StyleBoxFlat" id="Box_e9ddc4"]
+bg_color = Color(0.913725, 0.866667, 0.768627, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.67451, 0.580392, 0.439216, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[node name="Card" type="TextureButton" unique_id=712233586]
+offset_right = 67.0
+offset_bottom = 108.0
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Placeholder" type="Panel" parent="." unique_id=611745347]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_e9ddc4")
+
+[node name="Artwork" type="TextureRect" parent="Placeholder"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Rank" type="Label" parent="Placeholder"]
+layout_mode = 1
+anchor_top = 0.34
+anchor_right = 1.0
+anchor_bottom = 0.34
+offset_top = -19.0
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Category" type="Label" parent="Placeholder"]
+layout_mode = 1
+anchor_top = 0.73
+anchor_right = 1.0
+anchor_bottom = 0.73
+offset_top = -10.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.54902, 0.2, 0.2, 0.89)
+theme_override_font_sizes/font_size = 11
+text = "Evidence"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true

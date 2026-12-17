@@ -11,7 +11,8 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_start_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scenes/choose_diff.tscn")
+	GameState.start_run()
+	get_tree().change_scene_to_file("res://Scenes/game.tscn")
 
 
 func _on_settings_pressed() -> void:
