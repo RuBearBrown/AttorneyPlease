@@ -88,7 +88,7 @@ func _submit(is_discard: bool) -> void:
 		ids.append(card.card_id)
 		card.button_pressed = false
 	submitted.emit(ids, is_discard)
-	await get_tree().create_timer(0.13).timeout
+	await get_tree().create_timer(0.13, false).timeout
 	if is_discard:
 		await _shred(selected)
 	else:
@@ -128,7 +128,7 @@ func _play_cards(selected: Array[TextureButton]) -> void:
 	for i in range(faces.size() - 1, -1, -1):
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
-		await get_tree().create_timer(0.10).timeout
+		await get_tree().create_timer(0.10, false).timeout
 	await game._preview_hand()
 	var fade := create_tween().set_parallel()
 	for face in faces:
