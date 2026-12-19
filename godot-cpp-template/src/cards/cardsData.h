@@ -200,6 +200,7 @@ struct Evidence {
 	EvidenceName getEviName() {
 		return evidence_name;
 	}
+	
 	int getEviId() {
 		return evidence_id;
 	}

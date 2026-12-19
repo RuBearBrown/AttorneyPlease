@@ -13,6 +13,7 @@ class Dealer : public Node2D {
 
 private:
 	CardArr * hand;
+	CardArr * play;
 	CardArr * deck;
 	CardArr * discard;
 	CardArr * joker;

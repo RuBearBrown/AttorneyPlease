@@ -1,6 +1,7 @@
 //card.cpp
 #include "cardClass.h"
 #include <assert.h>
+#include <limits>
 
 void Card::_bind_methods() {
 }
@@ -15,9 +16,13 @@ CardArr::CardArr(int amt) {
 	cap = amt;
 }
 
-
 Card::Card() {
 	evi = nullptr;
+}
+
+LinkedList::LinkedList() {
+	head = tail = nullptr;
+	size = 0;
 }
 
 void Card::_ready() {
@@ -66,6 +71,25 @@ void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
 
 Evidence *Card::getEvi() {
 	return evi;
+}
+
+int Card::getCardId() {
+	if (evi != nullptr) {
+		return evi->getEviId();
+	} else {
+		print_error("[Card::getCardId()] Error: invalid pointer.");
+	}
+	return INT_MIN;
+}
+
+int Card::getCardValue() {
+	if (evi != nullptr) {
+		int res = (evi->getEviName() + 1) % 5;
+		return res;
+	} else {
+		print_error("[Card::getCardId()] Error: invalid pointer.");
+	}
+	return INT_MIN;
 }
 
 // ==================== Card ====================//
@@ -142,3 +166,70 @@ bool CardArr::isEmpty() {
 	return true;
 }
 // ==================== CardArr ====================//
+
+// ==================== LinkedList ====================//
+
+void LinkedList::push_back(ListNode *node) {
+	ListNode *cursor = node;
+	if (size > 0) {
+		tail->next = cursor;
+		cursor->prev = tail;
+		cursor->next = nullptr;
+		tail = cursor;
+		size++;
+	} else {
+		head = tail = node;
+	}
+}
+void LinkedList::pop_back() {
+	ListNode *cursor = tail;
+
+	if (size > 1) {
+		tail = tail->prev;
+		tail->next = nullptr;
+		memdelete(cursor);
+	} else if (size = 1) {
+		memdelete(tail);
+		head = tail = nullptr;
+	} else {
+		print_line("ERROR: LinkedList cannot use pop_back(), insufficient size.");
+		assert(size > 0); //Stop the Program.
+	}
+	size--;
+}
+
+void LinkedList::push_front(ListNode *node) {
+	ListNode *cursor = node;
+	if (size > 0) {
+		cursor->prev = nullptr;
+		cursor->next = head;
+		head->prev = cursor;
+		head = cursor;
+		size++;
+	} else {
+		head = tail = node;
+	}
+}
+
+void LinkedList::pop_front() {
+	ListNode *cursor = head;
+	if (size > 1) {
+		head = head->next;
+		head->prev = nullptr;
+		memdelete(cursor);
+	} else if (size = 1) {
+		memdelete(head);
+		head = tail = nullptr;
+	} else {
+		print_line("ERROR: LinkedList cannot use pop_front(), insufficient size.");
+		assert(size > 0); //Stop the Program.
+	}
+	size--;
+}
+
+LinkedList::~LinkedList() {
+	while (size > 0) {
+		pop_back();
+	}
+}
+// ==================== LinkedList ====================//

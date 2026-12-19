@@ -30,6 +30,8 @@ public:
 	void setEvi(EvidenceType evi_type); //For quick Initialization
 	void setEvi(int evi_type, int evi_let);
 	Evidence* getEvi();
+	int getCardId();
+	int getCardValue();
 };
 
 struct CardArr { //Dequeue ADT
@@ -48,4 +50,31 @@ struct CardArr { //Dequeue ADT
 	void push_back(Card* card);
 
 	bool isEmpty(); //generateDeck() helper.
+};
+
+struct ListNode
+{
+	ListNode *prev;
+	ListNode *next;
+	Card *card;
+
+	ListNode() {
+		next = prev = nullptr;
+		card = nullptr;
+	}
+};
+
+struct LinkedList { //For hash, doubly linked list ADT;
+	ListNode * head;
+	ListNode * tail;
+	int size;
+
+	LinkedList();
+	~LinkedList();
+
+	void push_back(ListNode *node);
+	void pop_back();
+	
+	void push_front(ListNode *node);
+	void pop_front();
 };
