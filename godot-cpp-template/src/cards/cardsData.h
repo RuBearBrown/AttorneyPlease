@@ -54,7 +54,6 @@ struct Evidence {
 	EvidenceName evidence_name; //Actual name, to be determined.
 	int evidence_letter; //A B C D or E
 	int evidence_id; //Primes for category.
-	godot::String textureDir;
 
 	int A, B, C, D, E, Tes, Doc, Phy, For, Cir;
 
@@ -79,23 +78,18 @@ struct Evidence {
 				switch (evi_let) {
 					case 0: //Letter A
 						evidence_id = A * Tes;
-						textureDir = "";
 						break;
 					case 1: //Letter B
 						evidence_id = B * Tes;
-						textureDir = "";
 						break;
 					case 2: //Letter C
 						evidence_id = C * Tes;
-						textureDir = "res://image_assets/T_Confession.png";
 						break;
 					case 3: //Letter D
 						evidence_id = D * Tes;
-						textureDir = "";
 						break;
 					case 4: //Letter E
 						evidence_id = E * Tes;
-						textureDir = "";
 						break;
 					default:
 						break;
@@ -107,23 +101,18 @@ struct Evidence {
 				switch (evi_let) {
 					case 0: //Letter A
 						evidence_id = A * Doc;
-						textureDir = "";
 						break;
 					case 1: //Letter B
 						evidence_id = B * Doc;
-						textureDir = "";
 						break;
 					case 2: //Letter C
 						evidence_id = C * Doc;
-						textureDir = "";
 						break;
 					case 3: //Letter D
 						evidence_id = D * Doc;
-						textureDir = "";
 						break;
 					case 4: //Letter E
 						evidence_id = E * Doc;
-						textureDir = "";
 						break;
 					default:
 						break;
@@ -135,23 +124,18 @@ struct Evidence {
 				switch (evi_let) {
 					case 0: //Letter A
 						evidence_id = A * Phy;
-						textureDir = "";
 						break;
 					case 1: //Letter B
 						evidence_id = B * Phy;
-						textureDir = "";
 						break;
 					case 2: //Letter C
 						evidence_id = C * Phy;
-						textureDir = "";
 						break;
 					case 3: //Letter D
 						evidence_id = D * Phy;
-						textureDir = "";
 						break;
 					case 4: //Letter E
 						evidence_id = E * Phy;
-						textureDir = "";
 						break;
 					default:
 						break;
@@ -163,23 +147,18 @@ struct Evidence {
 				switch (evi_let) {
 					case 0: //Letter A
 						evidence_id = A * For;
-						textureDir = "";
 						break;
 					case 1: //Letter B
 						evidence_id = B * For;
-						textureDir = "";
 						break;
 					case 2: //Letter C
 						evidence_id = C * For;
-						textureDir = "";
 						break;
 					case 3: //Letter D
 						evidence_id = D * For;
-						textureDir = "";
 						break;
 					case 4: //Letter E
 						evidence_id = E * For;
-						textureDir = "";
 						break;
 					default:
 						break;
@@ -191,23 +170,18 @@ struct Evidence {
 				switch (evi_let) {
 					case 0: //Letter A
 						evidence_id = A * Cir;
-						textureDir = "";
 						break;
 					case 1: //Letter B
 						evidence_id = B * Cir;
-						textureDir = "";
 						break;
 					case 2: //Letter C
 						evidence_id = C * Cir;
-						textureDir = "";
 						break;
 					case 3: //Letter D
 						evidence_id = D * Cir;
-						textureDir = "";
 						break;
 					case 4: //Letter E
 						evidence_id = E * Cir;
-						textureDir = "";
 						break;
 					default:
 						break;

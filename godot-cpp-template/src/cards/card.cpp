@@ -1,54 +1,38 @@
 //card.cpp
 #include "cardClass.h"
+#include <assert.h>
 
 void Card::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("testMethod"), &Card::testMethod);
 }
 
 // ==================== Game Initialize ====================//
+CardArr::CardArr(int amt) {
+	array = memnew_arr(Card *, amt);
+	for (int i = 0; i < amt; i++) {
+		array[i] = nullptr;
+	}
+	size = 0;
+	cap = amt;
+}
+
+
+Card::Card() {
+	evi = nullptr;
+}
+
 void Card::_ready() {
 }
+
 // ==================== Game Initialize ====================//
 
 // ==================== Game Loop ====================//
 void Card::_process(double delta) {
-	Vector2 new_position = Vector2(
-			testValue + (testValue * sin(time_passed * 2.0)),
-			testValue + (testValue * cos(time_passed * 1.5)));
-
-	set_position(new_position);
 }
-
-void Card::testMethod() {
-	print_line("This is a test method");
-}
-
 // ==================== Game Loop ====================//
 
-void Card::setEvi(EvidenceType evi_type, int evi_let) {
-	evi = memnew(Evidence(evi_type, evi_let));
+// ==================== Card ====================//
 
-	godot::String tempPath;
-	if (evi->textureDir != "") {
-		tempPath = evi->textureDir;
-	} else {
-		tempPath = "res://icon.svg";
-	}
-	auto texture = ResourceLoader::get_singleton()->load(tempPath);
-	set_texture(texture);
-}
-
-void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
-	evi = memnew(Evidence(evi_type, EvidenceName::NameCount));
-
-	godot::String tempPath;
-	tempPath = "res://icon.svg";
-
-	auto texture = ResourceLoader::get_singleton()->load(tempPath);
-	set_texture(texture);
-}
-
-void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) {
+void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) { //For iterations.
 	switch (evi_type) {
 		case 0:
 			setEvi(EvidenceType::Testimonial, evi_let);
@@ -72,14 +56,89 @@ void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) {
 	}
 }
 
+void Card::setEvi(EvidenceType evi_type, int evi_let) {
+	evi = memnew(Evidence(evi_type, evi_let));
+}
+
+void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
+	evi = memnew(Evidence(evi_type, EvidenceName::NameCount));
+}
+
 Evidence *Card::getEvi() {
 	return evi;
 }
 
-Card::Card() {
-	testValue = 10;
-	time_passed = 0.0;
-	speed = 1.0;
+// ==================== Card ====================//
 
-	evi = memnew(Evidence(EvidenceType::TypeCount, EvidenceName::NameCount));
+// ==================== CardArr ====================//
+
+void CardArr::adjustCap() {
+	if (size >= cap) {
+		Card **tempArr = memnew_arr(Card *, (cap * 2));
+		cap *= 2;
+
+		for (int i = 0; i < cap; i++) {
+			if (i < size)
+				tempArr[i] = array[i];
+			else
+				tempArr[i] = nullptr;
+		}
+
+		memdelete_arr(array);
+		array = tempArr;
+	}
 }
+
+Card *CardArr::pop_front() { //Returns first item;
+	Card *res = nullptr;
+	if (size > 0) {
+		res = array[0];
+		for (int i = 0; i < size - 1; i++) { //Stop at size-1: array[size] may be out of bounds.
+			array[i] = array[i + 1];
+		}
+		array[size - 1] = nullptr; //Clear the vacated slot (isEmpty() relies on it).
+		size--;
+	} else {
+		print_line("ERROR: CardArr cannot use pop_front(), insufficient size.");
+		assert(size > 0); //Stop the Program.
+	}
+	return res;
+}
+
+void CardArr::push_front(Card *card) { //Returns first item;
+	adjustCap();
+
+	for (int i = size; i > 0; i--) {
+		array[i] = array[i - 1];
+	}
+	array[0] = card;
+	size++;
+}
+
+Card *CardArr::pop_back() { //Returns first item;
+	Card *res = nullptr;
+	if (size > 0) {
+		res = array[size - 1];
+		array[size - 1] = nullptr; //Clear the vacated slot (isEmpty() relies on it).
+		size--;
+	} else {
+		print_line("ERROR: CardArr cannot use pop_back(), insufficient size.");
+		assert(size > 0); //Stop the Program.
+	}
+	return res;
+}
+
+void CardArr::push_back(Card *card) { //Returns first item;
+	adjustCap();
+	array[size++] = card;
+}
+
+bool CardArr::isEmpty() {
+	for (int i = 0; i < cap; i++) {
+		if (array[i] != nullptr) {
+			return false;
+		}
+	}
+	return true;
+}
+// ==================== CardArr ====================//

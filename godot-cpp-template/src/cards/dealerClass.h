@@ -6,19 +6,17 @@
 
 using namespace godot;
 
+
+
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
 private:
-	Card **discard; //Array of Card pointers.
-	int discardSize;
-	int discardCap;
-	Card **hand;
-	int handSize;
-	int handCap;
-	Card **deck;
-	int deckSize;
-	int deckCap;
+	CardArr * hand;
+	CardArr * deck;
+	CardArr * discard;
+	CardArr * joker;
+	CardArr * tarot;
 
 protected:
 	static void _bind_methods();
@@ -31,12 +29,16 @@ public:
 	void _ready() override;
 
 	void generateDeck();
+
 	void clearCard(int *size = nullptr);
 
-	Card **initializeCardArr(int max, int *size = nullptr);
+	Card **initializeCardArr(int cap, int *size = nullptr);
 
 	//Gameplay Functions//
-	Card **shuffleCards(int max, Card **arr);
-	Card **drawCards(int cap, int *size = nullptr, Card **arr = nullptr, int *arr_size = nullptr);
-	void displayCardInfo(int max, Card **arr);
+	void shuffleCard(CardArr *arr, int cap);
+	void drawCards(int amt = 0, int *cap = nullptr, CardArr* arr = nullptr, int *arr_size = nullptr);
+	void displayCardInfo(CardArr *arr, int cap, bool showNull = false);
+	
+	void pickCard();
+	int calculatePoints();
 };

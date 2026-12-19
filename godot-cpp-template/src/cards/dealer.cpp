@@ -1,6 +1,6 @@
-//card.cpp
+//dealer.cpp
 #include "dealerClass.h"
-#include "debug.h" //For all the if(debug) lines.
+#include "debug.h" //For all the if(Debug_debug) lines.
 #include <random>
 
 void Dealer::_bind_methods() {
@@ -9,6 +9,12 @@ void Dealer::_bind_methods() {
 
 // ==================== Game Initialize ====================//
 Dealer::Dealer() {
+	//Members must start as nullptr, otherwise they hold garbage addresses.
+	hand = nullptr;
+	deck = nullptr;
+	discard = nullptr;
+	joker = nullptr;
+	tarot = nullptr;
 }
 
 void Dealer::_ready() {
@@ -20,32 +26,34 @@ void Dealer::_ready() {
 	Put each new card into the Array as they get generated.
 	Shuffle cards.
 	*/
-	setAllTo(true); //To show if(debug) lines.
 
-	deckCap = 25;
-	deckSize = 0;
-	deck = initializeCardArr(deckCap);
+	setAllTo(true); //To show if(Debug_debug) lines.
 
-	discardSize = deckCap;
-	discardSize = 0;
-	discard = initializeCardArr(discardCap);
+	deck = memnew(CardArr(50));
+	discard = memnew(CardArr(50));
 
-	handCap = 7;
-	handSize = 0;
-	hand = initializeCardArr(handCap);
+	hand = memnew(CardArr(7));
+	joker = memnew(CardArr(5));
+	tarot = memnew(CardArr(2));
 
-	generateDeck();
+	if (deck->isEmpty()) {
+		generateDeck();
+	}
 
-	displayCardInfo(deckCap, deck);
-	deck = shuffleCards(deckCap, deck);
-	displayCardInfo(deckCap, deck);
+	//*
+	// Debug_debug Purposes
 
-	if (debug)
-		print_line(handCap - handSize);
-        
-	hand = drawCards(handCap - handSize);
+	displayCardInfo(deck, deck->cap);
+	shuffleCard(deck, deck->cap);
+	displayCardInfo(deck, deck->cap);
 
-	displayCardInfo(handCap, hand);
+	if (Debug_debug)
+		print_line(hand->cap - hand->size);
+
+	drawCards();
+
+	displayCardInfo(hand, hand->cap);
+	//*/
 }
 // ==================== Game Initialize ====================//
 
@@ -54,105 +62,174 @@ void Dealer::_process(double delta) {
 }
 // ==================== Game Loop ====================//
 
+// ==================== Dealer ====================//
 void Dealer::generateDeck() {
-	int index = 0;
+	if (Debug_debug || Debug_startEnd)
+		print_line("[generateDeck()] Start");
+
+	//generateDeck() is bound to GDScript, so it may be called before _ready().
+	if (deck == nullptr) {
+		deck = memnew(CardArr(50));
+	}
 
 	for (int i = 0; i < EvidenceType::TypeCount; i++) {
 		for (int j = 0; j < 5; j++) {
-			Card *blankCard = memnew(Card);
-			blankCard->setEvi(i, j);
-			add_child(blankCard);
-			deck[index++] = blankCard;
-			if (debug)
-				print_line("Added Card ", i, " ", j);
+			//Adds two card each.
+			Card *blankCard1 = memnew(Card);
+			Card *blankCard2 = memnew(Card);
+
+			blankCard1->setEvi(i, j);
+			add_child(blankCard1);
+			deck->push_back(blankCard1);
+			if (Debug_debug)
+				print_line("Added Card1 ", i, " ", j);
+
+			blankCard2->setEvi(i, j);
+			add_child(blankCard2);
+			deck->push_back(blankCard2);
+			if (Debug_debug)
+				print_line("Added Card2 ", i, " ", j);
 		}
 	}
-	deckSize = 25;
+
+	if (Debug_debug || Debug_startEnd)
+		print_line("[generateDeck()] End");
 }
 
 void Dealer::clearCard(int *size) {
 }
 
-Card **Dealer::shuffleCards(int max, Card **arr) {
-	Card **tempDeck = initializeCardArr(max);
-	for (int i = 0; i < max; i++) {
-		int randNum = (rand() % max); //Picks a random number
-		if (debug)
+//Shuffles only the live cards (arr->array[0 .. size-1]), so no nullptr gets scattered into the middle.
+void Dealer::shuffleCard(CardArr *arr, int cap) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[shuffleCard(*arr, ", cap, ")] Start");
+
+	if (arr == nullptr) {
+		return;
+	}
+
+	int n = (cap < arr->size) ? cap : arr->size; //Number of cards to shuffle.
+	if (n <= 1) {
+		return; //Nothing to shuffle.
+	}
+
+	Card **tempArr = initializeCardArr(arr->cap);
+
+	if (Debug_debug)
+		print_line("Initialized tempArr");
+
+	for (int i = 0; i < n; i++) {
+		int randNum = (rand() % n); //Picks a random number
+		if (Debug_debug)
 			print_line("[shuffleCards] randnum: ", randNum);
-		Card *current = tempDeck[randNum];
-		while (current != nullptr) { //If the tempDeck index is not empty
-			randNum = ((randNum + 1) % max); //Linear Probing
-			current = tempDeck[randNum];
+		while (tempArr[randNum] != nullptr) { //If the tempDeck index is not empty
+			randNum = ((randNum + 1) % n); //Linear Probing
 		}
-		if (debug)
-			print_line("[shuffleCards] tempdeck[", i, "] = arr[", randNum, "]");
+		if (Debug_debug)
+			print_line("[shuffleCards] tempdeck[", randNum, "] = arr[", i, "]");
 
-		tempDeck[randNum] = arr[i];
+		tempArr[randNum] = arr->array[i];
 	}
-	memdelete_arr(arr);
-	return tempDeck;
+
+	//Cards past n (only when cap < size) keep their place.
+	for (int i = n; i < arr->size; i++) {
+		tempArr[i] = arr->array[i];
+	}
+
+	memdelete_arr(arr->array);
+	arr->array = tempArr;
+
+	if (Debug_debug && Debug_startEnd)
+		print_line("[shuffleCard(*arr, ", cap, ")] End");
 }
 
-void Dealer::displayCardInfo(int max, Card **arr) {
-	for (int i = 0; i < max; i++) {
-		print_line("Index ", i, " ", arr[i]->getEvi()->getEviName());
+void Dealer::displayCardInfo(CardArr *arr, int cap, bool showNull) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[displayCardInfo(*arr, ", cap, ")] Start");
+
+	if (arr == nullptr) {
+		return;
 	}
+	if (cap > arr->cap) {
+		cap = arr->cap; //Never read past the allocation.
+	}
+
+	for (int i = 0; i < cap; i++) {
+		if (arr->array[i] != nullptr) {
+			Evidence *evi = arr->array[i]->getEvi();
+			if (evi != nullptr)
+				print_line("Index ", i, " ", evi->getEviName());
+			else
+				print_line("Index ", i, ": card has no evidence");
+		} else if (showNull) {
+			print_line("Index ", i, ": nullptr");
+		}
+	}
+
+	if (Debug_debug && Debug_startEnd)
+		print_line("[displayCardInfo(*arr, ", cap, ")] End");
 }
 
-Card **Dealer::initializeCardArr(int max, int *size) {
-	Card **res = memnew_arr(Card *, max);
-	for (int i = 0; i < max; i++) {
-		Card *tempCard = nullptr;
-		res[i] = tempCard;
+Card **Dealer::initializeCardArr(int cap, int *size) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[initializeCardArr(", cap, ")] Start");
+
+	Card **res = memnew_arr(Card *, cap);
+	for (int i = 0; i < cap; i++) {
+		res[i] = nullptr;
 	}
 
 	if (size != nullptr) {
 		*size = 0;
 	}
 
+	if (Debug_debug && Debug_startEnd)
+		print_line("[initializeCardArr(", cap, ")] End");
+
 	return res;
 }
 
-Card **Dealer::drawCards(int cap = 7, int *size, Card **arr, int *arr_size) {
-	setThisTo(&drawCardDebug, true);
+//Moves amt cards from arr (default: deck) into the hand. amt = 0 fills the hand.
+//The size/arr_size parameters are unused: CardArr tracks its own size.
+void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[drawCards(", amt, "))] Start");
 
-	if (debug && drawCardDebug)
-		print_line("[drawCards(", cap, ")] Started");
+	setThisTo(&Debug_drawCard, true); //Debugs
+
 	if (arr == nullptr) {
-		if (arr_size == nullptr) {
-			arr_size = &deckSize;
-		}
-		arr = deck;
+		arr = deck; //Make deck the default source.
 	}
 
-	if (debug && drawCardDebug)
-		print_line("[drawCards()] Finished setting arr and arr_size.");
-
-	if (size == nullptr) {
-		size = &handSize;
+	if (arr == nullptr || hand == nullptr) {
+		print_line("ERROR: drawCards() called before deck/hand were created.");
+		return;
 	}
 
-	if (debug && drawCardDebug)
-		print_line("[drawCards()] Finished setting size.");
-
-	Card **tempCard = initializeCardArr(cap);
-	if (debug && drawCardDebug)
-		print_line("[drawCards()] Initialized tempCard. (Cap = ", cap, ")");
-
-	for (int i = 0; i < cap; i++) {
-		if (debug && drawCardDebug)
-			print_line("[drawCards()] tempcard[", i, "] = arr[", i, "]");
-
-		tempCard[i] = arr[i];
-		size++;
-
-		if (debug && drawCardDebug)
-			print_line("[drawCards()] arr[", i, "] = arr[", i + 1, "]");
-		arr[i] = arr[i + 1];
-		*arr_size--;
+	int space = hand->cap - hand->size;
+	if (amt <= 0 || amt > space) {
+		amt = space; //Fill the hand, never overflow it.
+	}
+	if (amt > arr->size) {
+		amt = arr->size; //Never draw more than the source holds.
 	}
 
-	if (debug && drawCardDebug)
-		print_line("[drawCards()] Returning tempCard.");
-	return tempCard;
+	if (Debug_debug && Debug_drawCard)
+		print_line("[drawCards()] Finished setting defaults. (amt = ", amt, ")");
+
+	for (int i = 0; i < amt; i++) {
+		hand->push_back(arr->pop_front());
+	}
+
+	if (Debug_debug && Debug_drawCard)
+		print_line("[drawCards()] Reached End.");
+
+	if (Debug_debug && Debug_startEnd)
+		print_line("[drawCards(", amt, "))] End");
 }
+
+void Dealer::pickCard() {
+}
+int Dealer::calculatePoints() {
+}
+// ==================== Game Loop ==================== //

@@ -13,10 +13,8 @@ class Card : public Sprite2D {
 
 private:
 	Evidence *evi;
-	Texture2D *texture;
 	double time_passed;
 	double speed;
-	int testValue;
 
 protected:
 	static void _bind_methods();
@@ -28,9 +26,26 @@ public:
 	void _process(double delta) override;
 	void _ready() override;
 
-	void testMethod();
 	void setEvi(EvidenceType evi_type, int evi_let);
 	void setEvi(EvidenceType evi_type); //For quick Initialization
 	void setEvi(int evi_type, int evi_let);
 	Evidence* getEvi();
+};
+
+struct CardArr { //Dequeue ADT
+	Card **array;
+	int size;
+	int cap;
+
+	CardArr(int amt);
+	~CardArr() = default;
+
+	void adjustCap();
+
+	Card * pop_front();
+	void push_front(Card* card);
+	Card * pop_back();
+	void push_back(Card* card);
+
+	bool isEmpty(); //generateDeck() helper.
 };
