@@ -1,4 +1,5 @@
 //cardData.h
+#pragma once
 #include <string>
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -68,6 +69,9 @@ struct Evidence {
 		Phy = 19;
 		For = 23;
 		Cir = 29;
+
+		evidence_id = 0; //0 = invalid, so out-of-range letters never leave garbage here.
+		evidence_name = EvidenceName::NameCount;
 
 		evidence_type = evi_type;
 		evidence_letter = evi_let;

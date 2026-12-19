@@ -21,7 +21,7 @@ protected:
 
 public:
 	Card();
-	~Card() override = default;
+	~Card() override;
 
 	void _process(double delta) override;
 	void _ready() override;
@@ -34,13 +34,13 @@ public:
 	int getCardValue();
 };
 
-struct CardArr { //Dequeue ADT
+struct CardArr { //List ADT
 	Card **array;
 	int size;
 	int cap;
 
 	CardArr(int amt);
-	~CardArr() = default;
+	~CardArr();
 
 	void adjustCap();
 
@@ -48,6 +48,7 @@ struct CardArr { //Dequeue ADT
 	void push_front(Card* card);
 	Card * pop_back();
 	void push_back(Card* card);
+	Card * takeAt(int index); //0th start.
 
 	bool isEmpty(); //generateDeck() helper.
 };

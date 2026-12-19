@@ -24,7 +24,7 @@ protected:
 
 public:
 	Dealer();
-	~Dealer() override = default;
+	~Dealer() override;
 
 	void _process(double delta) override;
 	void _ready() override;

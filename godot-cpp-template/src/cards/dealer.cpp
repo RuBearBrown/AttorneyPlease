@@ -1,6 +1,8 @@
 //dealer.cpp
 #include "dealerClass.h"
 #include "debug.h" //For all the if(Debug_debug) lines.
+#include <assert.h>
+#include <ctime> //For seeding rand().
 #include <random>
 #include <cmath>
 
@@ -19,6 +21,16 @@ Dealer::Dealer() {
 	tarot = nullptr;
 }
 
+Dealer::~Dealer() {
+	//Frees the CardArr containers. The Card nodes are children of this node, so the scene tree frees them.
+	if (hand) memdelete(hand);
+	if (deck) memdelete(deck);
+	if (play) memdelete(play);
+	if (discard) memdelete(discard);
+	if (joker) memdelete(joker);
+	if (tarot) memdelete(tarot);
+}
+
 void Dealer::_ready() {
 	/*
 	On Ready:
@@ -30,6 +42,8 @@ void Dealer::_ready() {
 	*/
 
 	setAllTo(true); //To show if(Debug_debug) lines.
+
+	srand((unsigned int)time(nullptr)); //Seed once, otherwise the shuffle is identical every run.
 
 	deck = memnew(CardArr(50));
 	discard = memnew(CardArr(50));
@@ -205,7 +219,8 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 	}
 
 	if (arr == nullptr || hand == nullptr) {
-		print_line("ERROR: drawCards() called before deck/hand were created.");
+		print_error("[Dealer::drawCards()] Error: called before deck/hand were created.");
+		assert(arr != nullptr && hand != nullptr); //Stop the Program.
 		return;
 	}
 
@@ -236,34 +251,43 @@ void Dealer::pickCard() {
 }
 
 
-bool isDivBy(int a, int b) { //Helper for calculation.
-	if (a % b == 0)
-		return true;
-	else
+bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
+	if (a == 0 || b == 0) //0 is never a valid ID, and % 0 is undefined.
 		return false;
+	return (a % b == 0);
 }
 
 int Dealer::calculatePoints() {
+	if (play == nullptr || play->size <= 0) {
+		return 0; //Nothing played.
+	}
+
 	unsigned int totalPoints = 0;
-	unsigned int totalID = 1;
+	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
 	for (int i = 0; i < play->size; i++) {
-		totalPoints += play->array[i]->getCardValue();
-		totalID *= play->array[i]->getCardId();
+		Card *card = play->array[i];
+		if (card == nullptr || card->getCardId() <= 0) {
+			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
+			assert(card != nullptr && card->getCardId() > 0); //Stop the Program.
+			return 0;
+		}
+		totalPoints += card->getCardValue();
+		totalID *= (unsigned long long)card->getCardId();
 	}
 
 	double totalMultipliers = 1;
 	unsigned int resultPoints = 0;
 
-	unsigned int A = 2;
-	unsigned int B = 3;
-	unsigned int C = 5;
-	unsigned int D = 7;
-	unsigned int E = 11;
-	unsigned int Tes = 13;
-	unsigned int Doc = 17;
-	unsigned int Phy = 19;
-	unsigned int For = 23;
-	unsigned int Cir = 29;
+	unsigned long long A = 2;
+	unsigned long long B = 3;
+	unsigned long long C = 5;
+	unsigned long long D = 7;
+	unsigned long long E = 11;
+	unsigned long long Tes = 13;
+	unsigned long long Doc = 17;
+	unsigned long long Phy = 19;
+	unsigned long long For = 23;
+	unsigned long long Cir = 29;
 
 	double highCard_mult = 1.1;
 	double pair_mult = 1.1;
@@ -274,43 +298,56 @@ int Dealer::calculatePoints() {
 	double flush_mult = 1.1;
 	double straightFlush_mult = 1.1;
 
-	unsigned int a_pair =A *A; //a_pair to e_pair
-	unsigned int b_pair = B * B;
-	unsigned int c_pair = C * C;
-	unsigned int d_pair = D * D;
-	unsigned int e_pair = E * E;
+	unsigned long long a_pair =A *A; //a_pair to e_pair
+	unsigned long long b_pair = B * B;
+	unsigned long long c_pair = C * C;
+	unsigned long long d_pair = D * D;
+	unsigned long long e_pair = E * E;
 
-	unsigned int a_three =A *A *A; //a_three to e_three
-	unsigned int b_three = B * B * B;
-	unsigned int c_three = C * C * C;
-	unsigned int d_three = D * D * D;
-	unsigned int e_three = E * E * E;
+	unsigned long long a_three =A *A *A; //a_three to e_three
+	unsigned long long b_three = B * B * B;
+	unsigned long long c_three = C * C * C;
+	unsigned long long d_three = D * D * D;
+	unsigned long long e_three = E * E * E;
 
-	unsigned int a_four =A *A *A *A; //a_four to e_four
-	unsigned int b_four = B * B * B * B;
-	unsigned int c_four = C * C * C * C;
-	unsigned int d_four = D * D * D * D;
-	unsigned int e_four = E * E * E * E;
+	unsigned long long a_four =A *A *A *A; //a_four to e_four
+	unsigned long long b_four = B * B * B * B;
+	unsigned long long c_four = C * C * C * C;
+	unsigned long long d_four = D * D * D * D;
+	unsigned long long e_four = E * E * E * E;
 
-	unsigned int a_five =A *A *A *A *A; ////a_five to e_five
-	unsigned int b_five = B * B * B * B * B;
-	unsigned int c_five = C * C * C * C * C;
-	unsigned int d_five = D * D * D * D * D;
-	unsigned int e_five = E * E * E * E * E;
+	unsigned long long a_five =A *A *A *A *A; ////a_five to e_five
+	unsigned long long b_five = B * B * B * B * B;
+	unsigned long long c_five = C * C * C * C * C;
+	unsigned long long d_five = D * D * D * D * D;
+	unsigned long long e_five = E * E * E * E * E;
 
-	unsigned int straight = A * B * C * D * E;
+	unsigned long long straight = A * B * C * D * E;
 
-	unsigned int tes_flush = Tes * Tes * Tes * Tes * Tes; //tes_flush to cir_flush
-	unsigned int doc_flush = Doc * Doc * Doc * Doc * Doc;
-	unsigned int phy_flush = Phy * Phy * Phy * Phy * Phy;
-	unsigned int for_flush = For * For * For * For * For;
-	unsigned int cir_flush = Cir * Cir * Cir * Cir * Cir;
+	unsigned long long tes_flush = Tes * Tes * Tes * Tes * Tes; //tes_flush to cir_flush
+	unsigned long long doc_flush = Doc * Doc * Doc * Doc * Doc;
+	unsigned long long phy_flush = Phy * Phy * Phy * Phy * Phy;
+	unsigned long long for_flush = For * For * For * For * For;
+	unsigned long long cir_flush = Cir * Cir * Cir * Cir * Cir;
 
-	unsigned int tes_straightFlush = straight * Tes; //tes_straightFlush to cir_straightFlush
-	unsigned int doc_straightFlush = straight * Doc;
-	unsigned int phy_straightFlush = straight * Phy;
-	unsigned int for_straightFlush = straight * For;
-	unsigned int cir_straightFlush = straight * Cir;
+	//A straight flush is a straight where all 5 cards share the type, so the type prime appears 5 times.
+	unsigned long long tes_straightFlush = straight * tes_flush; //tes_straightFlush to cir_straightFlush
+	unsigned long long doc_straightFlush = straight * doc_flush;
+	unsigned long long phy_straightFlush = straight * phy_flush;
+	unsigned long long for_straightFlush = straight * for_flush;
+	unsigned long long cir_straightFlush = straight * cir_flush;
+
+	//Full house: 3 of one letter plus a pair of a DIFFERENT letter.
+	//(a_three is always divisible by a_pair, so the pair must come from another letter.)
+	unsigned long long letterPrimes[5] = { A, B, C, D, E };
+	bool fullHouse = false;
+	for (int x = 0; x < 5; x++) {
+		for (int y = 0; y < 5; y++) {
+			if (x != y && isDivBy(totalID, letterPrimes[x] * letterPrimes[x] * letterPrimes[x]) && isDivBy(totalID, letterPrimes[y] * letterPrimes[y])) {
+				fullHouse = true;
+			}
+		}
+	}
 
 	if (isDivBy(totalID, tes_straightFlush) || isDivBy(totalID, doc_straightFlush) || isDivBy(totalID, phy_straightFlush) || isDivBy(totalID, for_straightFlush) || isDivBy(totalID, cir_straightFlush)) {
 		totalMultipliers *= straightFlush_mult;
@@ -324,19 +361,19 @@ int Dealer::calculatePoints() {
 		} else if (isDivBy(totalID, a_four) || isDivBy(totalID, b_four) || isDivBy(totalID, c_four) || isDivBy(totalID, d_four) || isDivBy(totalID, e_four)) {
 			totalMultipliers *= four_mult;
 		} else if (isDivBy(totalID, a_three) || isDivBy(totalID, b_three) || isDivBy(totalID, c_three) || isDivBy(totalID, d_three) || isDivBy(totalID, e_three)) {
-			if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) /*for cases where 3 of a kind and 2 of a kind exists*/ {
+			if (fullHouse) /*for cases where 3 of a kind and 2 of a kind exists*/ {
 				totalMultipliers *= three_mult * pair_mult;
 			} else {
 				totalMultipliers *= three_mult;
 			}
-		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalPoints, d_pair) || isDivBy(totalPoints, e_pair)) {
+		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) {
 			totalMultipliers *= pair_mult;
 		} else {
 			totalMultipliers *= highCard_mult;
 		}
 	}
-	resultPoints = ceil(totalPoints * totalMultipliers);
-	return resultPoints;
+	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
+	return (int)resultPoints;
 }
 
 // ==================== Game Loop ==================== //
