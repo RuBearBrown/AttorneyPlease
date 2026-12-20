@@ -13,7 +13,6 @@ var cards: Array[TextureButton] = []
 var busy := false
 var discarded_count := 0
 var draw_count := 0
-var preview_index := 0
 var dealer := Dealer.new()
 var hands_left := 4
 var discards_left := 3
@@ -33,14 +32,11 @@ func _ready() -> void:
 		var slot := cards[i]
 		slot.hide()
 		if i < dealer.getHandSize():
-			var source := dealer.getHandCard(i)
-			slot.card_id = source.getCardId()
-			slot.set_evidence(source.getEvidenceType(), source.getCardValue())
 			initial.append(slot)
 	draw_count = dealer.getDeckSize() + initial.size()
 	$DrawPile/Count.text = str(draw_count)
 	_set_busy(true)
-	await _deal(initial, true)
+	await _deal(initial)
 	_set_busy(false)
 
 
@@ -80,20 +76,29 @@ func _update_actions() -> void:
 
 
 func _submit(is_discard: bool) -> void:
-	if busy:
+	if busy or get_tree().paused:
 		return
 	var selected := _selected()
 	if not _valid_count(selected.size()):
 		return
+	if (is_discard and discards_left <= 0) or (not is_discard and hands_left <= 0):
+		return
+	_set_busy(true)
+	var indices := PackedInt32Array()
+	for card in selected:
+		indices.append(cards.find(card))
+	var score := dealer.pickCard(indices, is_discard)
+	if score.has("error"):
+		push_error(score.error)
+		_set_busy(false)
+		return
+	if score.has("warning"):
+		push_warning(score.warning)
 	if is_discard:
-		if discards_left <= 0:
-			return
 		discards_left -= 1
 	else:
-		if hands_left <= 0:
-			return
 		hands_left -= 1
-	_set_busy(true)
+	_update_actions()
 	var ids: Array[int] = []
 	for card in selected:
 		ids.append(card.card_id)
@@ -103,15 +108,18 @@ func _submit(is_discard: bool) -> void:
 	if is_discard:
 		await _shred(selected)
 	else:
-		await _play_cards(selected)
+		await _play_cards(selected, score)
 		if game.goal_reached():
 			GameState.complete_level()
+			return
+		if hands_left == 0:
+			game.show_game_over()
 			return
 	await _deal(selected)
 	_set_busy(false)
 
 
-func _play_cards(selected: Array[TextureButton]) -> void:
+func _play_cards(selected: Array[TextureButton], score: Dictionary) -> void:
 	var faces: Array[TextureRect] = []
 	var width := 78.0
 	var spacing := minf(88.0, (table.size.x - width - 16.0) / maxi(1, selected.size() - 1))
@@ -139,8 +147,9 @@ func _play_cards(selected: Array[TextureButton]) -> void:
 	for i in range(faces.size() - 1, -1, -1):
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
-		await get_tree().create_timer(0.10, false).timeout
-	await game._preview_hand()
+		game._set_factors(score.reveal_totals[i], score.multiplier)
+		await get_tree().create_timer(0.31, false).timeout
+	await game.show_hand_result(score.classification, score.base, score.multiplier, score.award)
 	var fade := create_tween().set_parallel()
 	for face in faces:
 		fade.tween_property(face, "modulate:a", 0.0, 0.15)
@@ -179,18 +188,16 @@ func _shred(selected: Array[TextureButton]) -> void:
 	$DiscardPile/Count.text = str(discarded_count)
 
 
-func _draw_card(card: TextureButton, initial: bool) -> void:
-	# Refills are still previews until the Dealer handles played/discarded cards.
-	if not initial:
-		card.card_id = -1 - cards.find(card)
-		card.set_evidence(preview_index % 2, floori(preview_index / 2.0) + 1)
-		preview_index = (preview_index + 1) % 10
+func _draw_card(card: TextureButton) -> void:
+	var source := dealer.getHandCard(cards.find(card))
+	card.card_id = source.getCardId()
+	card.set_evidence(source.getEvidenceType(), source.getCardValue())
 	draw_count -= 1
 	$DrawPile/Count.text = str(draw_count)
 	card.show()
 
 
-func _deal(slots: Array[TextureButton], initial := false) -> void:
+func _deal(slots: Array[TextureButton]) -> void:
 	var amount := mini(draw_count, slots.size())
 	if amount == 0:
 		return
@@ -199,6 +206,6 @@ func _deal(slots: Array[TextureButton], initial := false) -> void:
 		var card := slots[i]
 		var target := card.position
 		card.position = $DrawPile.position
-		refill.tween_callback(_draw_card.bind(card, initial)).set_delay(i * 0.045)
+		refill.tween_callback(_draw_card.bind(card)).set_delay(i * 0.045)
 		refill.tween_property(card, "position", target, 0.20).set_delay(i * 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await refill.finished

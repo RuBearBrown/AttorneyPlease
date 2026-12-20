@@ -5,8 +5,10 @@
 #include <ctime> //For seeding rand().
 #include <random>
 #include <cmath>
+#include <algorithm>
 
 void Dealer::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("pickCard", "indices", "is_discard"), &Dealer::pickCard);
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
 	ClassDB::bind_method(D_METHOD("getHandSize"), &Dealer::getHandSize);
 	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
@@ -264,8 +266,53 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 		print_line("[drawCards(", amt, "))] End");
 }
 
-void Dealer::pickCard() {
-	//Need Implementation for if "picked", pop from Hand to Play
+Dictionary Dealer::pickCard(PackedInt32Array indices, bool isDiscard) {
+	Dictionary result;
+	const int count = indices.size();
+	if (!hand || !play || !deck || !discard || play->size || count < 1 || count > 5) {
+		result["error"] = "Dealer unavailable or invalid selection size.";
+		return result;
+	}
+
+	// Scoring IDs are shared by duplicate cards. Validate slots before moving anything.
+	indices.sort();
+	for (int i = 0; i < count; ++i) {
+		Card *card = getHandCard(indices[i]);
+		if (!card || !card->getEvi() || card->getCardId() <= 0 || (i && indices[i] == indices[i - 1])) {
+			result["error"] = "Invalid hand slot, duplicate selection or missing evidence.";
+			return result;
+		}
+	}
+	for (int i = count - 1; i >= 0; --i) {
+		play->push_front(hand->takeAt(indices[i]));
+	}
+
+	if (!isDiscard) {
+		int award = calculatePoints(&result);
+		if (award <= 0 || !result.has("classification")) {
+			result["error"] = "Scoring failed or hand classification is unsupported.";
+		} else {
+			result["award"] = award;
+		}
+	}
+
+	// Insert each replacement at its original slot, keeping unselected cards stationary.
+	// On scoring failure restore the originals without consuming a draw.
+	bool restore = result.has("error");
+	for (int i = 0; i < count; ++i) {
+		Card *original = play->pop_front();
+		if (restore) {
+			hand->push_back(original);
+		} else {
+			discard->push_back(original);
+			if (!deck->size) {
+				continue;
+			}
+			drawCards(1);
+		}
+		std::rotate(hand->array + indices[i], hand->array + hand->size - 1, hand->array + hand->size);
+	}
+	return result;
 }
 
 
@@ -275,14 +322,17 @@ bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculat
 	return (a % b == 0);
 }
 
-int Dealer::calculatePoints() {
+int Dealer::calculatePoints(Dictionary *details) {
 	if (play == nullptr || play->size <= 0) {
 		return 0; //Nothing played.
 	}
 
 	unsigned int totalPoints = 0;
 	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
-	for (int i = 0; i < play->size; i++) {
+	// The table reveals cards from right to left. Index totals by card position.
+	PackedInt32Array revealTotals;
+	revealTotals.resize(play->size);
+	for (int i = play->size - 1; i >= 0; --i) {
 		Card *card = play->array[i];
 		if (card == nullptr || card->getCardId() <= 0) {
 			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
@@ -290,9 +340,11 @@ int Dealer::calculatePoints() {
 			return 0;
 		}
 		totalPoints += card->getCardValue();
+		revealTotals.set(i, totalPoints);
 		totalID *= (unsigned long long)card->getCardId();
 	}
 
+	const char *classification = nullptr;
 	double totalMultipliers = 1;
 	unsigned int resultPoints = 0;
 
@@ -308,13 +360,13 @@ int Dealer::calculatePoints() {
 	unsigned long long Cir = 29;
 
 	double highCard_mult = 1.1;
-	double pair_mult = 1.1;
-	double three_mult = 1.1;
-	double four_mult = 1.1;
-	double five_mult = 1.1;
-	double straight_mult = 1.1;
-	double flush_mult = 1.1;
-	double straightFlush_mult = 1.1;
+	double pair_mult = 1.3;
+	double three_mult = 1.5;
+	double four_mult = 1.8;
+	double five_mult = 2.0;
+	double straight_mult = 1.7;
+	double flush_mult = 2.0;
+	double straightFlush_mult = 2.5;
 
 	unsigned long long a_pair =A *A; //a_pair to e_pair
 	unsigned long long b_pair = B * B;
@@ -368,29 +420,52 @@ int Dealer::calculatePoints() {
 	}
 
 	if (isDivBy(totalID, tes_straightFlush) || isDivBy(totalID, doc_straightFlush) || isDivBy(totalID, phy_straightFlush) || isDivBy(totalID, for_straightFlush) || isDivBy(totalID, cir_straightFlush)) {
+		classification = "Straight Flush";
 		totalMultipliers *= straightFlush_mult;
 	} else if (isDivBy(totalID, straight)) {
+		classification = "Straight";
 		totalMultipliers *= straight_mult;
 	} else if (isDivBy(totalID, tes_flush) || isDivBy(totalID, doc_flush) || isDivBy(totalID, phy_flush) || isDivBy(totalID, for_flush) || isDivBy(totalID, cir_flush)) {
+		classification = "Flush";
 		totalMultipliers *= flush_mult;
 	} else {
 		if (isDivBy(totalID, a_five) || isDivBy(totalID, b_five) || isDivBy(totalID, c_five) || isDivBy(totalID, d_five) || isDivBy(totalID, e_five)) {
+			classification = "Five of a Kind";
 			totalMultipliers *= five_mult;
 		} else if (isDivBy(totalID, a_four) || isDivBy(totalID, b_four) || isDivBy(totalID, c_four) || isDivBy(totalID, d_four) || isDivBy(totalID, e_four)) {
+			classification = "Four of a Kind";
 			totalMultipliers *= four_mult;
 		} else if (isDivBy(totalID, a_three) || isDivBy(totalID, b_three) || isDivBy(totalID, c_three) || isDivBy(totalID, d_three) || isDivBy(totalID, e_three)) {
 			if (fullHouse) /*for cases where 3 of a kind and 2 of a kind exists*/ {
+				classification = "Full House";
 				totalMultipliers *= three_mult * pair_mult;
 			} else {
+				classification = "Three of a Kind";
 				totalMultipliers *= three_mult;
 			}
 		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) {
+			classification = "Pair";
+			// Report the current Pair fallback without introducing a new scoring rule.
+			int pairs = 0;
+			for (auto prime : letterPrimes) {
+				if (isDivBy(totalID, prime * prime)) ++pairs;
+			}
+			if (details && pairs > 1) {
+				(*details)["warning"] = "Double Corroboration is unsupported. Dealer scored this as Pair.";
+			}
 			totalMultipliers *= pair_mult;
 		} else {
+			classification = "High Card";
 			totalMultipliers *= highCard_mult;
 		}
 	}
 	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
+	if (details && classification) {
+		(*details)["classification"] = String(classification);
+		(*details)["base"] = totalPoints;
+		(*details)["reveal_totals"] = revealTotals;
+		(*details)["multiplier"] = totalMultipliers;
+	}
 	return (int)resultPoints;
 }
 

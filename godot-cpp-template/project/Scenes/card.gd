@@ -6,6 +6,13 @@ const SHEETS := {
 	EvidenceType.TESTIMONIAL: preload("res://image_assets/Testimony.png"),
 	EvidenceType.DOCUMENTARY: preload("res://image_assets/DTest.png"),
 }
+const PLACEHOLDER_SHEET := preload("res://image_assets/placeholderforsuits.png")
+const PLACEHOLDER_REGIONS := {
+	EvidenceType.PHYSICAL: Rect2(92, 740, 485, 598),
+	EvidenceType.FORENSIC: Rect2(684, 740, 485, 598),
+	EvidenceType.CIRCUMSTANCIAL: Rect2(389, 1367, 485, 599),
+}
+
 # Both sheets share these closed/open bounds, ordered A through E.
 const REGIONS := [
 	[Rect2(64, 112, 342, 421), Rect2(439, 112, 342, 421)],
@@ -30,10 +37,11 @@ func _ready() -> void:
 func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
 	if rank < 1 or rank > REGIONS.size():
 		return
-	# Use Eyewitness artwork until this suit has its own sheet.
 	if not SHEETS.has(evidence_type):
-		evidence_type = EvidenceType.TESTIMONIAL
-		rank = 5
+		texture_normal = _sprite(PLACEHOLDER_SHEET, PLACEHOLDER_REGIONS[evidence_type])
+		texture_hover = texture_normal
+		texture_pressed = texture_normal
+		return
 	var sheet: Texture2D = SHEETS[evidence_type]
 	var pair: Array = REGIONS[rank - 1]
 	texture_normal = _sprite(sheet, pair[0])

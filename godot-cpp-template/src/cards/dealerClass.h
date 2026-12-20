@@ -1,6 +1,8 @@
 //Dealer is going to handle the Card generation, storing of Deck, Shuffling, and Card type checking.
 #pragma once
 #include "cardClass.h"
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
 #include "godot_cpp/classes/wrapped.hpp"
 #include <godot_cpp/classes/node2d.hpp>
 
@@ -43,6 +45,6 @@ public:
 	void drawCards(int amt = 0, int *cap = nullptr, CardArr* arr = nullptr, int *arr_size = nullptr);
 	void displayCardInfo(CardArr *arr, int cap, bool showNull = false);
 	
-	void pickCard();
-	int calculatePoints();
+	Dictionary pickCard(PackedInt32Array indices, bool isDiscard);
+	int calculatePoints(Dictionary *details = nullptr);
 };
