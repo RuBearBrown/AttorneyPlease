@@ -30,6 +30,9 @@ public:
 	void _ready() override;
 
 	void generateDeck();
+	int getHandSize() const;
+	Card *getHandCard(int index) const;
+	int getDeckSize() const;
 
 	void clearCard(int *size = nullptr);
 

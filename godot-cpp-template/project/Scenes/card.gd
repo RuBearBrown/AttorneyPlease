@@ -1,6 +1,6 @@
 extends TextureButton
 
-enum EvidenceType { TESTIMONIAL, DOCUMENTARY }
+enum EvidenceType { TESTIMONIAL, DOCUMENTARY, PHYSICAL, FORENSIC, CIRCUMSTANCIAL }
 
 const SHEETS := {
 	EvidenceType.TESTIMONIAL: preload("res://image_assets/Testimony.png"),
@@ -28,8 +28,12 @@ func _ready() -> void:
 
 
 func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
-	if not SHEETS.has(evidence_type) or rank < 1 or rank > REGIONS.size():
+	if rank < 1 or rank > REGIONS.size():
 		return
+	# Use Eyewitness artwork until this suit has its own sheet.
+	if not SHEETS.has(evidence_type):
+		evidence_type = EvidenceType.TESTIMONIAL
+		rank = 5
 	var sheet: Texture2D = SHEETS[evidence_type]
 	var pair: Array = REGIONS[rank - 1]
 	texture_normal = _sprite(sheet, pair[0])

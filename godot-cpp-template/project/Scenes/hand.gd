@@ -3,7 +3,6 @@ extends Control
 signal submitted(card_ids: Array[int], is_discard: bool)
 
 const MAX_SELECTED := 5
-const DECK_SIZE := 60
 
 @onready var play: Button = $"../Actions/PlayHand"
 @onready var discard: Button = $"../Actions/Discard"
@@ -13,7 +12,9 @@ const DECK_SIZE := 60
 var cards: Array[TextureButton] = []
 var busy := false
 var discarded_count := 0
-var draw_count := DECK_SIZE
+var draw_count := 0
+var preview_index := 0
+var dealer := Dealer.new()
 var hands_left := 4
 var discards_left := 3
 
@@ -25,11 +26,21 @@ func _ready() -> void:
 			child.toggled.connect(_on_card_toggled.bind(child))
 	play.pressed.connect(_submit.bind(false))
 	discard.pressed.connect(_submit.bind(true))
+	# Dealer._ready generates, shuffles and draws once when added to the tree.
+	add_child(dealer)
+	var initial: Array[TextureButton] = []
+	for i in cards.size():
+		var slot := cards[i]
+		slot.hide()
+		if i < dealer.getHandSize():
+			var source := dealer.getHandCard(i)
+			slot.card_id = source.getCardId()
+			slot.set_evidence(source.getEvidenceType(), source.getCardValue())
+			initial.append(slot)
+	draw_count = dealer.getDeckSize() + initial.size()
 	$DrawPile/Count.text = str(draw_count)
-	for card in cards:
-		card.hide()
 	_set_busy(true)
-	await _deal(cards)
+	await _deal(initial, true)
 	_set_busy(false)
 
 
@@ -168,17 +179,18 @@ func _shred(selected: Array[TextureButton]) -> void:
 	$DiscardPile/Count.text = str(discarded_count)
 
 
-func _draw_card(card: TextureButton) -> void:
-	# Cycle preview art independently of the IDs submitted to gameplay.
-	if card.card_id < 0:
-		var index := (DECK_SIZE - draw_count) % 10
-		card.set_evidence(index % 2, floori(index / 2.0) + 1)
+func _draw_card(card: TextureButton, initial: bool) -> void:
+	# Refills are still previews until the Dealer handles played/discarded cards.
+	if not initial:
+		card.card_id = -1 - cards.find(card)
+		card.set_evidence(preview_index % 2, floori(preview_index / 2.0) + 1)
+		preview_index = (preview_index + 1) % 10
 	draw_count -= 1
 	$DrawPile/Count.text = str(draw_count)
 	card.show()
 
 
-func _deal(slots: Array[TextureButton]) -> void:
+func _deal(slots: Array[TextureButton], initial := false) -> void:
 	var amount := mini(draw_count, slots.size())
 	if amount == 0:
 		return
@@ -187,6 +199,6 @@ func _deal(slots: Array[TextureButton]) -> void:
 		var card := slots[i]
 		var target := card.position
 		card.position = $DrawPile.position
-		refill.tween_callback(_draw_card.bind(card)).set_delay(i * 0.045)
+		refill.tween_callback(_draw_card.bind(card, initial)).set_delay(i * 0.045)
 		refill.tween_property(card, "position", target, 0.20).set_delay(i * 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await refill.finished

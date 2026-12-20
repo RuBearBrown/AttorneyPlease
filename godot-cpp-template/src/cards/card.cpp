@@ -5,6 +5,13 @@
 #include <limits>
 
 void Card::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("getEvidenceType"), &Card::getEvidenceType);
+	ClassDB::bind_method(D_METHOD("getCardValue"), &Card::getCardValue);
+	ClassDB::bind_method(D_METHOD("getCardId"), &Card::getCardId);
+}
+
+int Card::getEvidenceType() const {
+	return evi ? static_cast<int>(evi->evidence_type) : -1;
 }
 
 // ==================== Game Initialize ====================//

@@ -8,6 +8,24 @@
 
 void Dealer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
+	ClassDB::bind_method(D_METHOD("getHandSize"), &Dealer::getHandSize);
+	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
+	ClassDB::bind_method(D_METHOD("getDeckSize"), &Dealer::getDeckSize);
+}
+
+int Dealer::getHandSize() const {
+	return hand ? hand->size : 0;
+}
+
+Card *Dealer::getHandCard(int index) const {
+	if (index < 0 || index >= getHandSize()) {
+		return nullptr;
+	}
+	return hand->array[index];
+}
+
+int Dealer::getDeckSize() const {
+	return deck ? deck->size : 0;
 }
 
 // ==================== Game Initialize ====================//
@@ -47,7 +65,7 @@ void Dealer::_ready() {
 
 	deck = memnew(CardArr(50));
 	discard = memnew(CardArr(50));
-	hand = memnew(CardArr(7));
+	hand = memnew(CardArr(8));
 
 	play = memnew(CardArr(5)); //Default cards per play is 5.
 	joker = memnew(CardArr(5)); //Default joker slots is 5.

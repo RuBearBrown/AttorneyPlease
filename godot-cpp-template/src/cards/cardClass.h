@@ -30,6 +30,7 @@ public:
 	void setEvi(EvidenceType evi_type); //For quick Initialization
 	void setEvi(int evi_type, int evi_let);
 	Evidence* getEvi();
+	int getEvidenceType() const;
 	int getCardId();
 	int getCardValue();
 };
