@@ -169,6 +169,10 @@ func _shred(selected: Array[TextureButton]) -> void:
 
 
 func _draw_card(card: TextureButton) -> void:
+	# Cycle preview art independently of the IDs submitted to gameplay.
+	if card.card_id < 0:
+		var index := (DECK_SIZE - draw_count) % 10
+		card.set_evidence(index % 2, floori(index / 2.0) + 1)
 	draw_count -= 1
 	$DrawPile/Count.text = str(draw_count)
 	card.show()

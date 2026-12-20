@@ -1,15 +1,15 @@
 [gd_scene format=3 uid="uid://c62lqkk60vrdo"]
 
-[ext_resource type="Script" path="res://Scenes/card.gd" id="CardScript"]
-[ext_resource type="Texture2D" uid="uid://cfa14uryf1il2" path="res://image_assets/Testimony.png" id="1_0qqmn"]
+[ext_resource type="Texture2D" uid="uid://dube5jfwoaamh" path="res://image_assets/Testimony.png" id="1_0qqmn"]
+[ext_resource type="Script" uid="uid://76feubje4md4" path="res://Scenes/card.gd" id="CardScript"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hans5"]
 atlas = ExtResource("1_0qqmn")
-region = Rect2(912.0016, 555.0004, 342.40112, 420.80127)
+region = Rect2(912, 554, 342, 421)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a6ge6"]
 atlas = ExtResource("1_0qqmn")
-region = Rect2(913.04315, 1009.68024, 343.20135, 427.6817)
+region = Rect2(912, 1009, 342, 420)
 
 [sub_resource type="StyleBoxFlat" id="Box_e9ddc4"]
 bg_color = Color(0.913725, 0.866667, 0.768627, 1)
@@ -30,8 +30,8 @@ variation_embolden = 0.65
 offset_right = 67.0
 offset_bottom = 108.0
 toggle_mode = true
-texture_pressed = SubResource("AtlasTexture_a6ge6")
 texture_normal = SubResource("AtlasTexture_hans5")
+texture_pressed = SubResource("AtlasTexture_a6ge6")
 texture_hover = SubResource("AtlasTexture_a6ge6")
 ignore_texture_size = true
 stretch_mode = 0
