@@ -5,10 +5,9 @@
 #include <ctime> //For seeding rand().
 #include <random>
 #include <cmath>
-#include <algorithm>
 
 void Dealer::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("pickCard", "indices", "is_discard"), &Dealer::pickCard);
+	ClassDB::bind_method(D_METHOD("getScoreReport"), &Dealer::getScoreReport);
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
 	ClassDB::bind_method(D_METHOD("getHandSize"), &Dealer::getHandSize);
 	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
@@ -266,55 +265,19 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 		print_line("[drawCards(", amt, "))] End");
 }
 
-Dictionary Dealer::pickCard(PackedInt32Array indices, bool isDiscard) {
-	Dictionary result;
-	const int count = indices.size();
-	if (!hand || !play || !deck || !discard || play->size || count < 1 || count > 5) {
-		result["error"] = "Dealer unavailable or invalid selection size.";
-		return result;
-	}
-
-	// Scoring IDs are shared by duplicate cards. Validate slots before moving anything.
-	indices.sort();
-	for (int i = 0; i < count; ++i) {
-		Card *card = getHandCard(indices[i]);
-		if (!card || !card->getEvi() || card->getCardId() <= 0 || (i && indices[i] == indices[i - 1])) {
-			result["error"] = "Invalid hand slot, duplicate selection or missing evidence.";
-			return result;
-		}
-	}
-	for (int i = count - 1; i >= 0; --i) {
-		play->push_front(hand->takeAt(indices[i]));
-	}
-
-	if (!isDiscard) {
-		int award = calculatePoints(&result);
-		if (award <= 0 || !result.has("classification")) {
-			result["error"] = "Scoring failed or hand classification is unsupported.";
-		} else {
-			result["award"] = award;
-		}
-	}
-
-	// Insert each replacement at its original slot, keeping unselected cards stationary.
-	// On scoring failure restore the originals without consuming a draw.
-	bool restore = result.has("error");
-	for (int i = 0; i < count; ++i) {
-		Card *original = play->pop_front();
-		if (restore) {
-			hand->push_back(original);
-		} else {
-			discard->push_back(original);
-			if (!deck->size) {
-				continue;
-			}
-			drawCards(1);
-		}
-		std::rotate(hand->array + indices[i], hand->array + hand->size - 1, hand->array + hand->size);
-	}
-	return result;
+void Dealer::pickCard() {
+	//Need Implementation for if "picked", pop from Hand to Play
 }
 
+
+Dictionary Dealer::getScoreReport() {
+	Dictionary details;
+	int award = calculatePoints(&details);
+	if (details.has("classification")) {
+		details["award"] = award;
+	}
+	return details;
+}
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
 	if (a == 0 || b == 0) //0 is never a valid ID, and % 0 is undefined.
@@ -329,10 +292,7 @@ int Dealer::calculatePoints(Dictionary *details) {
 
 	unsigned int totalPoints = 0;
 	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
-	// The table reveals cards from right to left. Index totals by card position.
-	PackedInt32Array revealTotals;
-	revealTotals.resize(play->size);
-	for (int i = play->size - 1; i >= 0; --i) {
+	for (int i = 0; i < play->size; i++) {
 		Card *card = play->array[i];
 		if (card == nullptr || card->getCardId() <= 0) {
 			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
@@ -340,7 +300,6 @@ int Dealer::calculatePoints(Dictionary *details) {
 			return 0;
 		}
 		totalPoints += card->getCardValue();
-		revealTotals.set(i, totalPoints);
 		totalID *= (unsigned long long)card->getCardId();
 	}
 
@@ -445,14 +404,6 @@ int Dealer::calculatePoints(Dictionary *details) {
 			}
 		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) {
 			classification = "Pair";
-			// Report the current Pair fallback without introducing a new scoring rule.
-			int pairs = 0;
-			for (auto prime : letterPrimes) {
-				if (isDivBy(totalID, prime * prime)) ++pairs;
-			}
-			if (details && pairs > 1) {
-				(*details)["warning"] = "Double Corroboration is unsupported. Dealer scored this as Pair.";
-			}
 			totalMultipliers *= pair_mult;
 		} else {
 			classification = "High Card";
@@ -463,7 +414,6 @@ int Dealer::calculatePoints(Dictionary *details) {
 	if (details && classification) {
 		(*details)["classification"] = String(classification);
 		(*details)["base"] = totalPoints;
-		(*details)["reveal_totals"] = revealTotals;
 		(*details)["multiplier"] = totalMultipliers;
 	}
 	return (int)resultPoints;

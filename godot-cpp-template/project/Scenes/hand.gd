@@ -3,6 +3,7 @@ extends Control
 signal submitted(card_ids: Array[int], is_discard: bool)
 
 const MAX_SELECTED := 5
+const PrototypeHand := preload("res://Scenes/prototype_hand.gd")
 
 @onready var play: Button = $"../Actions/PlayHand"
 @onready var discard: Button = $"../Actions/Discard"
@@ -13,7 +14,8 @@ var cards: Array[TextureButton] = []
 var busy := false
 var discarded_count := 0
 var draw_count := 0
-var dealer := Dealer.new()
+var dealer: Node
+var prototype: PrototypeHand
 var hands_left := 4
 var discards_left := 3
 
@@ -25,19 +27,39 @@ func _ready() -> void:
 			child.toggled.connect(_on_card_toggled.bind(child))
 	play.pressed.connect(_submit.bind(false))
 	discard.pressed.connect(_submit.bind(true))
-	# Dealer._ready generates, shuffles and draws once when added to the tree.
-	add_child(dealer)
+	# Choose once before dealing. Never switch data sources during a round.
+	if _dealer_available():
+		dealer = ClassDB.instantiate("Dealer")
+		add_child(dealer)
+		draw_count = dealer.getDeckSize()
+	else:
+		prototype = PrototypeHand.new()
+		$Heading.text = "YOUR HAND   /   PROTOTYPE · SIMULATED CARDS AND SCORES"
+		draw_count = PrototypeHand.DECK_SIZE
 	var initial: Array[TextureButton] = []
 	for i in cards.size():
 		var slot := cards[i]
 		slot.hide()
-		if i < dealer.getHandSize():
+		if prototype or i < dealer.getHandSize():
 			initial.append(slot)
-	draw_count = dealer.getDeckSize() + initial.size()
+	if dealer:
+		draw_count += initial.size()
 	$DrawPile/Count.text = str(draw_count)
 	_set_busy(true)
 	await _deal(initial)
 	_set_busy(false)
+
+
+func _dealer_available() -> bool:
+	if not ClassDB.class_exists("Dealer") or not ClassDB.class_exists("Card"):
+		return false
+	for method in ["pickCard", "getHandSize", "getHandCard", "getDeckSize"]:
+		if not ClassDB.class_has_method("Dealer", method):
+			return false
+	for method in ["getCardId", "getEvidenceType", "getCardValue"]:
+		if not ClassDB.class_has_method("Card", method):
+			return false
+	return true
 
 
 func _set_busy(value: bool) -> void:
@@ -84,10 +106,14 @@ func _submit(is_discard: bool) -> void:
 	if (is_discard and discards_left <= 0) or (not is_discard and hands_left <= 0):
 		return
 	_set_busy(true)
-	var indices := PackedInt32Array()
-	for card in selected:
-		indices.append(cards.find(card))
-	var score := dealer.pickCard(indices, is_discard)
+	var score: Dictionary
+	if prototype:
+		score = prototype.submit(is_discard)
+	else:
+		var indices := PackedInt32Array()
+		for card in selected:
+			indices.append(cards.find(card))
+		score = dealer.call("pickCard", indices, is_discard)
 	if score.has("error"):
 		push_error(score.error)
 		_set_busy(false)
@@ -147,7 +173,8 @@ func _play_cards(selected: Array[TextureButton], score: Dictionary) -> void:
 	for i in range(faces.size() - 1, -1, -1):
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
-		game._set_factors(score.reveal_totals[i], score.multiplier)
+		if score.has("reveal_totals"):
+			game._set_factors(score.reveal_totals[i], score.multiplier)
 		await get_tree().create_timer(0.31, false).timeout
 	await game.show_hand_result(score.classification, score.base, score.multiplier, score.award)
 	var fade := create_tween().set_parallel()
@@ -189,9 +216,12 @@ func _shred(selected: Array[TextureButton]) -> void:
 
 
 func _draw_card(card: TextureButton) -> void:
-	var source := dealer.getHandCard(cards.find(card))
-	card.card_id = source.getCardId()
-	card.set_evidence(source.getEvidenceType(), source.getCardValue())
+	if prototype:
+		prototype.draw(card, draw_count)
+	else:
+		var source: Object = dealer.getHandCard(cards.find(card))
+		card.card_id = source.getCardId()
+		card.set_evidence(source.getEvidenceType(), source.getCardValue())
 	draw_count -= 1
 	$DrawPile/Count.text = str(draw_count)
 	card.show()
