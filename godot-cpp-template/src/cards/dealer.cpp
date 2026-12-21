@@ -186,10 +186,11 @@ void Dealer::displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool 
 	for (int i = 0; i < cap; i++) {
 		if (arr->array[i] != nullptr) {
 			Evidence *evi = arr->array[i]->getEvi();
+			Card *card = arr->array[i];
 			if (evi != nullptr)
-				print_line("[", arrName, "] Index ", i, " type ", evi->getEviType(), " letter ", evi->getEviName());
+				print_line("[", arrName, "] Index ", i, ":  ", card->typeToString(), " ", card->letterToString());
 			else
-				print_line("[", arrName, "] Index ", i, ": card has no evidence");
+				print_line("[", arrName, "] Index ", i, ": card has no Evidence variable");
 		} else if (showNull) {
 			print_line("[", arrName, "] Index ", i, ": nullptr");
 		}
@@ -259,11 +260,20 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 }
 
 void Dealer::pickCard() {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[pickCard()] Start");
+
+	if (hand->size < play->cap) {
+		print_error("[pickCard()] Insufficient \"Hand\" size: ", hand->size, " < ", play->cap);
+	}
+	
 	//Need Implementation for if "picked", pop from Hand to Play
-	for (int i = 0; i < hand->size; i++) {
+	for (int i = 0; i < play->cap; i++) {
 		play->push_back(hand->array[i]);
 	}
 	// This is placeholder, just takes the first 5 cards.
+	if (Debug_debug && Debug_startEnd)
+		print_line("[pickCard()] Start");
 }
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.

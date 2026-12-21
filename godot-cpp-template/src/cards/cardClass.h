@@ -30,6 +30,10 @@ public:
 	void setEvi(int evi_type, int evi_let);
 	Evidence* getEvi();
 
+	
+	godot::String typeToString();
+	godot::String letterToString();
+
 	int getCardType();
 	int getCardLetter();
 };

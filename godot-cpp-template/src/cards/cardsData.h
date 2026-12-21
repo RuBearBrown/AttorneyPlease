@@ -35,6 +35,7 @@ struct Evidence {
 	EvidenceType getEviType() {
 		return evidence_type;
 	}
+
 	EvidenceLetter getEviName() {
 		return evidence_letter;
 	}

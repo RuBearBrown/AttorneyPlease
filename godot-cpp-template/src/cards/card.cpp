@@ -36,7 +36,6 @@ Card::~Card() {
 	}
 }
 
-
 void Card::_ready() {
 }
 
@@ -99,6 +98,58 @@ int Card::getCardLetter() {
 	return evi->evidence_letter;
 }
 
+godot::String Card::typeToString() {
+	int type = evi->getEviType();
+
+	switch (type) {
+		case 0:
+			return "Testimonial";
+			break;
+		case 1:
+			return "Documentary";
+			break;
+		case 2:
+			return "Physical";
+			break;
+		case 3:
+			return "Forensic";
+			break;
+		case 4:
+			return "Circumstancial";
+			break;
+		case 5:
+			return "TypeCount";
+			break;
+		default:
+			break;
+	}
+}
+godot::String Card::letterToString() {
+	int type = evi->getEviType();
+
+	switch (type) {
+		case 0:
+			return "A";
+			break;
+		case 1:
+			return "B";
+			break;
+		case 2:
+			return "C";
+			break;
+		case 3:
+			return "D";
+			break;
+		case 4:
+			return "E";
+			break;
+		case 5:
+			return "NameCount";
+			break;
+		default:
+			break;
+	}
+}
 // ==================== Card ====================//
 
 // ==================== CardArr ====================//
