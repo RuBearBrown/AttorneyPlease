@@ -20,7 +20,7 @@ enum HandType : int {
 	HandCount, // For counting, like TypeCount.
 };
 
-HandType classifyHand(int *L, int *T, int n);
+HandType classifyHand(int *L, int *T, int n, int *letters);
 
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
@@ -47,16 +47,17 @@ public:
 
 	void generateDeck();
 
-	void clearCard(int *size = nullptr);
-
 	Card **initializeCardArr(int cap, int *size = nullptr);
 
 	//Gameplay Functions//
 	void shuffleCard(CardArr *arr, int cap);
 	void drawCards(int amt = 0, int *cap = nullptr, CardArr *arr = nullptr, int *arr_size = nullptr);
+
 	void displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull = false);
 
-	void pickCard(int index); //Moves hand[index] into play.
+	void pickCard(int index); //Moves 1 hand[index] into play.
+	void discardCard(int index); //Moves 1 hand[index] into discard.
+
 	int calculatePoints();
 
 	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
@@ -72,4 +73,6 @@ public:
 	Card *getPlayCard(int index);
 
 	int getLastHandType();
+	void returnAllToDeck();
+	void clearPlayHandToDiscard();
 };

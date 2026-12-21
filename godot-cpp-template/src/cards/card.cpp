@@ -50,7 +50,7 @@ void Card::_process(double delta) {
 
 // ==================== Card ====================//
 
-void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) { //For iterations.
+void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 5*/) { //For iterations.
 	switch (evi_type) {
 		case 0:
 			setEvi(EvidenceType::Testimonial, evi_let);
@@ -125,11 +125,12 @@ godot::String Card::typeToString() {
 		default:
 			break;
 	}
+	return "Unknown"; //Every path must return a value.
 }
 godot::String Card::letterToString() {
-	int type = evi->getEviType();
+	int letter = evi->getEviName(); //The letter, not the type.
 
-	switch (type) {
+	switch (letter) {
 		case 0:
 			return "A";
 			break;
@@ -146,11 +147,15 @@ godot::String Card::letterToString() {
 			return "E";
 			break;
 		case 5:
+			return "F";
+			break;
+		case 6:
 			return "NameCount";
 			break;
 		default:
 			break;
 	}
+	return "Unknown"; //Every path must return a value.
 }
 // ==================== Card ====================//
 
@@ -235,9 +240,13 @@ Card *CardArr::takeAt(int index) { //0th start;
 }
 
 bool CardArr::isEmpty() {
-	for (int i = 0; i < cap; i++) {
-		if (array[i] != nullptr) {
-			return false;
+	if (array == nullptr) {
+		return true;
+	} else {
+		for (int i = 0; i < cap; i++) {
+			if (array[i] != nullptr) {
+				return false;
+			}
 		}
 	}
 	return true;
