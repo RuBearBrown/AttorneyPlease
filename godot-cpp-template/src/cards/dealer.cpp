@@ -1,7 +1,7 @@
 //dealer.cpp
 #include "ADT.h"
-#include "dealerClass.h"
 #include "cardsData.h"
+#include "dealerClass.h"
 #include "debug.h" //For all the if(Debug_debug) lines.
 #include <assert.h>
 #include <cmath>
@@ -27,6 +27,27 @@ void Dealer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
 	ClassDB::bind_method(D_METHOD("getPlayCard", "index"), &Dealer::getPlayCard);
 	ClassDB::bind_method(D_METHOD("getLastHandType"), &Dealer::getLastHandType);
+
+	//Score / round
+	ClassDB::bind_method(D_METHOD("getRoundPoints"), &Dealer::getRoundPoints);
+	ClassDB::bind_method(D_METHOD("getPoints"), &Dealer::getPoints);
+	ClassDB::bind_method(D_METHOD("getGoal"), &Dealer::getGoal);
+	ClassDB::bind_method(D_METHOD("setGoal", "newGoal"), &Dealer::setGoal);
+	ClassDB::bind_method(D_METHOD("getPlayNumber"), &Dealer::getPlayNumber);
+	ClassDB::bind_method(D_METHOD("getMaxPlay"), &Dealer::getMaxPlay);
+	ClassDB::bind_method(D_METHOD("getMaxDiscard"), &Dealer::getMaxDiscard);
+	ClassDB::bind_method(D_METHOD("getLastBasePoints"), &Dealer::getLastBasePoints);
+	ClassDB::bind_method(D_METHOD("getLastMult"), &Dealer::getLastMult);
+	ClassDB::bind_method(D_METHOD("getLastPlayPoints"), &Dealer::getLastPlayPoints);
+
+	//Clearances (jokers)
+	ClassDB::bind_method(D_METHOD("getClearanceCap"), &Dealer::getClearanceCap);
+	ClassDB::bind_method(D_METHOD("getClearance", "slot"), &Dealer::getClearance);
+	ClassDB::bind_method(D_METHOD("switchClearance", "slotA", "slotB"), &Dealer::switchClearance);
+
+	//Signals
+	//round_finished(won, round_points): sent by calculatePoints() after the last play of a round.
+	ADD_SIGNAL(MethodInfo("round_finished", PropertyInfo(Variant::BOOL, "won"), PropertyInfo(Variant::INT, "round_points")));
 }
 
 // ==================== Game Initialize ====================//
@@ -40,8 +61,16 @@ Dealer::Dealer() {
 	discard = nullptr;
 	clearances = nullptr;
 	points = 0;
+	roundPoints = 0;
+	goal = 100; //Default target; GDScript can change it with setGoal().
 
 	lastHandType = HighCard;
+	lastBasePoints = 0;
+	lastMult = 1;
+	lastPlayPoints = 0;
+
+	playNumber = maxPlay;
+	discardNumber = maxDiscard;
 }
 
 Dealer::~Dealer() {
@@ -54,6 +83,8 @@ Dealer::~Dealer() {
 		memdelete(play);
 	if (discard)
 		memdelete(discard);
+	if (clearances)
+		memdelete(clearances);
 }
 
 void Dealer::_ready() {
@@ -410,6 +441,54 @@ Card *Dealer::getPlayCard(int index) {
 int Dealer::getLastHandType() {
 	return lastHandType;
 }
+
+int Dealer::getRoundPoints() {
+	return roundPoints;
+}
+int Dealer::getPoints() {
+	return points;
+}
+int Dealer::getGoal() {
+	return goal;
+}
+void Dealer::setGoal(int newGoal) {
+	goal = newGoal;
+}
+int Dealer::getPlayNumber() {
+	return playNumber;
+}
+int Dealer::getMaxPlay() {
+	return maxPlay;
+}
+int Dealer::getMaxDiscard() {
+	return maxDiscard;
+}
+int Dealer::getLastBasePoints() {
+	return lastBasePoints;
+}
+double Dealer::getLastMult() {
+	return lastMult;
+}
+int Dealer::getLastPlayPoints() {
+	return lastPlayPoints;
+}
+
+int Dealer::getClearanceCap() {
+	return (clearances == nullptr) ? 0 : clearances->cap;
+}
+int Dealer::getClearance(int slot) {
+	if (clearances == nullptr || slot < 0 || slot >= clearances->cap) {
+		return Clearances::ClearanceCount;
+	}
+	return clearances->clearance[slot];
+}
+bool Dealer::switchClearance(int slotA, int slotB) {
+	if (clearances == nullptr) {
+		print_error("[Dealer::switchClearance()] Error: called before clearances were created.");
+		return false;
+	}
+	return clearances->switchTo(slotA, slotB);
+}
 // ==================== GDScript Wrappers ====================//
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
@@ -419,8 +498,8 @@ bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculat
 }
 
 void Dealer::calculatePoints() {
-	if (play == nullptr || play->size <= 0) {
-		return; //Nothing played.
+	if (play == nullptr || play->size <= 0 || clearances == nullptr) {
+		return; //Nothing played, or called before _ready().
 	}
 	int totalPoints = 0;
 	int calculatedPoints = 0;
@@ -446,21 +525,24 @@ void Dealer::calculatePoints() {
 		lett_bucket = EviLet.hash(card->getEvi()->getEviName(), lett_bucket);
 	}
 
-	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
-		totalPoints += lett_bucket[i] * (i + 1);
-	}
-	if (Debug_debug)
-		print_line("Total Points: ", totalPoints);
-
 	int *sortedType = EviType.sortDescending(type_bucket);
 	int *sortedLett = EviLet.sortDescending(lett_bucket);
 
 	HandType handType = classifyHand(sortedLett, sortedType, play->size, lett_bucket); //lett_bucket is still unsorted.
 	lastHandType = handType; //For getLastHandType().
 	totalMult *= handMult[handType];
+	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
+		totalPoints += lett_bucket[i] * (i + 1);
+	}
 
-	if (Debug_debug)
+	for (int i = 0; i < clearances->cap; i++) {
+		clearances->applyMultiplier(clearances->clearance[i], &totalPoints, &totalMult, type_bucket, lett_bucket);
+	}
+
+	if (Debug_debug) {
+		print_line("Total Points: ", totalPoints);
 		print_line("Total Multiplier: ", totalMult, "x");
+	}
 
 	if (Debug_debug) {
 		switch (handType) {
@@ -508,13 +590,48 @@ void Dealer::calculatePoints() {
 		}
 	}
 
+	if(playNumber == 1 && clearances->ifHas(LastMinuteObjection)) {
+		totalMult += 25;
+	}
 	calculatedPoints = ceil(totalPoints * totalMult);
+
+	if (playNumber == maxPlay) { //First Play: each StatureOfLimitations doubles the result.
+		int stature = clearances->ifHas(StatureOfLimitations);
+		for (int i = 0; i < stature; i++) {
+			calculatedPoints *= 2;
+		}
+	}
+
 	if (Debug_debug)
 		print_line("Calculated Points: ", calculatedPoints);
 
-	memdelete_arr(sortedType);
-	memdelete_arr(sortedLett);
-	points += calculatedPoints;
+	godot::memdelete_arr(sortedType);
+	godot::memdelete_arr(sortedLett);
+	roundPoints += calculatedPoints;
+
+	//For the score display (getLastBasePoints / getLastMult / getLastPlayPoints).
+	lastBasePoints = totalPoints;
+	lastMult = totalMult;
+	lastPlayPoints = calculatedPoints;
+
+	clearPlayHandToDiscard();
+	playNumber--;
+
+	if(playNumber == 0) {
+		//Update goal *= 1.3 + (plus or minus 10%)
+
+		bool won = (roundPoints >= goal);
+		int finishedRoundPoints = roundPoints;
+
+		points += roundPoints; //Put roundpoints to points.
+		roundPoints = 0;
+		playNumber = maxPlay;
+		discardNumber = maxDiscard;
+
+		//Sent last, so GDScript's handler already sees the reset state for the next round.
+		emit_signal("round_finished", won, finishedRoundPoints);
+	}
+	
 
 	/*
 	unsigned int totalPoints = 0;

@@ -7,6 +7,8 @@
 void Card::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("getCardType"), &Card::getCardType);
 	ClassDB::bind_method(D_METHOD("getCardLetter"), &Card::getCardLetter);
+	ClassDB::bind_method(D_METHOD("typeToString"), &Card::typeToString); //"Testimonial", ... for labels.
+	ClassDB::bind_method(D_METHOD("letterToString"), &Card::letterToString); //"A" to "F" for labels.
 }
 
 // ==================== Game Initialize ====================//

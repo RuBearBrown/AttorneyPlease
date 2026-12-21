@@ -32,14 +32,26 @@ private:
 	CardArr *discard;
 	Clearance *clearances;
 
-	int points;
+	int maxPlay = 4;
+	int maxDiscard = 3;
 
+	int points;
+	int roundPoints;
 	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
+
+	//Breakdown of the last calculatePoints() call, for the score display.
+	int lastBasePoints; //Card points after Clearance point bonuses.
+	double lastMult; //Total multiplier.
+	int lastPlayPoints; //Final points that play added to roundPoints.
 
 protected:
 	static void _bind_methods();
 
 public:
+	int goal;
+	int discardNumber;
+	int playNumber;
+
 	Dealer();
 	~Dealer() override;
 
@@ -76,4 +88,21 @@ public:
 	int getLastHandType();
 	void returnAllToDeck();
 	void clearPlayHandToDiscard();
+
+	//Score / round getters for GDScript.
+	int getRoundPoints();
+	int getPoints();
+	int getGoal();
+	void setGoal(int newGoal);
+	int getPlayNumber();
+	int getMaxPlay();
+	int getMaxDiscard();
+	int getLastBasePoints();
+	double getLastMult();
+	int getLastPlayPoints();
+
+	//Clearance (joker) access for GDScript.
+	int getClearanceCap();
+	int getClearance(int slot); //Clearance id, or ClearanceCount if the slot is empty / invalid.
+	bool switchClearance(int slotA, int slotB);
 };

@@ -7,9 +7,20 @@ void Shop::_bind_methods() {
     ClassDB::bind_method(D_METHOD("clearContent"), &Shop::clearContent);
     ClassDB::bind_method(D_METHOD("getContentSize"), &Shop::getContentSize);
     ClassDB::bind_method(D_METHOD("getContent", "index"), &Shop::getContent);
+    ClassDB::bind_method(D_METHOD("getCost", "id"), &Shop::getCost);
 }
 
 Shop::Shop() {
+    cost = {memnew_arr(int, Clearances::ClearanceCount)};
+    costMult = 1;
+    cost[0] = 100;
+    cost[1] = 100;
+    cost[2] = 100;
+    cost[3] = 100;
+    cost[4] = 100;
+    cost[5] = 100;
+    cost[6] = 100; //cost has ClearanceCount (7) slots: 0 to 6.
+
     canBeBought = memnew_arr(Clearances, Clearances::ClearanceCount);
     alreadyBought = memnew_arr(Clearances, Clearances::ClearanceCount);
 
@@ -27,6 +38,7 @@ Shop::~Shop() {
     memdelete_arr(canBeBought);
     memdelete_arr(alreadyBought);
     memdelete_arr(content);
+    memdelete_arr(cost);
 }
 
 //Offers up to SHOP_SLOTS different Clearances, picked at random from the ones still for sale.
@@ -88,4 +100,13 @@ int Shop::getContent(int index) {
         return Clearances::ClearanceCount;
     }
     return content[index];
+}
+
+//Price of a Clearance id (from getContent()), after costMult. -1 if the id is invalid.
+int Shop::getCost(int id) {
+    if (id < 0 || id >= Clearances::ClearanceCount) {
+        print_error("[Shop::getCost()] Error: invalid Clearance id.");
+        return -1;
+    }
+    return cost[id] * costMult;
 }

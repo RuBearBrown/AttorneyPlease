@@ -1,7 +1,7 @@
 #pragma once
 #include "cardClass.h"
-#include <godot_cpp/classes/node2d.hpp>
 #include "cardsData.h"
+#include <godot_cpp/classes/node2d.hpp>
 
 using namespace godot;
 
@@ -11,24 +11,27 @@ class Shop : public Node2D {
 	GDCLASS(Shop, Node2D)
 
 private:
-    Clearances * alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
-    Clearances * canBeBought;   //Indexed by Clearance id; ClearanceCount = no longer for sale.
+	Clearances *alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
+	Clearances *canBeBought; //Indexed by Clearance id; ClearanceCount = no longer for sale.
+	int *cost;
+    int costMult;
 
-    Clearances * content; //What generateContent() is offering right now.
-    int contentSize;
+	Clearances *content; //What generateContent() is offering right now.
+	int contentSize;
 
 protected:
 	static void _bind_methods();
 
 public:
-    Shop();
-    ~Shop() override;
+	Shop();
+	~Shop() override;
 
-    void generateContent();
-    void pickJoker(int index);
-    void clearContent();
+	void generateContent();
+	void pickJoker(int index);
+	void clearContent();
 
-    //Display getters for GDScript.
-    int getContentSize();
-    int getContent(int index); //Clearance id, or ClearanceCount if index is invalid.
+	//Display getters for GDScript.
+	int getContentSize();
+	int getContent(int index); //Clearance id, or ClearanceCount if index is invalid.
+	int getCost(int id); //Price of Clearance id (cost[id] * costMult), or -1 if id is invalid.
 };
