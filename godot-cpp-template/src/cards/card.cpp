@@ -5,6 +5,8 @@
 #include <limits>
 
 void Card::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("getCardType"), &Card::getCardType);
+	ClassDB::bind_method(D_METHOD("getCardLetter"), &Card::getCardLetter);
 }
 
 // ==================== Game Initialize ====================//

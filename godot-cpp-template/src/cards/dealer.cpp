@@ -8,7 +8,21 @@
 #include <random>
 
 void Dealer::_bind_methods() {
+	//Gameplay
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
+	ClassDB::bind_method(D_METHOD("shuffleDeck"), &Dealer::shuffleDeck);
+	ClassDB::bind_method(D_METHOD("drawToHand", "amt"), &Dealer::drawToHand, DEFVAL(0));
+	ClassDB::bind_method(D_METHOD("pickCard", "index"), &Dealer::pickCard);
+	ClassDB::bind_method(D_METHOD("calculatePoints"), &Dealer::calculatePoints);
+
+	//Getters
+	ClassDB::bind_method(D_METHOD("getHandSize"), &Dealer::getHandSize);
+	ClassDB::bind_method(D_METHOD("getDeckSize"), &Dealer::getDeckSize);
+	ClassDB::bind_method(D_METHOD("getPlaySize"), &Dealer::getPlaySize);
+	ClassDB::bind_method(D_METHOD("getDiscardSize"), &Dealer::getDiscardSize);
+	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
+	ClassDB::bind_method(D_METHOD("getPlayCard", "index"), &Dealer::getPlayCard);
+	ClassDB::bind_method(D_METHOD("getLastHandType"), &Dealer::getLastHandType);
 }
 
 // ==================== Game Initialize ====================//
@@ -20,6 +34,8 @@ Dealer::Dealer() {
 	discard = nullptr;
 	joker = nullptr;
 	tarot = nullptr;
+
+	lastHandType = HighCard;
 }
 
 Dealer::~Dealer() {
@@ -77,7 +93,9 @@ void Dealer::_ready() {
 	drawCards(8);
 	displayCardInfo("Hand", hand, hand->cap);
 
-	pickCard();
+	for (int i = 0; i < play->cap; i++) {
+		pickCard(0); //Placeholder: plays the first 5 cards. takeAt shifts the hand, so index 0 each time.
+	}
 	displayCardInfo("Play", play, play->cap);
 
 	calculatePoints();
@@ -259,22 +277,88 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 		print_line("[drawCards(", amt, "))] End");
 }
 
-void Dealer::pickCard() {
+//Moves hand[index] into play. Bound to GDScript, so every input is checked first.
+void Dealer::pickCard(int index) {
 	if (Debug_debug && Debug_startEnd)
-		print_line("[pickCard()] Start");
+		print_line("[pickCard(", index, ")] Start");
 
-	if (hand->size < play->cap) {
-		print_error("[pickCard()] Insufficient \"Hand\" size: ", hand->size, " < ", play->cap);
+	if (hand == nullptr || play == nullptr) {
+		print_error("[Dealer::pickCard()] Error: called before hand/play were created.");
+		return;
 	}
-	
-	//Need Implementation for if "picked", pop from Hand to Play
-	for (int i = 0; i < play->cap; i++) {
-		play->push_back(hand->array[i]);
+	if (index < 0 || index >= hand->size) {
+		//Checked here because CardArr::takeAt() asserts on a bad index.
+		print_error("[Dealer::pickCard()] Error: invalid hand index ", index, " (hand size ", hand->size, ").");
+		return;
 	}
-	// This is placeholder, just takes the first 5 cards.
+	if (play->size >= play->cap) {
+		//Checked here because CardArr::push_back() would grow play past 5 instead of refusing.
+		print_error("[Dealer::pickCard()] Error: play is full (", play->cap, " cards).");
+		return;
+	}
+
+	play->push_back(hand->takeAt(index)); //Removes the card from the hand, then adds it to play.
+
 	if (Debug_debug && Debug_startEnd)
-		print_line("[pickCard()] Start");
+		print_line("[pickCard(", index, ")] End");
 }
+
+// ==================== GDScript Wrappers ====================//
+//These only take/return int, void or Card*, so bind_method can register them.
+
+void Dealer::shuffleDeck() {
+	if (deck == nullptr) {
+		print_error("[Dealer::shuffleDeck()] Error: called before the deck was created.");
+		return;
+	}
+	shuffleCard(deck, deck->cap);
+}
+
+void Dealer::drawToHand(int amt) {
+	if (deck == nullptr || hand == nullptr) {
+		//Checked here so drawCards()'s assert is never reached from GDScript.
+		print_error("[Dealer::drawToHand()] Error: called before deck/hand were created.");
+		return;
+	}
+	drawCards(amt); //amt <= 0 fills the hand.
+}
+
+//Helpers for the getters: safe size / safe index into any pile.
+static int pileSize(CardArr *arr) {
+	return (arr == nullptr) ? 0 : arr->size;
+}
+
+static Card *pileCard(CardArr *arr, int index) {
+	if (arr == nullptr || index < 0 || index >= arr->size) {
+		return nullptr; //GDScript receives null.
+	}
+	return arr->array[index];
+}
+
+int Dealer::getHandSize() {
+	return pileSize(hand);
+}
+int Dealer::getDeckSize() {
+	return pileSize(deck);
+}
+int Dealer::getPlaySize() {
+	return pileSize(play);
+}
+int Dealer::getDiscardSize() {
+	return pileSize(discard);
+}
+
+Card *Dealer::getHandCard(int index) {
+	return pileCard(hand, index);
+}
+Card *Dealer::getPlayCard(int index) {
+	return pileCard(play, index);
+}
+
+int Dealer::getLastHandType() {
+	return lastHandType;
+}
+// ==================== GDScript Wrappers ====================//
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
 	if (a == 0 || b == 0) //0 is never a valid ID, and % 0 is undefined.
@@ -311,7 +395,7 @@ int Dealer::calculatePoints() {
 	}
 
 	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
-		totalPoints += lett_bucket[i]; //Adds all the id together;
+		totalPoints += lett_bucket[i] * (i + 1);
 	}
 	if (Debug_debug)
 		print_line("Total Points: ", totalPoints);
@@ -320,6 +404,7 @@ int Dealer::calculatePoints() {
 	int *sortedLett = EviLet.sortDescending(lett_bucket);
 
 	HandType handType = classifyHand(sortedLett, sortedType, play->size);
+	lastHandType = handType; //For getLastHandType().
 	totalMult *= handMult[handType];
 
 	if (Debug_debug)

@@ -33,6 +33,8 @@ private:
 	CardArr *joker;
 	CardArr *tarot;
 
+	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
+
 protected:
 	static void _bind_methods();
 
@@ -52,8 +54,22 @@ public:
 	//Gameplay Functions//
 	void shuffleCard(CardArr *arr, int cap);
 	void drawCards(int amt = 0, int *cap = nullptr, CardArr *arr = nullptr, int *arr_size = nullptr);
-	void Dealer::displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull = false);
+	void displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull = false);
 
-	void pickCard();
+	void pickCard(int index); //Moves hand[index] into play.
 	int calculatePoints();
+
+	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
+	void shuffleDeck();
+	void drawToHand(int amt = 0);
+
+	int getHandSize();
+	int getDeckSize();
+	int getPlaySize();
+	int getDiscardSize();
+
+	Card *getHandCard(int index);
+	Card *getPlayCard(int index);
+
+	int getLastHandType();
 };
