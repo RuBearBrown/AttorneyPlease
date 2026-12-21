@@ -1,7 +1,9 @@
 //cardData.h
 #pragma once
+#include <godot_cpp/core/memory.hpp> //memnew_arr / memdelete_arr.
 
 using namespace std;
+using namespace godot; //memnew_arr expands to memnew_arr_template, which lives in namespace godot.
 
 enum EvidenceType : int {
 	Testimonial, //0
@@ -46,18 +48,37 @@ struct Evidence {
 	}
 };
 
-enum ClearanceTypes : int {
-
+enum Clearances: int {
+PaperTrail,
+ForensicDoctrine,
+EyewitnessStandard,
+Undeniable,
+CircumstancialWeb,
+StatureOfLimitations,
+LastMinuteObjection,
+ClearanceCount
 };
 
 struct Clearance {
+	Clearances *clearance;
+	int cap; //Number of slots.
 
+	//Default of 5 slots, so memnew(Clearance) works. Empty slots hold ClearanceCount.
+	Clearance(int amt = 5) {
+		cap = amt;
+		clearance = memnew_arr(Clearances, amt);
+		for(int i = 0; i < amt; i++) {
+			clearance[i] = Clearances::ClearanceCount;
+		}
+	}
+
+	~Clearance() {
+		memdelete_arr(clearance); //memnew_arr pairs with memdelete_arr.
+	}
+
+	Clearance(const Clearance &) = delete; //Copying would make two Clearances free the same array.
+	Clearance &operator=(const Clearance &) = delete;
+
+    void addToArray(Clearances* joker);
 };
 
-enum TicektsTypes : int {
-
-};
-
-struct Tickets {
-
-};

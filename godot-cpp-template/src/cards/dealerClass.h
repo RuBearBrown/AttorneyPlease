@@ -30,8 +30,9 @@ private:
 	CardArr *play;
 	CardArr *deck;
 	CardArr *discard;
-	CardArr *joker;
-	CardArr *tarot;
+	Clearance *clearances;
+
+	int points;
 
 	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
 
@@ -58,7 +59,7 @@ public:
 	void pickCard(int index); //Moves 1 hand[index] into play.
 	void discardCard(int index); //Moves 1 hand[index] into discard.
 
-	int calculatePoints();
+	void calculatePoints();
 
 	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
 	void shuffleDeck();

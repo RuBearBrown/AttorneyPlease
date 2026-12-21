@@ -1,12 +1,9 @@
 #include "ADT.h"
 #include <assert.h>
 
-// ==================== Initialize ====================//
-LinkedList::LinkedList() {
-	head = tail = nullptr;
-	size = 0;
-}
+//LinkedList<T> is a template, so its code lives in ADT.h.
 
+// ==================== Initialize ====================//
 Hash::Hash(int num) {
 	llist = memnew_arr(int, num);
 	for (int i = 0; i < num; i++) {
@@ -19,78 +16,6 @@ Hash::~Hash() {
 	memdelete_arr(llist); //memnew_arr pairs with memdelete_arr.
 }
 // ==================== Initialize ====================//
-
-// ==================== LinkedList ====================//
-void LinkedList::push_back(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		tail->next = cursor;
-		cursor->prev = tail;
-		cursor->next = nullptr;
-		tail = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-void LinkedList::pop_back() {
-	ListNode *cursor = tail;
-
-	if (size > 1) {
-		tail = tail->prev;
-		tail->next = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(tail);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_back()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-void LinkedList::push_front(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		cursor->prev = nullptr;
-		cursor->next = head;
-		head->prev = cursor;
-		head = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-
-void LinkedList::pop_front() {
-	ListNode *cursor = head;
-	if (size > 1) {
-		head = head->next;
-		head->prev = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(head);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_front()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-LinkedList::~LinkedList() {
-	while (size > 0) {
-		pop_back();
-	}
-}
-// ==================== LinkedList ====================//
 
 // ==================== Hash ====================//
 //Counts one id into its bucket. intArr must hold at least `size` ints (normally this->llist).

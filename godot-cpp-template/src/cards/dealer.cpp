@@ -1,6 +1,7 @@
 //dealer.cpp
 #include "ADT.h"
 #include "dealerClass.h"
+#include "cardsData.h"
 #include "debug.h" //For all the if(Debug_debug) lines.
 #include <assert.h>
 #include <cmath>
@@ -37,8 +38,8 @@ Dealer::Dealer() {
 	deck = nullptr;
 	play = nullptr;
 	discard = nullptr;
-	joker = nullptr;
-	tarot = nullptr;
+	clearances = nullptr;
+	points = 0;
 
 	lastHandType = HighCard;
 }
@@ -53,10 +54,6 @@ Dealer::~Dealer() {
 		memdelete(play);
 	if (discard)
 		memdelete(discard);
-	if (joker)
-		memdelete(joker);
-	if (tarot)
-		memdelete(tarot);
 }
 
 void Dealer::_ready() {
@@ -78,8 +75,7 @@ void Dealer::_ready() {
 	hand = memnew(CardArr(8));
 
 	play = memnew(CardArr(5)); //Default cards per play is 5.
-	joker = memnew(CardArr(5)); //Default joker slots is 5.
-	tarot = memnew(CardArr(2)); //Default tarot storage is 2.
+	clearances = memnew(Clearance); //Default joker slots is 5.
 
 	if (deck->isEmpty()) {
 		generateDeck();
@@ -422,9 +418,9 @@ bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculat
 	return (a % b == 0);
 }
 
-int Dealer::calculatePoints() {
+void Dealer::calculatePoints() {
 	if (play == nullptr || play->size <= 0) {
-		return 0; //Nothing played.
+		return; //Nothing played.
 	}
 	int totalPoints = 0;
 	int calculatedPoints = 0;
@@ -518,7 +514,7 @@ int Dealer::calculatePoints() {
 
 	memdelete_arr(sortedType);
 	memdelete_arr(sortedLett);
-	return calculatedPoints;
+	points += calculatedPoints;
 
 	/*
 	unsigned int totalPoints = 0;
@@ -634,8 +630,6 @@ int Dealer::calculatePoints() {
 	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
 	return (int)resultPoints;
 	*/
-
-	return 0; //Placeholder until the bucket-based scoring is written. An int function must return a value.
 }
 // ==================== Game Loop ==================== //
 
