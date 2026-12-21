@@ -6,18 +6,32 @@
 
 using namespace godot;
 
+enum HandType : int {
+	HighCard,
+	Pair,
+	TwoPair,
+	ThreeKind,
+	Straight,
+	Flush,
+	FullHouse,
+	FourKind,
+	FiveKind,
+	StraightFlush,
+	HandCount, // For counting, like TypeCount.
+};
 
+HandType classifyHand(int *L, int *T, int n);
 
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
 private:
-	CardArr * hand;
-	CardArr * play;
-	CardArr * deck;
-	CardArr * discard;
-	CardArr * joker;
-	CardArr * tarot;
+	CardArr *hand;
+	CardArr *play;
+	CardArr *deck;
+	CardArr *discard;
+	CardArr *joker;
+	CardArr *tarot;
 
 protected:
 	static void _bind_methods();
@@ -37,9 +51,9 @@ public:
 
 	//Gameplay Functions//
 	void shuffleCard(CardArr *arr, int cap);
-	void drawCards(int amt = 0, int *cap = nullptr, CardArr* arr = nullptr, int *arr_size = nullptr);
-	void displayCardInfo(CardArr *arr, int cap, bool showNull = false);
-	
+	void drawCards(int amt = 0, int *cap = nullptr, CardArr *arr = nullptr, int *arr_size = nullptr);
+	void Dealer::displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull = false);
+
 	void pickCard();
 	int calculatePoints();
 };

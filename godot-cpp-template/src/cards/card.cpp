@@ -36,10 +36,6 @@ Card::~Card() {
 	}
 }
 
-LinkedList::LinkedList() {
-	head = tail = nullptr;
-	size = 0;
-}
 
 void Card::_ready() {
 }
@@ -88,32 +84,19 @@ void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
 	if (evi != nullptr) {
 		memdelete(evi); //Don't leak the previous evidence.
 	}
-	evi = memnew(Evidence(evi_type, EvidenceName::NameCount));
+	evi = memnew(Evidence(evi_type, EvidenceLetter::NameCount));
 }
 
 Evidence *Card::getEvi() {
 	return evi;
 }
 
-int Card::getCardId() {
-	if (evi != nullptr) {
-		return evi->getEviId();
-	} else {
-		print_error("[Card::getCardId()] Error: invalid pointer.");
-		assert(evi != nullptr); //Stop the Program.
-	}
-	return INT_MIN;
+int Card::getCardType() {
+	return evi->evidence_type;
 }
 
-int Card::getCardValue() {
-	if (evi != nullptr) {
-		int res = (evi->getEviName() % 5) + 1; //Letter A to E = 1 to 5.
-		return res;
-	} else {
-		print_error("[Card::getCardValue()] Error: invalid pointer.");
-		assert(evi != nullptr); //Stop the Program.
-	}
-	return INT_MIN;
+int Card::getCardLetter() {
+	return evi->evidence_letter;
 }
 
 // ==================== Card ====================//
@@ -207,76 +190,3 @@ bool CardArr::isEmpty() {
 	return true;
 }
 // ==================== CardArr ====================//
-
-// ==================== LinkedList ====================//
-
-void LinkedList::push_back(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		tail->next = cursor;
-		cursor->prev = tail;
-		cursor->next = nullptr;
-		tail = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-void LinkedList::pop_back() {
-	ListNode *cursor = tail;
-
-	if (size > 1) {
-		tail = tail->prev;
-		tail->next = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(tail);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_back()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-void LinkedList::push_front(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		cursor->prev = nullptr;
-		cursor->next = head;
-		head->prev = cursor;
-		head = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-
-void LinkedList::pop_front() {
-	ListNode *cursor = head;
-	if (size > 1) {
-		head = head->next;
-		head->prev = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(head);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_front()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-LinkedList::~LinkedList() {
-	while (size > 0) {
-		pop_back();
-	}
-}
-// ==================== LinkedList ====================//

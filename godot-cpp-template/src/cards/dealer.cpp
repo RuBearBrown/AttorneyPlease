@@ -1,10 +1,11 @@
 //dealer.cpp
+#include "ADT.h"
 #include "dealerClass.h"
 #include "debug.h" //For all the if(Debug_debug) lines.
 #include <assert.h>
+#include <cmath>
 #include <ctime> //For seeding rand().
 #include <random>
-#include <cmath>
 
 void Dealer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
@@ -23,12 +24,18 @@ Dealer::Dealer() {
 
 Dealer::~Dealer() {
 	//Frees the CardArr containers. The Card nodes are children of this node, so the scene tree frees them.
-	if (hand) memdelete(hand);
-	if (deck) memdelete(deck);
-	if (play) memdelete(play);
-	if (discard) memdelete(discard);
-	if (joker) memdelete(joker);
-	if (tarot) memdelete(tarot);
+	if (hand)
+		memdelete(hand);
+	if (deck)
+		memdelete(deck);
+	if (play)
+		memdelete(play);
+	if (discard)
+		memdelete(discard);
+	if (joker)
+		memdelete(joker);
+	if (tarot)
+		memdelete(tarot);
 }
 
 void Dealer::_ready() {
@@ -47,7 +54,7 @@ void Dealer::_ready() {
 
 	deck = memnew(CardArr(50));
 	discard = memnew(CardArr(50));
-	hand = memnew(CardArr(7));
+	hand = memnew(CardArr(8));
 
 	play = memnew(CardArr(5)); //Default cards per play is 5.
 	joker = memnew(CardArr(5)); //Default joker slots is 5.
@@ -60,16 +67,21 @@ void Dealer::_ready() {
 	//*
 	// Debug_debug Purposes
 
-	displayCardInfo(deck, deck->cap);
+	displayCardInfo("Deck", deck, deck->cap);
 	shuffleCard(deck, deck->cap);
-	displayCardInfo(deck, deck->cap);
+	displayCardInfo("Deck", deck, deck->cap);
 
 	if (Debug_debug)
 		print_line(hand->cap - hand->size);
 
-	drawCards();
+	drawCards(8);
+	displayCardInfo("Hand", hand, hand->cap);
 
-	displayCardInfo(hand, hand->cap);
+	pickCard();
+	displayCardInfo("Play", play, play->cap);
+
+	calculatePoints();
+
 	//*/
 }
 // ==================== Game Initialize ====================//
@@ -160,7 +172,7 @@ void Dealer::shuffleCard(CardArr *arr, int cap) {
 		print_line("[shuffleCard(*arr, ", cap, ")] End");
 }
 
-void Dealer::displayCardInfo(CardArr *arr, int cap, bool showNull) {
+void Dealer::displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull) {
 	if (Debug_debug && Debug_startEnd)
 		print_line("[displayCardInfo(*arr, ", cap, ")] Start");
 
@@ -175,11 +187,11 @@ void Dealer::displayCardInfo(CardArr *arr, int cap, bool showNull) {
 		if (arr->array[i] != nullptr) {
 			Evidence *evi = arr->array[i]->getEvi();
 			if (evi != nullptr)
-				print_line("Index ", i, " ", evi->getEviName());
+				print_line("[", arrName, "] Index ", i, " type ", evi->getEviType(), " letter ", evi->getEviName());
 			else
-				print_line("Index ", i, ": card has no evidence");
+				print_line("[", arrName, "] Index ", i, ": card has no evidence");
 		} else if (showNull) {
-			print_line("Index ", i, ": nullptr");
+			print_line("[", arrName, "] Index ", i, ": nullptr");
 		}
 	}
 
@@ -248,8 +260,11 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 
 void Dealer::pickCard() {
 	//Need Implementation for if "picked", pop from Hand to Play
+	for (int i = 0; i < hand->size; i++) {
+		play->push_back(hand->array[i]);
+	}
+	// This is placeholder, just takes the first 5 cards.
 }
-
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
 	if (a == 0 || b == 0) //0 is never a valid ID, and % 0 is undefined.
@@ -261,7 +276,100 @@ int Dealer::calculatePoints() {
 	if (play == nullptr || play->size <= 0) {
 		return 0; //Nothing played.
 	}
+	int totalPoints = 0;
+	int calculatedPoints = 0;
 
+	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
+	double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
+	double totalMult = 1;
+	//One bucket per type / per letter. The constructor zeroes llist, and the destructor frees it at the end of this function.
+	Hash EviType(EvidenceType::TypeCount);
+	Hash EviLet(EvidenceLetter::NameCount);
+
+	int *type_bucket = EviType.llist; //type_bucket[t] = how many played cards have type t.
+	int *lett_bucket = EviLet.llist; //lett_bucket[l] = how many played cards have letter l.
+
+	for (int i = 0; i < play->size; i++) //Put each played card into its buckets.
+	{
+		Card *card = play->array[i];
+		if (card == nullptr || card->getEvi() == nullptr) {
+			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
+			continue;
+		}
+		type_bucket = EviType.hash(card->getEvi()->getEviType(), type_bucket);
+		lett_bucket = EviLet.hash(card->getEvi()->getEviName(), lett_bucket);
+	}
+
+	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
+		totalPoints += lett_bucket[i]; //Adds all the id together;
+	}
+	if (Debug_debug)
+		print_line("Total Points: ", totalPoints);
+
+	int *sortedType = EviType.sortDescending(type_bucket);
+	int *sortedLett = EviLet.sortDescending(lett_bucket);
+
+	HandType handType = classifyHand(sortedLett, sortedType, play->size);
+	totalMult *= handMult[handType];
+
+	if (Debug_debug)
+		print_line("Total Multiplier: ", totalMult, "x");
+
+	if (Debug_debug) {
+		switch (handType) {
+			case 0:
+				print_line("High Card");
+				break;
+
+			case 1:
+				print_line("Pair");
+				break;
+
+			case 2:
+				print_line("Two Pair");
+				break;
+
+			case 3:
+				print_line("Three of a Kind");
+				break;
+
+			case 4:
+				print_line("Straight");
+				break;
+
+			case 5:
+				print_line("Flush");
+				break;
+			case 6:
+				print_line("Full House");
+				break;
+
+			case 7:
+				print_line("Four of a Kind");
+				break;
+
+			case 8:
+				print_line("Five of a Kind");
+				break;
+
+			case 9:
+				print_line("Straight Flush");
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	calculatedPoints = ceil(totalPoints * totalMult);
+	if (Debug_debug)
+		print_line("Calculated Points: ", calculatedPoints);
+
+	memdelete_arr(sortedType);
+	memdelete_arr(sortedLett);
+	return calculatedPoints;
+
+	/*
 	unsigned int totalPoints = 0;
 	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
 	for (int i = 0; i < play->size; i++) {
@@ -361,7 +469,7 @@ int Dealer::calculatePoints() {
 		} else if (isDivBy(totalID, a_four) || isDivBy(totalID, b_four) || isDivBy(totalID, c_four) || isDivBy(totalID, d_four) || isDivBy(totalID, e_four)) {
 			totalMultipliers *= four_mult;
 		} else if (isDivBy(totalID, a_three) || isDivBy(totalID, b_three) || isDivBy(totalID, c_three) || isDivBy(totalID, d_three) || isDivBy(totalID, e_three)) {
-			if (fullHouse) /*for cases where 3 of a kind and 2 of a kind exists*/ {
+			if (fullHouse) {
 				totalMultipliers *= three_mult * pair_mult;
 			} else {
 				totalMultipliers *= three_mult;
@@ -374,6 +482,33 @@ int Dealer::calculatePoints() {
 	}
 	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
 	return (int)resultPoints;
-}
+	*/
 
+	return 0; //Placeholder until the bucket-based scoring is written. An int function must return a value.
+}
 // ==================== Game Loop ==================== //
+
+HandType classifyHand(int *L, int *T, int n) {
+	bool flush = (n == 5 && T[0] == 5);
+	bool straight = (n == 5 && L[0] == 1); // 5 cards, no letter repeated, so all of A to E
+
+	if (straight && flush)
+		return StraightFlush;
+	if (L[0] == 5)
+		return FiveKind;
+	if (L[0] == 4)
+		return FourKind;
+	if (L[0] == 3 && L[1] == 2)
+		return FullHouse;
+	if (flush)
+		return Flush;
+	if (straight)
+		return Straight;
+	if (L[0] == 3)
+		return ThreeKind;
+	if (L[0] == 2 && L[1] == 2)
+		return TwoPair;
+	if (L[0] == 2)
+		return HandType::Pair;
+	return HighCard;
+}
