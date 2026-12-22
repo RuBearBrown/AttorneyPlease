@@ -44,6 +44,7 @@ void Dealer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("getLastBasePoints"), &Dealer::getLastBasePoints);
 	ClassDB::bind_method(D_METHOD("getLastMult"), &Dealer::getLastMult);
 	ClassDB::bind_method(D_METHOD("getLastPlayPoints"), &Dealer::getLastPlayPoints);
+	ClassDB::bind_method(D_METHOD("getLastActivations"), &Dealer::getLastActivations);
 
 	//Clearances (jokers)
 	ClassDB::bind_method(D_METHOD("getClearanceCap"), &Dealer::getClearanceCap);
@@ -478,6 +479,10 @@ int Dealer::getLastPlayPoints() {
 	return lastPlayPoints;
 }
 
+Array Dealer::getLastActivations() const {
+	return lastActivations.duplicate(true);
+}
+
 int Dealer::getClearanceCap() {
 	return (clearances == nullptr) ? 0 : clearances->cap;
 }
@@ -542,7 +547,19 @@ double Dealer::getHandMultiplier(int type) const {
 	return type >= 0 && type < HandCount ? handMult[type] : 0.0;
 }
 
-Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring, bool reveal) const {
+static void recordActivation(Array &events, int slot, const char *kind, double amount, int before = 0, int after = 0) {
+	Dictionary event;
+	event["slot"] = slot;
+	event["kind"] = kind;
+	event["amount"] = amount;
+	if (before != after) {
+		event["before"] = before;
+		event["after"] = after;
+	}
+	events.append(event);
+}
+
+Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring, bool reveal, Array *events) const {
 	int totalPoints = 0;
 
 	double totalMult = 1;
@@ -593,12 +610,31 @@ Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count, Packed
 		totalPoints += lett_bucket[i] * (i + 1);
 	}
 
+	// Only a committed play supplies an event list. Previews never produce feedback.
+	int lastMinuteSlot = -1;
 	for (int i = 0; i < clearances->cap; i++) {
+		const int beforePoints = totalPoints;
+		const double beforeMult = totalMult;
 		clearances->applyMultiplier(clearances->clearance[i], &totalPoints, &totalMult, type_bucket, lett_bucket);
+		if (!events)
+			continue;
+		if (clearances->clearance[i] == LastMinuteObjection)
+			lastMinuteSlot = i;
+		if (totalPoints != beforePoints)
+			recordActivation(*events, i, "score", totalPoints - beforePoints);
+		if (totalMult != beforeMult) {
+			if (clearances->clearance[i] == Undeniable)
+				recordActivation(*events, i, "multiply", totalMult / beforeMult);
+			else
+				recordActivation(*events, i, "mult", totalMult - beforeMult);
+		}
 	}
 
 	if (playNumber == 1 && clearances->ifHas(LastMinuteObjection)) {
+		const double beforeMult = totalMult;
 		totalMult += 10;
+		if (events)
+			recordActivation(*events, lastMinuteSlot, "mult", totalMult - beforeMult);
 	}
 	const int doublings = playNumber == maxPlay ? clearances->ifHas(StatureOfLimitations) : 0;
 	godot::memdelete_arr(sortedType);
@@ -638,7 +674,8 @@ void Dealer::calculatePoints() {
 	if (play == nullptr || play->size <= 0 || clearances == nullptr) {
 		return; //Nothing played, or called before _ready().
 	}
-	const ScoreFactors factors = evaluateCards(play->array, play->size);
+	lastActivations.clear();
+	const ScoreFactors factors = evaluateCards(play->array, play->size, nullptr, false, &lastActivations);
 	const HandType handType = factors.type;
 	lastHandType = handType;
 	const int totalPoints = factors.base;
@@ -696,8 +733,14 @@ void Dealer::calculatePoints() {
 	}
 
 	int calculatedPoints = ceil(totalPoints * totalMult);
+	int nextSlot = 0;
 	for (int i = 0; i < factors.doublings; i++) {
+		const int before = calculatedPoints;
 		calculatedPoints *= 2;
+		while (nextSlot < clearances->cap && clearances->clearance[nextSlot] != StatureOfLimitations)
+			++nextSlot;
+		if (nextSlot < clearances->cap && calculatedPoints != before)
+			recordActivation(lastActivations, nextSlot++, "final", static_cast<double>(calculatedPoints) / before, before, calculatedPoints);
 	}
 
 	if (Debug_debug)

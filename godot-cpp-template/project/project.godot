@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 AudioSettings="*res://Scenes/audio_settings.tscn"
 GameState="*uid://ywb3e8vi5q31"
 Guide="*res://Scenes/guide.tscn"
+SceneTransition="*res://Scenes/scene_transition.tscn"
 
 [display]
 

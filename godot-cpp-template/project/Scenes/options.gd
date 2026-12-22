@@ -19,6 +19,8 @@ func _on_settings_confirmed() -> void:
 
 
 func open(game_over := false) -> void:
+	if SceneTransition.active:
+		return
 	get_tree().paused = true
 	show()
 	actions.get_node("Title").text = "GAME OVER" if game_over else "OPTIONS"
@@ -42,11 +44,8 @@ func _back() -> void:
 
 
 func _leave() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	SceneTransition.main_menu()
 
 
 func _restart() -> void:
-	get_tree().paused = false
-	GameState.start_run(GameState.starting_court)
-	get_tree().reload_current_scene()
+	SceneTransition.open_case(GameState.starting_court)

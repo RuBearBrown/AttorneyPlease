@@ -1,0 +1,311 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/victory.gd" id="Script"]
+[ext_resource type="Theme" path="res://Scenes/menu_buttons.tres" id="Buttons"]
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.945098, 0.87451, 0.721569, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.509804, 0.337255, 0.215686, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 16
+shadow_offset = Vector2(0, 9)
+
+[sub_resource type="StyleBoxFlat" id="Seal"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="Victory" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("Script")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.062745, 0.164706, 0.152941, 1)
+
+[node name="Board" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1000.0
+offset_bottom = 700.0
+
+
+[node name="Folder" type="Panel" parent="Board"]
+offset_left = 126.0
+offset_top = 32.0
+offset_right = 874.0
+offset_bottom = 586.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Tab" type="ColorRect" parent="Board/Folder"]
+offset_left = 19.0
+offset_top = -16.0
+offset_right = 204.0
+offset_bottom = 4.0
+color = Color(0.509804, 0.337255, 0.215686, 1)
+
+[node name="Header" type="ColorRect" parent="Board/Folder"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 732.0
+offset_bottom = 166.0
+color = Color(0.098039, 0.239216, 0.211765, 1)
+
+[node name="Stamp" type="Label" parent="Board/Folder"]
+offset_left = 218.0
+offset_top = 34.0
+offset_right = 530.0
+offset_bottom = 101.0
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 46
+text = "VICTORY"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("Seal")
+modulate = Color(0.976471, 0.827451, 0.517647, 1)
+
+[node name="Court" type="Label" parent="Board/Folder"]
+offset_left = 20.0
+offset_top = 124.0
+offset_right = 728.0
+offset_bottom = 164.0
+theme_override_colors/font_color = Color(0.960784, 0.921569, 0.827451, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Closed" type="Label" parent="Board/Folder"]
+offset_left = 180.0
+offset_top = 177.0
+offset_right = 568.0
+offset_bottom = 214.0
+theme_override_colors/font_color = Color(0.6, 0.207843, 0.156863, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 25
+text = "CASE CLOSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line76_195" type="ColorRect" parent="Board/Folder"]
+offset_left = 76.0
+offset_top = 195.0
+offset_right = 200.0
+offset_bottom = 197.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="Line548_195" type="ColorRect" parent="Board/Folder"]
+offset_left = 548.0
+offset_top = 195.0
+offset_right = 672.0
+offset_bottom = 197.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="Line76_404" type="ColorRect" parent="Board/Folder"]
+offset_left = 76.0
+offset_top = 404.0
+offset_right = 200.0
+offset_bottom = 406.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="Line548_404" type="ColorRect" parent="Board/Folder"]
+offset_left = 548.0
+offset_top = 404.0
+offset_right = 672.0
+offset_bottom = 406.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="FinalCaption" type="Label" parent="Board/Folder"]
+offset_left = 125.0
+offset_top = 220.0
+offset_right = 445.0
+offset_bottom = 251.0
+theme_override_colors/font_color = Color(0.34902, 0.262745, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "FINAL ROUND SCORE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Final" type="Label" parent="Board/Folder"]
+offset_left = 456.0
+offset_top = 220.0
+offset_right = 622.0
+offset_bottom = 251.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TotalCaption" type="Label" parent="Board/Folder"]
+offset_left = 125.0
+offset_top = 252.0
+offset_right = 445.0
+offset_bottom = 283.0
+theme_override_colors/font_color = Color(0.34902, 0.262745, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "TOTAL RUN SCORE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Total" type="Label" parent="Board/Folder"]
+offset_left = 456.0
+offset_top = 252.0
+offset_right = 622.0
+offset_bottom = 283.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CourtsCaption" type="Label" parent="Board/Folder"]
+offset_left = 125.0
+offset_top = 284.0
+offset_right = 445.0
+offset_bottom = 315.0
+theme_override_colors/font_color = Color(0.34902, 0.262745, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "COURTS COMPLETED"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Courts" type="Label" parent="Board/Folder"]
+offset_left = 456.0
+offset_top = 284.0
+offset_right = 622.0
+offset_bottom = 315.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RoundsCaption" type="Label" parent="Board/Folder"]
+offset_left = 125.0
+offset_top = 316.0
+offset_right = 445.0
+offset_bottom = 347.0
+theme_override_colors/font_color = Color(0.34902, 0.262745, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "ROUNDS COMPLETED"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rounds" type="Label" parent="Board/Folder"]
+offset_left = 456.0
+offset_top = 316.0
+offset_right = 622.0
+offset_bottom = 347.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FundsCaption" type="Label" parent="Board/Folder"]
+offset_left = 125.0
+offset_top = 348.0
+offset_right = 445.0
+offset_bottom = 379.0
+theme_override_colors/font_color = Color(0.34902, 0.262745, 0.2, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "REMAINING FUNDS"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Funds" type="Label" parent="Board/Folder"]
+offset_left = 456.0
+offset_top = 348.0
+offset_right = 622.0
+offset_bottom = 379.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Inventory" type="Label" parent="Board/Folder"]
+offset_left = 190.0
+offset_top = 388.0
+offset_right = 558.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(0.501961, 0.321569, 0.184314, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 19
+text = "OWNED ID CLEARANCES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Board/Folder"]
+offset_left = 40.0
+offset_top = 427.0
+offset_right = 708.0
+offset_bottom = 531.0
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Empty" type="Label" parent="Board/Folder"]
+offset_left = 40.0
+offset_top = 427.0
+offset_right = 708.0
+offset_bottom = 531.0
+theme_override_colors/font_color = Color(0.462745, 0.337255, 0.215686, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+text = "None"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Actions" type="HBoxContainer" parent="Board"]
+offset_left = 182.0
+offset_top = 613.0
+offset_right = 818.0
+offset_bottom = 681.0
+theme = ExtResource("Buttons")
+theme_override_constants/separation = 36
+
+[node name="Again" type="Button" parent="Board/Actions"]
+custom_minimum_size = Vector2(300, 68)
+layout_mode = 2
+text = "PLAY AGAIN"
+
+[node name="Menu" type="Button" parent="Board/Actions"]
+custom_minimum_size = Vector2(300, 68)
+layout_mode = 2
+text = "MAIN MENU"

@@ -33,6 +33,11 @@ var selected_court: String = COURTS[0]
 var round_index := 0
 var run_finished := false
 var last_round_score := 0
+var total_run_score := 0
+var rounds_completed := 0
+var courts_completed := 0
+var advanced_tier := false
+var _round_won := false
 
 
 func clearance_trigger(id: int) -> String:
@@ -63,8 +68,14 @@ func start_run(court: String = COURTS[0]) -> void:
 	shop = Shop.new()
 	add_child(dealer)
 	add_child(shop)
+	dealer.round_finished.connect(_record_result)
 	starting_court = court
 	last_round_score = 0
+	total_run_score = 0
+	rounds_completed = 0
+	courts_completed = 0
+	advanced_tier = false
+	_round_won = false
 	selected_court = court
 	round_index = 0
 	run_finished = false
@@ -74,18 +85,29 @@ func court_title() -> String:
 	return selected_court.to_upper() + " " + ROUNDS[round_index]
 
 
+func _record_result(won: bool, score: int) -> void:
+	last_round_score = score
+	_round_won = won
+
+
 func complete_level() -> void:
-	if run_finished:
+	if run_finished or not _round_won:
 		return
+	_round_won = false
+	total_run_score += last_round_score
+	rounds_completed += 1
+	advanced_tier = false
 
 	if round_index + 1 < ROUNDS.size():
 		round_index += 1
 	else:
+		courts_completed += 1
 		var next_court := COURTS.find(selected_court) + 1
 		if next_court == COURTS.size():
 			run_finished = true
 			run_completed.emit()
 			return
 		selected_court = COURTS[next_court]
+		advanced_tier = true
 		round_index = 0
 	court_advanced.emit()
