@@ -159,13 +159,12 @@ func _submit(is_discard: bool) -> void:
 	# Snapshot right-to-left reveals before takeAt compacts the native hand.
 	var reveals: Array[Dictionary] = []
 	var indices := PackedInt32Array()
-	var scoring: Array[TextureButton] = []
+	var scoring := PackedInt32Array()
 	for card in selected:
 		indices.append(cards.find(card))
 	if not is_discard:
 		var preview := dealer.previewHand(indices)
-		for position_index in preview.scoring_positions:
-			scoring.append(selected[position_index])
+		scoring = preview.scoring_positions
 		reveals.assign(preview.reveals)
 	indices.sort()
 	indices.reverse()
@@ -194,10 +193,10 @@ func _submit(is_discard: bool) -> void:
 	else:
 		var unused: Array[TextureButton] = []
 		for card in cards:
-			if not scoring.has(card):
+			if not selected.has(card):
 				unused.append(card)
 		await _shred(unused)
-		await _play_cards(scoring, reveals)
+		await _play_cards(selected, scoring, reveals)
 		if finished:
 			if won:
 				GameState.complete_level()
@@ -210,7 +209,7 @@ func _submit(is_discard: bool) -> void:
 	_set_busy(false)
 
 
-func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> void:
+func _play_cards(selected: Array[TextureButton], scoring: PackedInt32Array, reveals: Array[Dictionary]) -> void:
 	var faces: Array[TextureRect] = []
 	var width := 78.0
 	var spacing := minf(88.0, (table.size.x - width - 16.0) / maxi(1, selected.size() - 1))
@@ -236,10 +235,11 @@ func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> 
 		deal.tween_property(face, "size", Vector2(width, 110), 0.26).set_delay(delay)
 	await deal.finished
 
-	for i in range(faces.size() - 1, -1, -1):
+	for j in reveals.size():
+		var i := scoring[scoring.size() - 1 - j]
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
-		var step := reveals[faces.size() - 1 - i]
+		var step := reveals[j]
 		game._set_factors(step.base, step.multiplier)
 		game.calculation.get_node("FirstPlayBonus").visible = step.doublings > 0
 		await AudioSettings.animate(self).tween_interval(0.31).finished
