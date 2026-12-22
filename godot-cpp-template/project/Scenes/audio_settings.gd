@@ -46,7 +46,8 @@ func _load_controls() -> void:
 		if typeof(value) != TYPE_INT or value < 0 or value > 100:
 			value = DEFAULTS[bus]
 		levels.get_node(bus).value = value
-	display_mode.select(_setting("mode", 0, 0, 1))
+	var initial_mode := int(ProjectSettings.get_setting("display/window/size/mode") == Window.MODE_FULLSCREEN)
+	display_mode.select(_setting("mode", initial_mode, 0, 1))
 	zoom.value = _setting("scale", 100, 80, 120)
 	_show_percent(zoom.value, $Layout/Tabs/Display/ScaleLabel, "UI Scale")
 	speed.select(_setting("speed", 1, 0, SPEEDS.size() - 1))
@@ -101,4 +102,4 @@ func fit_board(board: Control, area: Vector2) -> void:
 	# Reserve enough room for 120% without cropping the fixed card layout.
 	var ratio := minf(area.x / board.size.x, area.y / board.size.y) * applied_scale / zoom.max_value
 	board.scale = Vector2.ONE * ratio
-	board.position = (area - board.size * ratio) / 2
+	board.position = (area - board.size * ratio) / 2 - board.pivot_offset * (1.0 - ratio)

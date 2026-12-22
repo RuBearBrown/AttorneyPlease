@@ -1,13 +1,31 @@
 [gd_scene format=3 uid="uid://c026i5r6ckmcr"]
 
 [ext_resource type="Script" uid="uid://cvjar0m7gllnf" path="res://Scenes/main_menu.gd" id="1_28flt"]
+[ext_resource type="Shader" uid="uid://dj6y7tgg7yjj5" path="res://Scenes/swirl.gdshader" id="2_48xlc"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u87ml"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2k4pb"]
+shader = ExtResource("2_48xlc")
+shader_parameter/colour_1 = Color(0.55, 0.5, 0.4, 1)
+shader_parameter/colour_2 = Color(0.16, 0.24, 0.23, 1)
+shader_parameter/colour_3 = Color(0.08, 0.12, 0.12, 1)
+shader_parameter/spin_speed = 1.0
+shader_parameter/spin_amount = 0.25
+shader_parameter/contrast = 2.0
+shader_parameter/pixel_size = 520.0
+shader_parameter/aspect = 1.7778
+shader_parameter/vignette = 0.55
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1ehe0"]
+bg_color = Color(0.13725491, 0.12156863, 0.101960786, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7882353, 0.7019608, 0.54901963, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 shadow_size = 15
 shadow_offset = Vector2(7, 7)
 
@@ -17,6 +35,28 @@ corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
+shadow_size = 15
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_48xlc"]
+bg_color = Color(0.20784314, 0.18039216, 0.14901961, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+shadow_size = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u87ml"]
+bg_color = Color(0.13725491, 0.12156863, 0.101960786, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7882353, 0.7019608, 0.54901963, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 shadow_size = 15
 shadow_offset = Vector2(7, 7)
 
@@ -34,13 +74,18 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1.0
-offset_top = 3.0
-offset_right = -1.0
-offset_bottom = 3.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_28flt")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=972856712]
+material = SubResource("ShaderMaterial_2k4pb")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Game Name" type="Label" parent="." unique_id=497711494]
 layout_mode = 1
@@ -56,7 +101,8 @@ offset_bottom = -171.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 65
-text = "NAME"
+text = "ATTORNEY, PLEASE"
+horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1838555632]
 layout_mode = 1
@@ -76,19 +122,21 @@ theme_override_constants/separation = 16
 [node name="start" type="Button" parent="VBoxContainer" unique_id=4811091]
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9490196, 0.9019608, 0.8117647, 1)
+theme_override_colors/font_focus_color = Color(0.9758622, 0.9334635, 0.98117274, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(1, 0.86, 0.53, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 33
-theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1ehe0")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_06t4h")
-theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_48xlc")
 text = "Start"
 
 [node name="guide" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9490196, 0.9019608, 0.8117647, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
 theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 33
@@ -100,7 +148,7 @@ text = "Guide"
 [node name="settings" type="Button" parent="VBoxContainer" unique_id=1945951025]
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9490196, 0.9019608, 0.8117647, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
 theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 33
@@ -112,7 +160,7 @@ text = "Settings"
 [node name="exit" type="Button" parent="VBoxContainer" unique_id=1706990273]
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9490196, 0.9019608, 0.8117647, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
 theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 33
