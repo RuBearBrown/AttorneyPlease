@@ -1,7 +1,6 @@
 //Dealer is going to handle the Card generation, storing of Deck, Shuffling, and Card type checking.
 #pragma once
 #include "cardClass.h"
-#include <godot_cpp/variant/dictionary.hpp>
 #include "godot_cpp/classes/wrapped.hpp"
 #include <godot_cpp/classes/node2d.hpp>
 
@@ -27,21 +26,34 @@ class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
 private:
+	friend class Shop;
 	CardArr *hand;
 	CardArr *play;
 	CardArr *deck;
 	CardArr *discard;
 	Clearance *clearances;
 
-	int points;
-	Dictionary lastScore;
-
+	int maxPlay = 4;
+	int maxDiscard = 3;
 	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
+
+	//Breakdown of the last calculatePoints() call, for the score display.
+	int lastBasePoints; //Card points after Clearance point bonuses.
+	double lastMult; //Total multiplier.
+	int lastPlayPoints; //Final points that play added to roundPoints.
+
+	double goalMult;
 
 protected:
 	static void _bind_methods();
 
 public:
+	int goal;
+	int discardNumber;
+	int playNumber;
+	int points;
+	int roundPoints;
+
 	Dealer();
 	~Dealer() override;
 
@@ -62,8 +74,6 @@ public:
 	void discardCard(int index); //Moves 1 hand[index] into discard.
 
 	void calculatePoints();
-	Dictionary getScoreReport();
-	void clearPlayToDiscard();
 
 	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
 	void shuffleDeck();
@@ -80,4 +90,21 @@ public:
 	int getLastHandType();
 	void returnAllToDeck();
 	void clearPlayHandToDiscard();
+
+	//Score / round getters for GDScript.
+	int getRoundPoints();
+	int getPoints();
+	int getGoal();
+	void setGoal(int newGoal);
+	int getPlayNumber();
+	int getMaxPlay();
+	int getMaxDiscard();
+	int getLastBasePoints();
+	double getLastMult();
+	int getLastPlayPoints();
+
+	//Clearance (joker) access for GDScript.
+	int getClearanceCap();
+	int getClearance(int slot); //Clearance id, or ClearanceCount if the slot is empty / invalid.
+	bool switchClearance(int slotA, int slotB);
 };

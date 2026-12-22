@@ -1,10 +1,9 @@
 extends Control
 
-signal purchase_requested(offer_id: StringName)
-signal reroll_requested
+@onready var shop: Shop = GameState.shop
+@onready var dealer: Dealer = GameState.dealer
+var seats: Array[Control] = []
 
-@export var preview_funds := 12
-@export var preview_reroll_cost := 3
 @export_range(0.05, 1.0, 0.01) var slide_seconds := 0.24
 @export var drop_highlight := Color("ffdc88")
 
@@ -24,11 +23,14 @@ func _ready() -> void:
 	_fit()
 	sidebar.get_node("Court").text = GameState.court_title()
 	sidebar.get_node("LastScore").text = str(GameState.last_round_score)
-	show_market(preview_funds, preview_reroll_cost)
+	sidebar.get_node("Reroll").disabled = true
+	sidebar.get_node("Reroll").text = "REROLL"
 	for seat in $Board/Jury.get_children():
 		if seat.has_node("Card"):
+			seats.append(seat)
 			seat.get_node("Card").gui_input.connect(_start_drag.bind(seat))
-	_refresh()
+	shop.generateContent()
+	_show_market()
 
 
 func _fit() -> void:
@@ -37,9 +39,20 @@ func _fit() -> void:
 	board.position = (size - board.size * ratio) / 2
 
 
-func show_market(funds: int, cost: int) -> void:
-	sidebar.get_node("Funds/Amount").text = "$%d" % funds
-	sidebar.get_node("Reroll").text = "REROLL · $%d" % cost
+func _show_market() -> void:
+	sidebar.get_node("Funds/Amount").text = "$%d" % dealer.getPoints()
+	$Board/IDClearance.refresh()
+	for i in seats.size():
+		var seat := seats[i]
+		seat.visible = i < shop.getContentSize()
+		if seat.visible:
+			var id := shop.getContent(i)
+			seat.offer_id = StringName(str(id))
+			seat.title = GameState.CLEARANCES[id].replace(" ", "\n")
+			seat.category = 0
+			seat.price = shop.getCost(id)
+			seat.get_node("Card/Title").add_theme_font_size_override("font_size", 11)
+	_refresh()
 
 
 func _start_drag(event: InputEvent, seat: Control) -> void:
@@ -103,7 +116,7 @@ func _refresh() -> void:
 	table.get_node("Total").text = "TOTAL  $%d" % (selected.price if occupied else 0)
 	table.get_node("Buy").disabled = moving or not occupied
 	table.get_node("Return").disabled = moving or not occupied
-	sidebar.get_node("Reroll").disabled = occupied or moving or dragging != null
+	sidebar.get_node("Next").disabled = occupied or moving or dragging != null
 	for seat in $Board/Jury.get_children():
 		if seat.has_node("Card"):
 			seat.get_node("Card").mouse_default_cursor_shape = CURSOR_ARROW if occupied or moving else CURSOR_DRAG
@@ -117,21 +130,29 @@ func _return_card() -> void:
 
 
 func _buy() -> void:
-	if selected and not moving:
-		if purchase_requested.get_connections().is_empty():
-			$PreviewNotice.popup_centered()
-		else:
-			purchase_requested.emit(selected.offer_id)
-
-
-func _reroll() -> void:
-	if reroll_requested.get_connections().is_empty():
-		$PreviewNotice.popup_centered()
-	else:
-		reroll_requested.emit()
+	if not selected or moving:
+		return
+	var index := seats.find(selected)
+	var id := shop.getContent(index)
+	if id == GameState.EMPTY or str(id) != str(selected.offer_id):
+		_return_card()
+		return
+	if dealer.getPoints() < shop.getCost(id):
+		table.get_node("Total").text = "INSUFFICIENT FUNDS"
+		return
+	if not shop.pickJoker(index, dealer):
+		table.get_node("Total").text = "PURCHASE DECLINED"
+		return
+	selected.get_node("Card").position = home
+	selected.get_node("Card").z_index = 0
+	selected = null
+	_show_market()
 
 
 func _on_done_pressed() -> void:
+	if sidebar.get_node("Next").disabled:
+		return
+	shop.clearContent()
 	$Board/Statistics/Next.disabled = true
 	get_tree().change_scene_to_file("res://Scenes/game.tscn")
 

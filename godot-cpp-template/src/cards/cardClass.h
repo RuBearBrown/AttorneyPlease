@@ -34,8 +34,6 @@ public:
 	godot::String typeToString();
 	godot::String letterToString();
 
-	int64_t getCardId();
-	int getCardValue();
 	int getCardType();
 	int getCardLetter();
 };

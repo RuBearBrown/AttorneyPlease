@@ -3,7 +3,10 @@ extends Control
 signal submitted(card_ids: Array[int], is_discard: bool)
 
 const MAX_SELECTED := 5
-const PrototypeHand := preload("res://Scenes/prototype_hand.gd")
+const HAND_NAMES := [
+	"High Card", "Pair", "Two Pair", "Three of a Kind", "Straight",
+	"Flush", "Full House", "Four of a Kind", "Five of a Kind", "Straight Flush",
+]
 
 @onready var play: Button = $"../Actions/PlayHand"
 @onready var discard: Button = $"../Actions/Discard"
@@ -12,12 +15,10 @@ const PrototypeHand := preload("res://Scenes/prototype_hand.gd")
 
 var cards: Array[TextureButton] = []
 var busy := false
-var discarded_count := 0
-var draw_count := 0
-var dealer: Node
-var prototype: PrototypeHand
-var hands_left := 4
-var discards_left := 3
+@onready var dealer: Dealer = GameState.dealer
+var discards_left: int
+var finished := false
+var won := false
 
 
 func _ready() -> void:
@@ -27,44 +28,23 @@ func _ready() -> void:
 			child.toggled.connect(_on_card_toggled.bind(child))
 	play.pressed.connect(_submit.bind(false))
 	discard.pressed.connect(_submit.bind(true))
-	# Choose once before dealing. Never switch data sources during a round.
-	if _dealer_available():
-		dealer = ClassDB.instantiate("Dealer")
-		add_child(dealer)
-		dealer.shuffleDeck()
-		dealer.drawToHand()
-		draw_count = dealer.getDeckSize()
-	else:
-		prototype = PrototypeHand.new()
-		$Heading.text = "YOUR HAND   /   PROTOTYPE · SIMULATED CARDS AND SCORES"
-		draw_count = PrototypeHand.DECK_SIZE
-	var initial: Array[TextureButton] = []
-	for i in cards.size():
-		var slot := cards[i]
-		slot.hide()
-		if prototype or i < dealer.getHandSize():
-			initial.append(slot)
-	if dealer:
-		draw_count += initial.size()
-	$DrawPile/Count.text = str(draw_count)
+	dealer.round_finished.connect(_round_finished, CONNECT_ONE_SHOT)
+	dealer.setGoal(dealer.getGoal())
+	dealer.returnAllToDeck()
+	dealer.shuffleDeck()
+	dealer.drawToHand()
+	discards_left = dealer.getMaxDiscard()
+	for card in cards:
+		card.hide()
 	_set_busy(true)
-	await _deal(initial)
+	await _deal(cards)
 	_set_busy(false)
 
 
-func _dealer_available() -> bool:
-	if not ClassDB.class_exists("Dealer") or not ClassDB.class_exists("Card"):
-		return false
-	for method in [
-		"shuffleDeck", "drawToHand", "pickCard", "discardCard", "calculatePoints",
-		"getScoreReport", "clearPlayToDiscard", "getHandSize", "getHandCard", "getDeckSize",
-	]:
-		if not ClassDB.class_has_method("Dealer", method):
-			return false
-	for method in ["getCardId", "getEvidenceType", "getCardValue"]:
-		if not ClassDB.class_has_method("Card", method):
-			return false
-	return true
+func _round_finished(victory: bool, round_points: int) -> void:
+	finished = true
+	won = victory
+	GameState.last_round_score = round_points
 
 
 func _set_busy(value: bool) -> void:
@@ -95,7 +75,8 @@ func _valid_count(count: int) -> bool:
 
 
 func _update_actions() -> void:
-	var blocked := busy or not _valid_count(_selected().size())
+	var hands_left := 0 if finished else dealer.getPlayNumber()
+	var blocked := busy or finished or not _valid_count(_selected().size())
 	play.disabled = blocked or hands_left <= 0
 	discard.disabled = blocked or discards_left <= 0
 	$"../Actions/HandsLeft/Value".text = str(hands_left)
@@ -103,41 +84,32 @@ func _update_actions() -> void:
 
 
 func _submit(is_discard: bool) -> void:
-	if busy or get_tree().paused:
+	if busy or finished or get_tree().paused:
 		return
 	var selected := _selected()
 	if not _valid_count(selected.size()):
 		return
-	if (is_discard and discards_left <= 0) or (not is_discard and hands_left <= 0):
+	if (is_discard and discards_left <= 0) or (not is_discard and dealer.getPlayNumber() <= 0):
 		return
 	_set_busy(true)
-	var score: Dictionary = {}
-	if prototype:
-		score = prototype.submit(is_discard)
-	else:
-		# takeAt compacts the hand. Keep the slot list in the same order as the Dealer.
-		for card in selected:
-			var index := cards.find(card)
-			if is_discard:
-				dealer.discardCard(index)
-			else:
-				dealer.pickCard(index)
-			cards.remove_at(index)
-		if not is_discard:
-			dealer.calculatePoints()
-			score = dealer.getScoreReport()
-			dealer.clearPlayToDiscard()
-		cards.append_array(selected)
-	if score.has("error"):
-		push_error(score.error)
-		_set_busy(false)
-		return
-	if score.has("warning"):
-		push_warning(score.warning)
+	var indices: Array[int] = []
+	for card in selected:
+		indices.append(cards.find(card))
+	indices.sort()
+	indices.reverse()
+	for index in indices:
+		if is_discard:
+			dealer.discardCard(index)
+		else:
+			dealer.pickCard(index)
 	if is_discard:
 		discards_left -= 1
+		# The backend compacts surviving cards, then appends replacements.
+		for card in selected:
+			cards.erase(card)
+		cards.append_array(selected)
 	else:
-		hands_left -= 1
+		dealer.calculatePoints()
 	_update_actions()
 	var ids: Array[int] = []
 	for card in selected:
@@ -148,21 +120,25 @@ func _submit(is_discard: bool) -> void:
 	if is_discard:
 		await _shred(selected)
 	else:
-		await _play_cards(selected, score)
-		if game.goal_reached():
-			GameState.last_round_score = game.round_score
-			GameState.complete_level()
+		var unused: Array[TextureButton] = []
+		for card in cards:
+			if not selected.has(card):
+				unused.append(card)
+		await _shred(unused)
+		await _play_cards(selected)
+		if finished:
+			if won:
+				GameState.complete_level()
+			else:
+				game.show_game_over()
 			return
-		if hands_left == 0:
-			game.show_game_over()
-			return
-	if dealer:
-		dealer.drawToHand(selected.size())
-	await _deal(selected)
+		cards.sort_custom(func(a, b): return a.position.x < b.position.x)
+	dealer.drawToHand()
+	await _deal(selected if is_discard else cards)
 	_set_busy(false)
 
 
-func _play_cards(selected: Array[TextureButton], score: Dictionary) -> void:
+func _play_cards(selected: Array[TextureButton]) -> void:
 	var faces: Array[TextureRect] = []
 	var width := 78.0
 	var spacing := minf(88.0, (table.size.x - width - 16.0) / maxi(1, selected.size() - 1))
@@ -192,10 +168,10 @@ func _play_cards(selected: Array[TextureButton], score: Dictionary) -> void:
 	for i in range(faces.size() - 1, -1, -1):
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
-		if score.has("reveal_totals"):
-			game._set_factors(score.reveal_totals[i], score.multiplier)
 		await get_tree().create_timer(0.31, false).timeout
-	await game.show_hand_result(score.classification, score.base, score.multiplier, score.award)
+	var total := GameState.last_round_score if finished else dealer.getRoundPoints()
+	await game.show_hand_result(HAND_NAMES[dealer.getLastHandType()], dealer.getLastBasePoints(),
+		dealer.getLastMult(), dealer.getLastPlayPoints(), total)
 	var fade := create_tween().set_parallel()
 	for face in faces:
 		fade.tween_property(face, "modulate:a", 0.0, 0.15)
@@ -230,24 +206,23 @@ func _shred(selected: Array[TextureButton]) -> void:
 	shred.tween_method(cutter.feed, 0.0, 1.0, 0.75)
 	await shred.finished
 	cutter.queue_free()
-	discarded_count += selected.size()
-	$DiscardPile/Count.text = str(discarded_count)
+	$DiscardPile/Count.text = str(dealer.getDiscardSize())
 
 
-func _draw_card(card: TextureButton) -> void:
-	if prototype:
-		prototype.draw(card, draw_count)
-	else:
-		var source: Object = dealer.getHandCard(cards.find(card))
-		card.card_id = source.getCardId()
-		card.set_evidence(source.getEvidenceType(), source.getCardValue())
-	draw_count -= 1
-	$DrawPile/Count.text = str(draw_count)
+func _draw_card(card: TextureButton, remaining: int) -> void:
+	var source := dealer.getHandCard(cards.find(card))
+	card.card_id = source.get_instance_id()
+	card.set_evidence(source.getCardType(), source.getCardLetter() + 1)
+	card.tooltip_text = source.typeToString() + " " + source.letterToString()
+	$DrawPile/Count.text = str(remaining)
 	card.show()
 
 
 func _deal(slots: Array[TextureButton]) -> void:
-	var amount := mini(draw_count, slots.size())
+	var amount := mini(slots.size(), dealer.getHandSize() - (cards.size() - slots.size()))
+	var remaining := dealer.getDeckSize()
+	$DiscardPile/Count.text = str(dealer.getDiscardSize())
+	$DrawPile/Count.text = str(remaining + amount)
 	if amount == 0:
 		return
 	var refill := create_tween().set_parallel()
@@ -255,6 +230,6 @@ func _deal(slots: Array[TextureButton]) -> void:
 		var card := slots[i]
 		var target := card.position
 		card.position = $DrawPile.position
-		refill.tween_callback(_draw_card.bind(card)).set_delay(i * 0.045)
+		refill.tween_callback(_draw_card.bind(card, remaining + amount - i - 1)).set_delay(i * 0.045)
 		refill.tween_property(card, "position", target, 0.20).set_delay(i * 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await refill.finished

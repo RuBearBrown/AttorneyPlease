@@ -5,11 +5,10 @@
 #include <limits>
 
 void Card::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("getEvidenceType"), &Card::getCardType);
-	ClassDB::bind_method(D_METHOD("getCardValue"), &Card::getCardValue);
-	ClassDB::bind_method(D_METHOD("getCardId"), &Card::getCardId);
 	ClassDB::bind_method(D_METHOD("getCardType"), &Card::getCardType);
 	ClassDB::bind_method(D_METHOD("getCardLetter"), &Card::getCardLetter);
+	ClassDB::bind_method(D_METHOD("typeToString"), &Card::typeToString); //"Testimonial", ... for labels.
+	ClassDB::bind_method(D_METHOD("letterToString"), &Card::letterToString); //"A" to "F" for labels.
 }
 
 // ==================== Game Initialize ====================//
@@ -95,20 +94,12 @@ Evidence *Card::getEvi() {
 	return evi;
 }
 
-int64_t Card::getCardId() {
-	return get_instance_id();
-}
-
-int Card::getCardValue() {
-	return getCardLetter() + 1;
-}
-
 int Card::getCardType() {
-	return evi ? evi->evidence_type : -1;
+	return evi->evidence_type;
 }
 
 int Card::getCardLetter() {
-	return evi ? evi->evidence_letter : -1;
+	return evi->evidence_letter;
 }
 
 godot::String Card::typeToString() {

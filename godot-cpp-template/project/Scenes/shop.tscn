@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Scenes/clearance_slots.gd" id="Owned"]
 [ext_resource type="Script" path="res://Scenes/shop.gd" id="Script"]
 [ext_resource type="PackedScene" path="res://Scenes/jury_seat.tscn" id="Child"]
 
@@ -467,6 +468,7 @@ theme_override_styles/disabled = SubResource("Gray")
 text = "OPTIONS"
 
 [node name="IDClearance" type="Control" parent="Board"]
+script = ExtResource("Owned")
 layout_mode = 0
 offset_left = 332
 offset_top = 20
@@ -992,12 +994,7 @@ theme_override_fonts/font = SubResource("Bold")
 theme_override_styles/normal = SubResource("Box_a34242")
 text = "Exit"
 
-[node name="PreviewNotice" type="AcceptDialog" parent="."]
-title = "Shop preview"
-dialog_text = "Purchases, rerolls, funds and inventory are previews.\nNo cards or funds have changed."
-
 [connection signal="pressed" from="Board/Statistics/Next" to="." method="_on_done_pressed"]
-[connection signal="pressed" from="Board/Statistics/Reroll" to="." method="_reroll"]
 [connection signal="pressed" from="Board/Counsel/Buy" to="." method="_buy"]
 [connection signal="pressed" from="Board/Counsel/Return" to="." method="_return_card"]
 [connection signal="pressed" from="Board/Statistics/Options" to="." method="_on_options_pressed"]

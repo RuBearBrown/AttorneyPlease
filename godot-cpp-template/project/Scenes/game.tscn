@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://du8ombmm8dx6d"]
 
+[ext_resource type="Script" path="res://Scenes/clearance_slots.gd" id="Owned"]
 [ext_resource type="Script" path="res://Scenes/hand.gd" id="HandScript"]
 [ext_resource type="PackedScene" path="res://Scenes/card.tscn" id="Card"]
 
@@ -13,7 +14,6 @@ script/source = "extends Control
 }
 
 @export_range(0.05, 2.0, 0.01, \"suffix:s\") var score_travel_time := 0.24
-@export_range(1, 1000000, 1) var target_score := 100
 @onready var stamp: Label = $Board/PlayedEvidence/Heading
 @onready var ring: Panel = stamp.get_node(\"StampRing\")
 @onready var calculation: Control = $Board/Statistics/Calculation
@@ -23,15 +23,13 @@ script/source = "extends Control
 @onready var ink: StyleBoxFlat = ring.get_theme_stylebox(\"panel\")
 
 
-var round_score := 0
-
-
 func _ready() -> void:
-	$Board/Statistics/TargetScore/Contents/Value.text = str(target_score)
-	current.text = str(round_score)
+	$Board/Statistics/TargetScore/Contents/Value.text = str(GameState.dealer.getGoal())
+	current.text = str(GameState.dealer.getRoundPoints())
 	var boss: Label = $Board/Statistics/Round
 	boss.visible = GameState.round_index == GameState.ROUNDS.size() - 1
 	boss.text = boss_names.get(GameState.selected_court, \"\") if boss.visible else \"\"
+	$Board/Statistics/Money.text = \"$\" + str(GameState.dealer.getPoints())
 	_set_factors(0, 0.0)
 
 	var title: Label = $Board/Statistics/CourtName
@@ -50,7 +48,7 @@ func _set_factors(points: int, multiplier: float) -> void:
 	$Board/Statistics/Calculation/Multiplier/Contents/Value.text = str(multiplier)
 
 
-func show_hand_result(hand_name: String, points: int, multiplier: float, award: int) -> void:
+func show_hand_result(hand_name: String, points: int, multiplier: float, award: int, total: int) -> void:
 	_set_factors(points, multiplier)
 	stamp.text = hand_name.to_upper().replace(\" \", \"\\n\")
 	var font := stamp.get_theme_font(\"font\")
@@ -88,8 +86,8 @@ func show_hand_result(hand_name: String, points: int, multiplier: float, award: 
 	await flight.finished
 
 	result.hide()
-	round_score += award
-	current.text = str(round_score)
+	current.text = str(total)
+	$Board/Statistics/Money.text = \"$\" + str(GameState.dealer.getPoints())
 	current.modulate = result.get_theme_color(\"font_color\")
 	_set_factors(0, 0.0)
 	calculation.show()
@@ -111,6 +109,7 @@ func show_game_over() -> void:
 
 func _on_restart_pressed() -> void:
 	get_tree().paused = false
+	GameState.start_run(GameState.starting_court)
 	get_tree().reload_current_scene()
 
 
@@ -133,10 +132,6 @@ func _on_back_pressed() -> void:
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()
-
-
-func goal_reached() -> bool:
-	return round_score >= target_score
 
 
 func _on_court_advanced() -> void:
@@ -606,6 +601,7 @@ polygon = PackedVector2Array(-112, 17, -68, 17, -68, 20, -112, 20)
 antialiased = true
 
 [node name="IDClearance" type="Control" parent="Board"]
+script = ExtResource("Owned")
 layout_mode = 0
 offset_left = 296.0
 offset_top = 22.0
