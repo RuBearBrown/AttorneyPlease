@@ -12,6 +12,16 @@ const PALETTE := [
 	[Color("dbb5b4"), Color("763440")],
 ]
 
+const CLEARANCE_TEXTURES := [
+	preload("res://image_assets/clearance-sprites/papertrail.png"),
+	preload("res://image_assets/clearance-sprites/clearanceforensic.png"),
+	preload("res://image_assets/clearance-sprites/eyewitness.png"),
+	preload("res://image_assets/clearance-sprites/undeniable.png"),
+	preload("res://image_assets/clearance-sprites/circumstantial.png"),
+	preload("res://image_assets/clearance-sprites/statueoflimit.png"),
+	preload("res://image_assets/clearance-sprites/lastminute.png"),
+]
+
 @export var offer_id: StringName
 @export var title := "Expert Witness":
 	set(value):
@@ -66,3 +76,8 @@ static func show_clearance(face: Panel, id: int, title_text: String) -> void:
 	while size_px > 8 and font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, size_px).x > label.size.x:
 		size_px -= 1
 	label.add_theme_font_size_override("font_size", size_px)
+	face.get_node("Art").texture = CLEARANCE_TEXTURES[id]
+	face.get_node("Art").show()
+	face.get_node("Title").hide()
+	face.get_node("Category").hide()
+	face.self_modulate = Color.WHITE

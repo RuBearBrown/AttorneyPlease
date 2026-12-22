@@ -1,71 +1,73 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bsboyd6yo2hmx"]
+
+[ext_resource type="Texture2D" uid="uid://b2ye5iqkwvyqk" path="res://image_assets/clearance-sprites/circumstantial.png" id="1_fi7l3"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.70588, 0.63529, 0.54118, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+shadow_color = Color(0, 0, 0, 0.32)
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="FontVariation" id="Bold"]
 variation_embolden = 0.65
 
-[sub_resource type="StyleBoxFlat" id="Paper"]
-bg_color = Color(1.0, 1.0, 1.0, 1)
-border_color = Color(0.70588, 0.63529, 0.54118, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_left = 7
-corner_radius_bottom_right = 7
-shadow_size = 2
-shadow_offset = Vector2(0, 3)
-shadow_color = Color(0,0,0,0.32)
-
-[node name="Card" type="Panel"]
-layout_mode = 0
-offset_right = 84
-offset_bottom = 162
-theme_override_styles/panel = SubResource("Paper")
+[node name="Card" type="Panel" unique_id=1196780413]
+offset_right = 84.0
+offset_bottom = 162.0
 mouse_default_cursor_shape = 6
+theme_override_styles/panel = SubResource("Paper")
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=326699433]
 layout_mode = 0
 anchor_top = 0.43
 anchor_right = 1.0
 anchor_bottom = 0.43
-offset_left = 3
-offset_top = -25
-offset_right = -3
-offset_bottom = 25
-mouse_filter = 2
+offset_left = 3.0
+offset_top = -25.0
+offset_right = -3.0
+offset_bottom = 25.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = SubResource("Bold")
-theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
 theme_override_font_sizes/font_size = 14
-text = "Expert\nWitness"
+text = "Expert
+Witness"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-[node name="Category" type="Label" parent="."]
+[node name="Category" type="Label" parent="." unique_id=691040528]
 layout_mode = 0
 anchor_top = 0.43
 anchor_right = 1.0
 anchor_bottom = 0.43
-offset_top = 31
-offset_bottom = 51
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+offset_top = 31.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 9
 text = "ID CLEARANCE"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-[node name="Art" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 2
-offset_top = 2
+[node name="Art" type="TextureRect" parent="." unique_id=2115319444]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -2
-offset_bottom = -2
-expand_mode = 1
-stretch_mode = 5
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 mouse_filter = 2
+texture = ExtResource("1_fi7l3")
+expand_mode = 1
+stretch_mode = 6
