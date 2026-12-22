@@ -63,6 +63,7 @@ Dealer::Dealer() {
 	points = 0;
 	roundPoints = 0;
 	goal = 100; //Default target; GDScript can change it with setGoal().
+	goalMult = 1.8;
 
 	lastHandType = HighCard;
 	lastBasePoints = 0;
@@ -627,6 +628,10 @@ void Dealer::calculatePoints() {
 		roundPoints = 0;
 		playNumber = maxPlay;
 		discardNumber = maxDiscard;
+		
+		bool addition = (rand() % 10); 
+		goal *= goalMult;
+		goal += (goal * addition/100); //+ 0 to 10% more.
 
 		//Sent last, so GDScript's handler already sees the reset state for the next round.
 		emit_signal("round_finished", won, finishedRoundPoints);

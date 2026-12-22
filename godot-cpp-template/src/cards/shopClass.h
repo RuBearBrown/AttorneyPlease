@@ -27,7 +27,7 @@ public:
 	~Shop() override;
 
 	void generateContent();
-	void pickJoker(int index);
+	void pickJoker(int index, Dealer *Dealer);
 	void clearContent();
 
 	//Display getters for GDScript.

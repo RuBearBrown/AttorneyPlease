@@ -34,15 +34,14 @@ private:
 
 	int maxPlay = 4;
 	int maxDiscard = 3;
-
-	int points;
-	int roundPoints;
 	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
 
 	//Breakdown of the last calculatePoints() call, for the score display.
 	int lastBasePoints; //Card points after Clearance point bonuses.
 	double lastMult; //Total multiplier.
 	int lastPlayPoints; //Final points that play added to roundPoints.
+
+	double goalMult;
 
 protected:
 	static void _bind_methods();
@@ -51,6 +50,8 @@ public:
 	int goal;
 	int discardNumber;
 	int playNumber;
+	int points;
+	int roundPoints;
 
 	Dealer();
 	~Dealer() override;

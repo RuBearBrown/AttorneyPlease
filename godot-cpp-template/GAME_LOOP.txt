@@ -1,0 +1,98 @@
+ATTORNEY PLEASE - C++ FUNCTIONS PER SCENE
+=========================================
+
+Which C++ (Dealer / Shop / Card) functions each Godot scene uses.
+C++ owns the cards, rules and score; scenes only call these and display the results.
+
+
+FLOW
+----
+main_menu.tscn / choose_diff.tscn
+    -> game.tscn (one round, 4 plays)
+        -> won:  shop.tscn -> game.tscn (next round)
+        -> lost: main_menu.tscn
+
+
+game_state.gd  (autoload "GameState", not a scene)
+-------------------------------------------------
+Holds the Dealer and the Shop so they survive scene changes.
+    Dealer.new(), Shop.new()      create once, add as children of GameState
+
+
+main_menu.tscn / choose_diff.tscn  (run start)
+----------------------------------------------
+    (none yet)                    a "new run" reset for the Dealer does not exist yet
+
+
+game.tscn  (one round)
+----------------------
+Round start
+    Dealer.setGoal(goal)          set the round's target
+    Dealer.returnAllToDeck()      gather every card back into the deck
+    Dealer.shuffleDeck()          shuffle
+    Dealer.drawToHand()           fill the hand to 8
+
+Display
+    Dealer.getHandSize()          number of cards in hand
+    Dealer.getHandCard(i)         a card in the hand, then on that Card:
+        Card.getCardType()            type id (0-4)
+        Card.getCardLetter()          letter id (0-5)
+        Card.typeToString()           "Testimonial", "Documentary", ...
+        Card.letterToString()         "A" to "F"
+    Dealer.getDeckSize()          draw pile count
+    Dealer.getDiscardSize()       discard pile count
+    Dealer.getGoal()              target score
+    Dealer.getRoundPoints()       score so far this round
+    Dealer.getPoints()            money (total of finished rounds)
+    Dealer.getPlayNumber()        plays left
+    Dealer.getMaxDiscard()        discards per round (the discard counter itself is GDScript)
+    Dealer.getClearanceCap()      number of joker slots
+    Dealer.getClearance(slot)     joker id in a slot (7 = empty)
+
+Discard  (one card at a time, highest index first, up to 5 per discard)
+    Dealer.discardCard(i)         move hand[i] to the discard pile
+    Dealer.drawToHand()           refill the hand
+
+Play  (one card at a time, highest index first, up to 5)
+    Dealer.pickCard(i)            move hand[i] to the play pile
+    Dealer.calculatePoints()      score the play, apply jokers, discard play + hand,
+                                  plays left - 1; sends round_finished after the 4th play
+    Dealer.drawToHand()           new hand of 8 (if the round did not end)
+
+Play result
+    Dealer.getLastHandType()      0 High Card ... 9 Straight Flush
+    Dealer.getLastBasePoints()    card points after joker point bonuses
+    Dealer.getLastMult()          total multiplier
+    Dealer.getLastPlayPoints()    final points the play added
+
+Signal
+    Dealer.round_finished(won, round_points)
+                                  after the 4th play. won = round_points >= goal.
+                                  Read the final score from round_points: by the time it
+                                  fires, getRoundPoints() is already 0 for the next round.
+
+
+shop.tscn  (between rounds)
+---------------------------
+    Shop.generateContent()        pick up to 5 random jokers not yet bought
+    Shop.getContentSize()         number of offers
+    Shop.getContent(i)            joker id of offer i
+    Shop.getCost(id)              price of a joker
+    Dealer.getPoints()            money, to check price <= points
+    Shop.pickJoker(i, dealer)     buy offer i
+    Shop.clearContent()           empty the offers
+    Dealer.getClearanceCap()      joker slots, to show owned jokers
+    Dealer.getClearance(slot)     owned joker in a slot
+    Dealer.switchClearance(a, b)  reorder two joker slots
+
+
+ID TABLES
+---------
+Hand types (getLastHandType)
+    0 High Card, 1 Pair, 2 Two Pair, 3 Three of a Kind, 4 Straight,
+    5 Flush, 6 Full House, 7 Four of a Kind, 8 Five of a Kind, 9 Straight Flush
+
+Clearances / jokers (getClearance, getContent, getCost)
+    0 PaperTrail, 1 ForensicDoctrine, 2 EyewitnessStandard, 3 Undeniable,
+    4 CircumstancialWeb, 5 StatureOfLimitations, 6 LastMinuteObjection,
+    7 = empty / invalid
