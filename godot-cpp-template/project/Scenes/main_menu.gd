@@ -15,8 +15,12 @@ func _on_start_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/game.tscn")
 
 
+func _on_guide_pressed() -> void:
+	Guide.open()
+
+
 func _on_settings_pressed() -> void:
-	print("SETTINGS")
+	AudioSettings.popup_centered()
 
 
 func _on_exit_pressed() -> void:

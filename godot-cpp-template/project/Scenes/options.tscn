@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Scenes/court_dialog.tres" id="Theme"]
+[ext_resource type="Script" path="res://Scenes/options.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Box_242a32"]
+bg_color = Color(0.141176, 0.164706, 0.196078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34902, 0.392157, 0.423529, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="StyleBoxFlat" id="Box_286ba1"]
+bg_color = Color(0.156863, 0.419608, 0.631373, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[node name="PauseMenu" type="ColorRect"]
+script = ExtResource("1")
+process_mode = 2
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.05, 0.06, 0.78)
+
+[node name="Panel" type="Panel" parent="." unique_id=711138714]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -177.0
+offset_right = 150.0
+offset_bottom = 177.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Box_242a32")
+
+[node name="Actions" type="VBoxContainer" parent="Panel" unique_id=1422497347]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="Panel/Actions" unique_id=2112022837]
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Panel/Actions" unique_id=72260733]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "RESUME"
+
+[node name="Guide" type="Button" parent="Panel/Actions"]
+visible = true
+custom_minimum_size = Vector2(0, 48)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "GUIDE"
+
+[node name="Settings" type="Button" parent="Panel/Actions"]
+visible = true
+custom_minimum_size = Vector2(0, 48)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "SETTINGS"
+
+[node name="Restart" type="Button" parent="Panel/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "RESTART"
+
+[node name="Back" type="Button" parent="Panel/Actions"]
+visible = true
+custom_minimum_size = Vector2(0, 48)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "BACK"
+
+[node name="Confirm" type="ConfirmationDialog" parent="."]
+theme = ExtResource("Theme")
+title = "Leave the court?"
+dialog_text = "Returning to the main menu will lose your current run."
+ok_button_text = "Leave Run"
+cancel_button_text = "Cancel"

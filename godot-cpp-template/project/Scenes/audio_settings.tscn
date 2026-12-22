@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Scenes/court_dialog.tres" id="Theme"]
+[ext_resource type="Script" path="res://Scenes/audio_settings.gd" id="1"]
+
+[node name="AudioSettings" type="ConfirmationDialog"]
+process_mode = 3
+theme = ExtResource("Theme")
+title = "Settings"
+size = Vector2i(470, 370)
+exclusive = true
+transient = true
+ok_button_text = "CONFIRM CHANGES"
+cancel_button_text = "RETURN"
+script = ExtResource("1")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="TabContainer" parent="Layout"]
+size_flags_vertical = 3
+tab_alignment = 1
+
+[node name="Audio" type="VBoxContainer" parent="Layout/Tabs"]
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MasterLabel" type="Label" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+text = "Master Volume"
+
+[node name="Master" type="HSlider" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+
+[node name="MusicLabel" type="Label" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+text = "Music Volume"
+
+[node name="Music" type="HSlider" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+
+[node name="SFXLabel" type="Label" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+text = "Sound Effects Volume"
+
+[node name="SFX" type="HSlider" parent="Layout/Tabs/Audio"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+
+[node name="Display" type="VBoxContainer" parent="Layout/Tabs"]
+visible = false
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="ModeLabel" type="Label" parent="Layout/Tabs/Display"]
+text = "Display Mode"
+
+[node name="Mode" type="OptionButton" parent="Layout/Tabs/Display"]
+
+[node name="ScaleLabel" type="Label" parent="Layout/Tabs/Display"]
+text = "UI Scale"
+
+[node name="Scale" type="HSlider" parent="Layout/Tabs/Display"]
+min_value = 80.0
+max_value = 120.0
+value = 100.0
+
+[node name="Gameplay" type="VBoxContainer" parent="Layout/Tabs"]
+visible = false
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SpeedLabel" type="Label" parent="Layout/Tabs/Gameplay"]
+text = "Animation Speed"
+
+[node name="Speed" type="OptionButton" parent="Layout/Tabs/Gameplay"]
+
+[node name="Defaults" type="Button" parent="Layout"]
+layout_mode = 2
+text = "RESTORE DEFAULTS"

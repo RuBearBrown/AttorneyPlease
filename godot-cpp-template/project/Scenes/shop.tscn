@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/options.tscn" id="Pause"]
 [ext_resource type="Script" path="res://Scenes/clearance_slots.gd" id="Owned"]
 [ext_resource type="Script" path="res://Scenes/shop.gd" id="Script"]
 [ext_resource type="PackedScene" path="res://Scenes/jury_seat.tscn" id="Child"]
@@ -880,88 +881,12 @@ theme_override_styles/pressed = SubResource("Return")
 theme_override_styles/disabled = SubResource("Return")
 text = "RETURN CARD"
 
-[node name="PauseMenu" type="ColorRect" parent="."]
-process_mode = 2
-visible = false
-z_index = 10
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.02, 0.05, 0.06, 0.78)
-
-[node name="Panel" type="Panel" parent="PauseMenu"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -145.0
-offset_right = 150.0
-offset_bottom = 145.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("Box_242a32")
-
-[node name="Actions" type="VBoxContainer" parent="PauseMenu/Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = 24.0
-offset_right = -28.0
-offset_bottom = -24.0
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="Title" type="Label" parent="PauseMenu/Panel/Actions"]
-layout_mode = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_font_sizes/font_size = 26
-text = "PAUSED"
-horizontal_alignment = 1
-
-[node name="Resume" type="Button" parent="PauseMenu/Panel/Actions"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_styles/normal = SubResource("Box_286ba1")
-text = "Resume"
-
-[node name="Restart" type="Button" parent="PauseMenu/Panel/Actions"]
-visible = false
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_styles/normal = SubResource("Box_286ba1")
-text = "Restart"
-
-[node name="Back" type="Button" parent="PauseMenu/Panel/Actions"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_styles/normal = SubResource("Box_434c57")
-text = "Back"
-
-[node name="Exit" type="Button" parent="PauseMenu/Panel/Actions"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_styles/normal = SubResource("Box_a34242")
-text = "Exit"
+[node name="PauseMenu" parent="." instance=ExtResource("Pause")]
 
 [connection signal="pressed" from="Board/Statistics/Next" to="." method="_on_done_pressed"]
 [connection signal="pressed" from="Board/Counsel/Buy" to="." method="_buy"]
 [connection signal="pressed" from="Board/Counsel/Return" to="." method="_return_card"]
 [connection signal="pressed" from="Board/Statistics/Options" to="." method="_on_options_pressed"]
-[connection signal="pressed" from="PauseMenu/Panel/Actions/Resume" to="." method="_on_resume_pressed"]
-[connection signal="pressed" from="PauseMenu/Panel/Actions/Back" to="." method="_on_back_pressed"]
-[connection signal="pressed" from="PauseMenu/Panel/Actions/Exit" to="." method="_on_exit_pressed"]
 
 [editable path="Board/Jury/Seat1"]
 

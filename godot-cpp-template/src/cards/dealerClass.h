@@ -84,6 +84,7 @@ public:
 	void pickCard(int index); //Moves 1 hand[index] into play.
 	void discardCard(int index); //Moves 1 hand[index] into discard.
 
+	double getHandMultiplier(int type) const;
 	Dictionary previewHand(const PackedInt32Array &indices) const;
 	void calculatePoints();
 	void skipRound();

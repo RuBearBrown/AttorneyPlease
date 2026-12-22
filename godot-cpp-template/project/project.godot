@@ -21,4 +21,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+AudioSettings="*res://Scenes/audio_settings.tscn"
+
 GameState="*uid://ywb3e8vi5q31"
+Guide="*res://Scenes/guide.tscn"

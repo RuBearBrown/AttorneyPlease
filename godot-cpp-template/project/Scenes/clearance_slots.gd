@@ -29,9 +29,9 @@ func refresh() -> void:
 			var face: Panel = slot.get_node("Card")
 			face.visible = id != GameState.EMPTY
 			slot.get_node("Outline").visible = not face.visible
-			slot.tooltip_text = GameState.CLEARANCES[id] if face.visible else ""
+			slot.tooltip_text = GameState.clearance_tooltip(id) if face.visible else ""
 			if face.visible:
-				JurySeat.show_clearance(face, id, slot.tooltip_text)
+				JurySeat.show_clearance(face, id, GameState.CLEARANCES[id])
 			slot.modulate = Color.WHITE
 
 

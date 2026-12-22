@@ -14,6 +14,9 @@ const HAND_NAMES := [
 @onready var table: Control = $"../PlayedEvidence"
 @onready var game = $"../.."
 
+@export_range(0.05, 1.0, 0.01, "suffix:s") var sort_seconds := 0.24
+var slot_x: Array[float] = []
+# Keep this array in Dealer order even when the visual order changes.
 var cards: Array[TextureButton] = []
 var busy := false
 @onready var dealer: Dealer = GameState.dealer
@@ -27,7 +30,11 @@ func _ready() -> void:
 	for child in get_children():
 		if child is TextureButton:
 			cards.append(child)
+			slot_x.append(child.position.x)
 			child.toggled.connect(_on_card_toggled.bind(child))
+	slot_x.sort()
+	$RankSort.pressed.connect(_sort_hand.bind(GameState.HandSort.RANK))
+	$SuitSort.pressed.connect(_sort_hand.bind(GameState.HandSort.SUIT))
 	play.pressed.connect(_submit.bind(false))
 	discard.pressed.connect(_submit.bind(true))
 	dealer.round_finished.connect(_round_finished, CONNECT_ONE_SHOT)
@@ -69,6 +76,38 @@ func _set_busy(value: bool) -> void:
 	_update_actions()
 
 
+func _sort_hand(mode: GameState.HandSort) -> void:
+	if busy or finished or get_tree().paused:
+		return
+	GameState.hand_sort = mode
+	_set_busy(true)
+	await _apply_sort()
+	_set_busy(false)
+
+
+func _apply_sort() -> void:
+	if GameState.hand_sort == GameState.HandSort.NONE:
+		return
+	var order: Array[int] = []
+	var keys: Array[Vector2i] = []
+	for i in dealer.getHandSize():
+		var source := dealer.getHandCard(i)
+		var key := Vector2i(source.getCardLetter(), source.getCardType())
+		keys.append(key if GameState.hand_sort == GameState.HandSort.RANK else Vector2i(key.y, key.x))
+		order.append(i)
+	order.sort_custom(func(a, b): return keys[a] < keys[b] if keys[a] != keys[b] else a < b)
+	var slide: Tween = null
+	for i in order.size():
+		var card := cards[order[i]]
+		if card.position.x == slot_x[i]:
+			continue
+		if not slide:
+			slide = AudioSettings.animate(self).set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		slide.tween_property(card, "position:x", slot_x[i], sort_seconds)
+	if slide:
+		await slide.finished
+
+
 func _selected() -> Array[TextureButton]:
 	var selected: Array[TextureButton] = []
 	for card in cards:
@@ -83,6 +122,12 @@ func _on_card_toggled(selected: bool, card: TextureButton) -> void:
 		card.button_pressed = false
 		return
 	_update_actions()
+	var indices := PackedInt32Array()
+	if not busy:
+		for picked in _selected():
+			indices.append(cards.find(picked))
+	var preview: Label = $"../Statistics/SelectedHand"
+	preview.text = "None" if indices.is_empty() else HAND_NAMES[dealer.previewHand(indices).type]
 
 
 func _valid_count(count: int) -> bool:
@@ -90,6 +135,10 @@ func _valid_count(count: int) -> bool:
 
 
 func _update_actions() -> void:
+	$RankSort.disabled = busy or finished
+	$SuitSort.disabled = busy or finished
+	$RankSort.set_pressed_no_signal(GameState.hand_sort == GameState.HandSort.RANK)
+	$SuitSort.set_pressed_no_signal(GameState.hand_sort == GameState.HandSort.SUIT)
 	var hands_left := 0 if finished else dealer.getPlayNumber()
 	var blocked := busy or finished or not _valid_count(_selected().size())
 	play.disabled = blocked or hands_left <= 0
@@ -135,7 +184,7 @@ func _submit(is_discard: bool) -> void:
 		ids.append(card.card_id)
 		card.button_pressed = false
 	submitted.emit(ids, is_discard)
-	await get_tree().create_timer(0.13, false).timeout
+	await AudioSettings.animate(self).tween_interval(0.13).finished
 	if is_discard:
 		await _shred(selected)
 	else:
@@ -162,7 +211,7 @@ func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> 
 	var width := 78.0
 	var spacing := minf(88.0, (table.size.x - width - 16.0) / maxi(1, selected.size() - 1))
 	var start := (table.size - Vector2(width + spacing * (selected.size() - 1), 110)) / 2
-	var deal := create_tween().set_parallel()
+	var deal := AudioSettings.animate(self).set_parallel()
 	for i in selected.size():
 		var card := selected[i]
 		var face := TextureRect.new()
@@ -189,11 +238,11 @@ func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> 
 		var step := reveals[faces.size() - 1 - i]
 		game._set_factors(step.base, step.multiplier)
 		game.calculation.get_node("FirstPlayBonus").visible = step.doublings > 0
-		await get_tree().create_timer(0.31, false).timeout
+		await AudioSettings.animate(self).tween_interval(0.31).finished
 	var total := GameState.last_round_score if finished else dealer.getRoundPoints()
 	await game.show_hand_result(HAND_NAMES[dealer.getLastHandType()], dealer.getLastBasePoints(),
 		dealer.getLastMult(), dealer.getLastPlayPoints(), total)
-	var fade := create_tween().set_parallel()
+	var fade := AudioSettings.animate(self).set_parallel()
 	for face in faces:
 		fade.tween_property(face, "modulate:a", 0.0, 0.15)
 	await fade.finished
@@ -203,11 +252,11 @@ func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> 
 
 func _shred(selected: Array[TextureButton]) -> void:
 	var pile: Panel = $DiscardPile
-	var stack := create_tween().set_parallel()
+	var stack := AudioSettings.animate(self).set_parallel()
 	var origins: Array[Vector2] = []
 	for i in selected.size():
 		var card := selected[i]
-		origins.append(card.position)
+		origins.append(Vector2(card.position.x, card.rest_y))
 		card.z_index = 1
 		var target := pile.position + (pile.size - card.size) / 2
 		stack.tween_property(card, "position", target, 0.30).set_delay(i * 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -223,7 +272,7 @@ func _shred(selected: Array[TextureButton]) -> void:
 		selected[i].position = origins[i]
 		selected[i].z_index = 0
 
-	var shred := create_tween()
+	var shred := AudioSettings.animate(self)
 	shred.tween_interval(0.12)
 	shred.tween_method(cutter.feed, 0.0, 1.0, 0.75)
 	await shred.finished
@@ -247,7 +296,7 @@ func _deal(slots: Array[TextureButton]) -> void:
 	$DrawPile/Count.text = str(remaining + amount)
 	if amount == 0:
 		return
-	var refill := create_tween().set_parallel()
+	var refill := AudioSettings.animate(self).set_parallel()
 	for i in amount:
 		var card := slots[i]
 		var target := card.position
@@ -255,3 +304,4 @@ func _deal(slots: Array[TextureButton]) -> void:
 		refill.tween_callback(_draw_card.bind(card, remaining + amount - i - 1)).set_delay(i * 0.045)
 		refill.tween_property(card, "position", target, 0.20).set_delay(i * 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await refill.finished
+	await _apply_sort()

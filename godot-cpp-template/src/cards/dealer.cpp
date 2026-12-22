@@ -17,6 +17,7 @@ void Dealer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("drawToHand", "amt"), &Dealer::drawToHand, DEFVAL(0));
 	ClassDB::bind_method(D_METHOD("pickCard", "index"), &Dealer::pickCard);
 	ClassDB::bind_method(D_METHOD("discardCard", "index"), &Dealer::discardCard);
+	ClassDB::bind_method(D_METHOD("getHandMultiplier", "type"), &Dealer::getHandMultiplier);
 	ClassDB::bind_method(D_METHOD("previewHand", "indices"), &Dealer::previewHand);
 	ClassDB::bind_method(D_METHOD("calculatePoints"), &Dealer::calculatePoints);
 	ClassDB::bind_method(D_METHOD("returnAllToDeck"), &Dealer::returnAllToDeck);
@@ -515,17 +516,22 @@ Dictionary Dealer::previewHand(const PackedInt32Array &indices) const {
 		visible.push_back(hand->array[index]);
 	}
 	const ScoreFactors factors = evaluateCards(visible.data(), static_cast<int>(visible.size()));
+	result["type"] = static_cast<int>(factors.type);
 	result["base"] = factors.base;
 	result["multiplier"] = factors.multiplier;
 	result["doublings"] = factors.doublings;
 	return result;
 }
 
+double Dealer::getHandMultiplier(int type) const {
+	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
+	static constexpr double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
+	return type >= 0 && type < HandCount ? handMult[type] : 0.0;
+}
+
 Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const {
 	int totalPoints = 0;
 
-	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
-	double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
 	double totalMult = 1;
 	//One bucket per type / per letter. The constructor zeroes llist, and the destructor frees it at the end of this function.
 	Hash EviType(EvidenceType::TypeCount);
@@ -549,7 +555,7 @@ Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const 
 	int *sortedLett = EviLet.sortDescending(lett_bucket);
 
 	HandType handType = classifyHand(sortedLett, sortedType, count, lett_bucket); //lett_bucket is still unsorted.
-	totalMult *= handMult[handType];
+	totalMult *= getHandMultiplier(handType);
 	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
 		totalPoints += lett_bucket[i] * (i + 1);
 	}

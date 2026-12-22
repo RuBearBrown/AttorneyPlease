@@ -12,6 +12,20 @@ const CLEARANCES := [
 ]
 const EMPTY := 7
 
+# Indexed by the native Clearances enum.
+const EFFECTS := [
+	"Count each card's rank points twice.",
+	"+30 points per Forensic card.",
+	"+20 points per Testimonial card.",
+	"Multiply the current Mult by 1.5.",
+	"+4 Mult per Circumstancial card.",
+	"Double the first play's score after rounding.",
+	"+25 Mult on the last play of each round.",
+]
+
+enum HandSort { NONE, RANK, SUIT }
+var hand_sort := HandSort.NONE
+
 var dealer: Dealer
 var shop: Shop
 var starting_court: String = COURTS[0]
@@ -21,11 +35,25 @@ var run_finished := false
 var last_round_score := 0
 
 
+func clearance_trigger(id: int) -> String:
+	if id == 5:
+		return "First play of the round"
+	if id == 6:
+		return "Last play of the round"
+	return "Each play"
+
+
+func clearance_tooltip(id: int) -> String:
+	var trigger := clearance_trigger(id)
+	return "%s\n%s: %s" % [CLEARANCES[id], trigger, EFFECTS[id]]
+
+
 func _ready() -> void:
 	start_run()
 
 
 func start_run(court: String = COURTS[0]) -> void:
+	hand_sort = HandSort.NONE
 	if dealer:
 		remove_child(dealer)
 		remove_child(shop)

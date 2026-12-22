@@ -1,16 +1,5 @@
 extends Control
 
-# Indexed by the native Clearances enum.
-const EFFECTS := [
-	"Count each card's rank points twice.",
-	"+30 points per Forensic card.",
-	"+20 points per Testimonial card.",
-	"Multiply the current Mult by 1.5.",
-	"+4 Mult per Circumstancial card.",
-	"Double the first play's score after rounding.",
-	"+25 Mult on the last play of each round.",
-]
-
 @onready var shop: Shop = GameState.shop
 @onready var dealer: Dealer = GameState.dealer
 var seats: Array[Control] = []
@@ -35,6 +24,7 @@ var moving := false
 
 func _ready() -> void:
 	resized.connect(_fit)
+	AudioSettings.scale_changed.connect(_fit)
 	_fit()
 	if GameState.run_finished:
 		sidebar.get_node("Next").text = "FINISH RUN"
@@ -52,9 +42,7 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	var ratio := minf(size.x / board.size.x, size.y / board.size.y)
-	board.scale = Vector2.ONE * ratio
-	board.position = (size - board.size * ratio) / 2
+	AudioSettings.fit_board(board, size)
 
 
 func _show_market() -> void:
@@ -68,6 +56,7 @@ func _show_market() -> void:
 			seat.offer_id = StringName(str(id))
 			seat.title = GameState.CLEARANCES[id].replace(" ", "\n")
 			seat.price = shop.getCost(id)
+			seat.get_node("Card").tooltip_text = GameState.clearance_tooltip(id)
 	_refresh()
 
 
@@ -163,7 +152,7 @@ func _slide(seat: Control, destination: Vector2) -> void:
 	moving = true
 	_refresh()
 	var card: Control = seat.get_node("Card")
-	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var tween := AudioSettings.animate(self).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tween.tween_property(card, "position", destination, slide_seconds).finished
 	if not selected:
 		card.z_index = 0
@@ -183,7 +172,7 @@ func _refresh() -> void:
 	target.get_node("Hint").visible = not occupied
 	var effect: Label = table.get_node("Effect")
 	effect.visible = occupied
-	effect.text = EFFECTS[sale_id if selling else int(str(selected.offer_id))] if occupied else ""
+	effect.text = GameState.EFFECTS[sale_id if selling else int(str(selected.offer_id))] if occupied else ""
 	if selling:
 		table.get_node("Total").text = "REFUND  $%d" % shop.getRefund(sale_id)
 	else:
@@ -252,21 +241,4 @@ func _start_next_round() -> void:
 func _on_options_pressed() -> void:
 	if dragging:
 		_finish_drag(false)
-	get_tree().paused = true
-	$PauseMenu.show()
-	$PauseMenu/Panel/Actions/Resume.grab_focus()
-
-
-func _on_resume_pressed() -> void:
-	$PauseMenu.hide()
-	get_tree().paused = false
-	$Board/Statistics/Options.grab_focus()
-
-
-func _on_back_pressed() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
-
-
-func _on_exit_pressed() -> void:
-	get_tree().quit()
+	$PauseMenu.open()

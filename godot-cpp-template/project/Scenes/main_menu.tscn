@@ -71,10 +71,10 @@ offset_right = 150.0
 offset_bottom = 209.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 41
+theme_override_constants/separation = 16
 
 [node name="start" type="Button" parent="VBoxContainer" unique_id=4811091]
-custom_minimum_size = Vector2(300, 80)
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
@@ -85,8 +85,20 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_06t4h")
 theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
 text = "Start"
 
+[node name="guide" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(300, 68)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 33
+theme_override_styles/normal = SubResource("StyleBoxFlat_u87ml")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_06t4h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
+text = "Guide"
+
 [node name="settings" type="Button" parent="VBoxContainer" unique_id=1945951025]
-custom_minimum_size = Vector2(300, 80)
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
@@ -98,7 +110,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
 text = "Settings"
 
 [node name="exit" type="Button" parent="VBoxContainer" unique_id=1706990273]
-custom_minimum_size = Vector2(300, 80)
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
@@ -112,3 +124,4 @@ text = "Exit"
 [connection signal="pressed" from="VBoxContainer/start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="VBoxContainer/settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/exit" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="VBoxContainer/guide" to="." method="_on_guide_pressed"]

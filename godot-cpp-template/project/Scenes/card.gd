@@ -87,6 +87,6 @@ func _sprite(sheet: Texture2D, bounds: Rect2) -> AtlasTexture:
 func _lift(selected: bool) -> void:
 	if motion:
 		motion.kill()
-	motion = create_tween()
+	motion = AudioSettings.animate(self)
 	var target := rest_y - lift if selected else rest_y
 	motion.tween_property(self, "position:y", target, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
