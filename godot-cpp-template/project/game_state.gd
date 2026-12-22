@@ -15,12 +15,12 @@ const EMPTY := 7
 # Indexed by the native Clearances enum.
 const EFFECTS := [
 	"Count each card's rank points twice.",
-	"+30 points per Forensic card.",
-	"+20 points per Testimonial card.",
+	"+20 points per Forensic card.",
+	"+12 points per Testimonial card.",
 	"Multiply the current Mult by 1.5.",
-	"+4 Mult per Circumstancial card.",
+	"+2 Mult per Circumstancial card.",
 	"Double the first play's score after rounding.",
-	"+25 Mult on the last play of each round.",
+	"+10 Mult on the last play of each round.",
 ]
 
 enum HandSort { NONE, RANK, SUIT }

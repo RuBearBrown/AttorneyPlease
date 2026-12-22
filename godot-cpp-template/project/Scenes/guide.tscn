@@ -390,7 +390,7 @@ theme_override_constants/separation = 10
 
 [node name="Order" type="Label" parent="Tabs/ID CLEARANCES/Entries"]
 autowrap_mode = 2
-text = "Effects run left to right. With 1 Mult and one Circumstantial card, Web before Undeniable gives 7.5 Mult. Reverse them for 5.5. Last Minute Objection adds its bonus after the slots. Stature of Limitations doubles the rounded score."
+text = "Effects run left to right. With 1 Mult and one Circumstantial card, Web before Undeniable gives 4.5 Mult. Reverse them for 3.5. Last Minute Objection adds its bonus after the slots. Stature of Limitations doubles the rounded score."
 
 [node name="Clearance0" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -442,7 +442,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text"]
 autowrap_mode = 2
-text = "Two Forensic cards add 60 points."
+text = "Two Forensic cards add 40 points."
 
 [node name="Clearance2" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -468,7 +468,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text"]
 autowrap_mode = 2
-text = "Three Testimonial cards add 60 points."
+text = "Three Testimonial cards add 36 points."
 
 [node name="Clearance3" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -520,7 +520,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text"]
 autowrap_mode = 2
-text = "Two Circumstantial cards add 8 Mult."
+text = "Two Circumstantial cards add 4 Mult."
 
 [node name="Clearance5" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -572,4 +572,4 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text"]
 autowrap_mode = 2
-text = "On play four, 2 Mult becomes 27."
+text = "On play four, 2 Mult becomes 12."
