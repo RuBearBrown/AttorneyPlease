@@ -209,7 +209,7 @@ enum HandType : int {
 };
 
 //L, T = sorted letter / type counts. letters = UNSORTED letter counts (to know which letter is missing).
-HandType classifyHand(int *L, int *T, int n, int *letters) {
+inline HandType classifyHand(int *L, int *T, int n, int *letters) {
 	bool flush = (n == 5 && T[0] == 5);
 	//5 different letters out of 6, so exactly one is missing.
 	//It is a straight only if the missing one is at an end: A-E (no F) or B-F (no A).
