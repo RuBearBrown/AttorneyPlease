@@ -8,22 +8,6 @@
 
 using namespace godot;
 
-enum HandType : int {
-	HighCard,
-	Pair,
-	TwoPair,
-	ThreeKind,
-	Straight,
-	Flush,
-	FullHouse,
-	FourKind,
-	FiveKind,
-	StraightFlush,
-	HandCount, // For counting, like TypeCount.
-};
-
-HandType classifyHand(int *L, int *T, int n, int *letters);
-
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
@@ -54,8 +38,8 @@ private:
 	ScoreFactors evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring = nullptr, bool reveal = false, Array *events = nullptr) const;
 
 	void finishRound();
-	int baseGoal = 100; //goal at the start of a new game.
-	double baseGoalMult = 1.4;
+	int baseGoal = 80; //goal at the start of a new game.
+	double baseGoalMult = 1.35;
 	double goalMult = baseGoalMult;
 
 protected:
