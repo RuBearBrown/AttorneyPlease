@@ -169,11 +169,11 @@ struct Clearance {
 					break;
 
 				case ForensicDoctrine: //+30 points per Forensic card.
-					*totalPoints += type_bucket[EvidenceType::Forensic] * 30;
+					*totalPoints += type_bucket[EvidenceType::Forensic] * 20;
 					break;
 
 				case EyewitnessStandard: //+20 points per Testimonial card.
-					*totalPoints += type_bucket[EvidenceType::Testimonial] * 20;
+					*totalPoints += type_bucket[EvidenceType::Testimonial] * 12;
 					break;
 
 				case Undeniable: //Multiplier x1.5.
@@ -181,7 +181,7 @@ struct Clearance {
 					break;
 
 				case CircumstancialWeb: //+4 multiplier per Circumstancial card.
-					*totalMult += 4 * type_bucket[EvidenceType::Circumstancial];
+					*totalMult += 2 * type_bucket[EvidenceType::Circumstancial];
 					break;
 
 				//StatureOfLimitations is not handled here: Dealer::calculatePoints() checks it with ifHas()

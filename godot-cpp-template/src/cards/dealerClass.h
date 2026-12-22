@@ -1,10 +1,10 @@
 //Dealer is going to handle the Card generation, storing of Deck, Shuffling, and Card type checking.
 #pragma once
 #include "cardClass.h"
-#include <godot_cpp/variant/dictionary.hpp>
-#include <godot_cpp/variant/packed_int32_array.hpp>
 #include "godot_cpp/classes/wrapped.hpp"
 #include <godot_cpp/classes/node2d.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
 
 using namespace godot;
 
@@ -53,8 +53,9 @@ private:
 	ScoreFactors evaluateCards(Card *const *cards, int count) const;
 
 	void finishRound();
-	double goalMult = 1.8;
-	double goalMultIncrease = 1.5;
+	int baseGoal = 100; //goal at the start of a new game.
+	double baseGoalMult = 1.4;
+	double goalMult = baseGoalMult;
 
 protected:
 	static void _bind_methods();
@@ -65,9 +66,24 @@ public:
 	int playNumber;
 	int points;
 	int roundPoints;
+	// High, Pair, 2Pair, Three, Str, Flush, Full, Four, Five, SFlush,
+			static constexpr double handMult[HandCount] = {
+				1.0, /*High*/
+				1.1, /*Pair*/
+				1.2, /*2Pair*/
+				1.3, /*ThreeOfaKind*/
+				1.4, /*Straight*/
+				1.5, /*Flush*/
+				1.6, /*FullHouse*/
+				1.8, /*FourOfaKind*/
+				2.0, /*FiveOfaKind*/
+				2.5 /*StrightFlush*/
+			};
 
 	Dealer();
 	~Dealer() override;
+
+	void newGame(); //Resets goal and goalMult to their defaults.
 
 	void _process(double delta) override;
 	void _ready() override;

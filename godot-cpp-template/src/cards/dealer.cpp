@@ -11,6 +11,7 @@
 
 void Dealer::_bind_methods() {
 	//Gameplay
+	ClassDB::bind_method(D_METHOD("newGame"), &Dealer::newGame);
 	ClassDB::bind_method(D_METHOD("skipRound"), &Dealer::skipRound);
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
 	ClassDB::bind_method(D_METHOD("shuffleDeck"), &Dealer::shuffleDeck);
@@ -66,7 +67,7 @@ Dealer::Dealer() {
 	clearances = nullptr;
 	points = 0;
 	roundPoints = 0;
-	goal = 100; //Default target; GDScript can change it with setGoal().
+	goal = baseGoal; //Default target; GDScript can change it with setGoal().
 
 	lastHandType = HighCard;
 	lastBasePoints = 0;
@@ -523,8 +524,6 @@ Dictionary Dealer::previewHand(const PackedInt32Array &indices) const {
 }
 
 double Dealer::getHandMultiplier(int type) const {
-	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
-	static constexpr double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
 	return type >= 0 && type < HandCount ? handMult[type] : 0.0;
 }
 
@@ -564,12 +563,18 @@ Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const 
 	}
 
 	if (playNumber == 1 && clearances->ifHas(LastMinuteObjection)) {
-		totalMult += 25;
+		totalMult += 10;
 	}
 	const int doublings = playNumber == maxPlay ? clearances->ifHas(StatureOfLimitations) : 0;
 	godot::memdelete_arr(sortedType);
 	godot::memdelete_arr(sortedLett);
 	return { handType, totalPoints, totalMult, doublings };
+}
+
+//Start of a new game: the goal and how fast it grows go back to their defaults.
+void Dealer::newGame() {
+	goal = baseGoal;
+	goalMult = baseGoalMult;
 }
 
 void Dealer::skipRound() {
@@ -588,10 +593,9 @@ void Dealer::finishRound() {
 	playNumber = maxPlay;
 	discardNumber = maxDiscard;
 
-	bool addition = (rand() % 10);
+	int addition = rand() % 11; //0 (no increase) to 10 percent.
 	goal *= goalMult;
-	goalMult *= goalMultIncrease;
-	goal += goal * addition / 100;
+	goal += static_cast<int>(static_cast<long long>(goal) * addition / 100); //64-bit so goal * 10 cannot overflow.
 	emit_signal("round_finished", won, finishedRoundPoints);
 }
 
@@ -677,123 +681,7 @@ void Dealer::calculatePoints() {
 	if (playNumber == 0) {
 		finishRound();
 	}
-	
-
-	/*
-	unsigned int totalPoints = 0;
-	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
-	for (int i = 0; i < play->size; i++) {
-		Card *card = play->array[i];
-		if (card == nullptr || card->getCardId() <= 0) {
-			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
-			assert(card != nullptr && card->getCardId() > 0); //Stop the Program.
-			return 0;
-		}
-		totalPoints += card->getCardValue();
-		totalID *= (unsigned long long)card->getCardId();
 	}
-
-	double totalMultipliers = 1;
-	unsigned int resultPoints = 0;
-
-	unsigned long long A = 2;
-	unsigned long long B = 3;
-	unsigned long long C = 5;
-	unsigned long long D = 7;
-	unsigned long long E = 11;
-	unsigned long long Tes = 13;
-	unsigned long long Doc = 17;
-	unsigned long long Phy = 19;
-	unsigned long long For = 23;
-	unsigned long long Cir = 29;
-
-	double highCard_mult = 1.1;
-	double pair_mult = 1.1;
-	double three_mult = 1.1;
-	double four_mult = 1.1;
-	double five_mult = 1.1;
-	double straight_mult = 1.1;
-	double flush_mult = 1.1;
-	double straightFlush_mult = 1.1;
-
-	unsigned long long a_pair =A *A; //a_pair to e_pair
-	unsigned long long b_pair = B * B;
-	unsigned long long c_pair = C * C;
-	unsigned long long d_pair = D * D;
-	unsigned long long e_pair = E * E;
-
-	unsigned long long a_three =A *A *A; //a_three to e_three
-	unsigned long long b_three = B * B * B;
-	unsigned long long c_three = C * C * C;
-	unsigned long long d_three = D * D * D;
-	unsigned long long e_three = E * E * E;
-
-	unsigned long long a_four =A *A *A *A; //a_four to e_four
-	unsigned long long b_four = B * B * B * B;
-	unsigned long long c_four = C * C * C * C;
-	unsigned long long d_four = D * D * D * D;
-	unsigned long long e_four = E * E * E * E;
-
-	unsigned long long a_five =A *A *A *A *A; ////a_five to e_five
-	unsigned long long b_five = B * B * B * B * B;
-	unsigned long long c_five = C * C * C * C * C;
-	unsigned long long d_five = D * D * D * D * D;
-	unsigned long long e_five = E * E * E * E * E;
-
-	unsigned long long straight = A * B * C * D * E;
-
-	unsigned long long tes_flush = Tes * Tes * Tes * Tes * Tes; //tes_flush to cir_flush
-	unsigned long long doc_flush = Doc * Doc * Doc * Doc * Doc;
-	unsigned long long phy_flush = Phy * Phy * Phy * Phy * Phy;
-	unsigned long long for_flush = For * For * For * For * For;
-	unsigned long long cir_flush = Cir * Cir * Cir * Cir * Cir;
-
-	//A straight flush is a straight where all 5 cards share the type, so the type prime appears 5 times.
-	unsigned long long tes_straightFlush = straight * tes_flush; //tes_straightFlush to cir_straightFlush
-	unsigned long long doc_straightFlush = straight * doc_flush;
-	unsigned long long phy_straightFlush = straight * phy_flush;
-	unsigned long long for_straightFlush = straight * for_flush;
-	unsigned long long cir_straightFlush = straight * cir_flush;
-
-	//Full house: 3 of one letter plus a pair of a DIFFERENT letter.
-	//(a_three is always divisible by a_pair, so the pair must come from another letter.)
-	unsigned long long letterPrimes[5] = { A, B, C, D, E };
-	bool fullHouse = false;
-	for (int x = 0; x < 5; x++) {
-		for (int y = 0; y < 5; y++) {
-			if (x != y && isDivBy(totalID, letterPrimes[x] * letterPrimes[x] * letterPrimes[x]) && isDivBy(totalID, letterPrimes[y] * letterPrimes[y])) {
-				fullHouse = true;
-			}
-		}
-	}
-
-	if (isDivBy(totalID, tes_straightFlush) || isDivBy(totalID, doc_straightFlush) || isDivBy(totalID, phy_straightFlush) || isDivBy(totalID, for_straightFlush) || isDivBy(totalID, cir_straightFlush)) {
-		totalMultipliers *= straightFlush_mult;
-	} else if (isDivBy(totalID, straight)) {
-		totalMultipliers *= straight_mult;
-	} else if (isDivBy(totalID, tes_flush) || isDivBy(totalID, doc_flush) || isDivBy(totalID, phy_flush) || isDivBy(totalID, for_flush) || isDivBy(totalID, cir_flush)) {
-		totalMultipliers *= flush_mult;
-	} else {
-		if (isDivBy(totalID, a_five) || isDivBy(totalID, b_five) || isDivBy(totalID, c_five) || isDivBy(totalID, d_five) || isDivBy(totalID, e_five)) {
-			totalMultipliers *= five_mult;
-		} else if (isDivBy(totalID, a_four) || isDivBy(totalID, b_four) || isDivBy(totalID, c_four) || isDivBy(totalID, d_four) || isDivBy(totalID, e_four)) {
-			totalMultipliers *= four_mult;
-		} else if (isDivBy(totalID, a_three) || isDivBy(totalID, b_three) || isDivBy(totalID, c_three) || isDivBy(totalID, d_three) || isDivBy(totalID, e_three)) {
-			if (fullHouse) {
-				totalMultipliers *= three_mult * pair_mult;
-			} else {
-				totalMultipliers *= three_mult;
-			}
-		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) {
-			totalMultipliers *= pair_mult;
-		} else {
-			totalMultipliers *= highCard_mult;
-		}
-	}
-	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
-	return (int)resultPoints;
-	*/
-}
 // ==================== Game Loop ==================== //
 
 //L, T = sorted letter / type counts. letters = UNSORTED letter counts (to know which letter is missing).

@@ -4,6 +4,7 @@
 #include <godot_cpp/variant/utility_functions.hpp> //randi_range, print.
 
 void Shop::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("newGame"), &Shop::newGame);
 	ClassDB::bind_method(D_METHOD("beginVisit"), &Shop::beginVisit);
 	ClassDB::bind_method(D_METHOD("getRefund", "id"), &Shop::getRefund);
 	ClassDB::bind_method(D_METHOD("sellJoker", "slot", "dealer"), &Shop::sellJoker);
@@ -16,6 +17,7 @@ void Shop::_bind_methods() {
 }
 
 Shop::Shop() {
+	newGame(); //Fills cost[] from baseCost[].
 
 	canBeBought = memnew_arr(Clearances, Clearances::ClearanceCount);
 	alreadyBought = memnew_arr(Clearances, Clearances::ClearanceCount);
@@ -34,7 +36,17 @@ Shop::~Shop() {
 	memdelete_arr(canBeBought);
 	memdelete_arr(alreadyBought);
 	memdelete_arr(content);
-	memdelete_arr(cost);
+	//cost is a plain array member (not memnew_arr), so it is not freed here.
+}
+
+//Start of a new game: prices and how fast they grow go back to their defaults.
+//hasVisited is reset too, so the new game's first shop visit uses the base prices.
+void Shop::newGame() {
+	for (int i = 0; i < Clearances::ClearanceCount; i++) {
+		cost[i] = baseCost[i];
+	}
+	costMult = baseCostMult;
+	hasVisited = false;
 }
 
 // Only the gameplay-to-shop transition starts a visit. Refreshing offers is free.
@@ -45,7 +57,6 @@ void Shop::beginVisit() {
 	}
 	for (int i = 0; i < ClearanceCount; i++) {
 		cost[i] = static_cast<int>(std::lround(cost[i] * costMult));
-		costMult *= costMultIncrease; //Increase
 	}
 }
 

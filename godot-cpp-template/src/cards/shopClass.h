@@ -13,19 +13,21 @@ class Shop : public Node2D {
 private:
 	Clearances *alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
 	Clearances *canBeBought; //Indexed by Clearance id; ClearanceCount = no longer for sale.
-	int cost[Clearances::ClearanceCount] = {
-		250, /*PaperTrail*/
-		730, /*ForensicDoctrine*/
-		520, /*EyewitnessStandard*/
-		120, /*Undeniable*/
-		900, /*CircumstancialWeb*/
-		200, /*StructureOfLimitations*/
-		1300 /*LastMinuteObjection*/
+	//Prices at the start of a new game. cost[] is reset from these by newGame().
+	const int baseCost[Clearances::ClearanceCount] = {
+		260, /*PaperTrail*/
+		430, /*ForensicDoctrine*/
+		175, /*EyewitnessStandard*/
+		165, /*Undeniable*/
+		955, /*CircumstancialWeb*/
+		100, /*StructureOfLimitations*/
+		395 /*LastMinuteObjection*/
 	};
-	
+	int cost[Clearances::ClearanceCount]; //Current prices; grow each visit in beginVisit().
+
 	int paid[Clearances::ClearanceCount] = {};
-	double costMult = 1.75;
-	double costMultIncrease = 1.5;
+	double baseCostMult = 1.2;
+	double costMult = baseCostMult;
 	bool hasVisited = false;
 
 	Clearances *content; //What generateContent() is offering right now.
@@ -37,6 +39,8 @@ protected:
 public:
 	Shop();
 	~Shop() override;
+
+	void newGame(); //Resets cost, costMult (and the first-visit flag) to their defaults.
 
 	void beginVisit();
 	void generateContent();

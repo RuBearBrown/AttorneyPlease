@@ -21,7 +21,11 @@ Holds the Dealer and the Shop so they survive scene changes.
 
 main_menu.tscn / choose_diff.tscn  (run start)
 ----------------------------------------------
-    (none yet)                    a "new run" reset for the Dealer does not exist yet
+    GameState.start_run() frees the old Dealer and Shop and creates new ones,
+    so everything (goal, prices, multipliers, points, jokers, deck) starts at its default.
+    Only needed if the same objects are kept instead:
+    Dealer.newGame()              goal and goal growth back to their defaults
+    Shop.newGame()                joker prices and price growth back to their defaults
 
 
 game.tscn  (one round)
