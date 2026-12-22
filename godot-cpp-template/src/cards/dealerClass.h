@@ -50,7 +50,7 @@ private:
 		double multiplier;
 		int doublings;
 	};
-	ScoreFactors evaluateCards(Card *const *cards, int count) const;
+	ScoreFactors evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring = nullptr, bool reveal = false) const;
 
 	void finishRound();
 	int baseGoal = 100; //goal at the start of a new game.
