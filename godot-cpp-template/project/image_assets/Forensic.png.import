@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://boki06mjb5x2o"
-path="res://.godot/imported/Forensic.png-6d119876ba00363d61609503bb35ac2b.ctex"
+path="res://.godot/imported/forensic.png-a6cc3aac5aa71d75819cf96c137c765c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://image_assets/Forensic.png"
-dest_files=["res://.godot/imported/Forensic.png-6d119876ba00363d61609503bb35ac2b.ctex"]
+source_file="res://image_assets/forensic.png"
+dest_files=["res://.godot/imported/forensic.png-a6cc3aac5aa71d75819cf96c137c765c.ctex"]
 
 [params]
 

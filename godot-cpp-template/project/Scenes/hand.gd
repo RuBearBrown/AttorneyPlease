@@ -242,13 +242,22 @@ func _play_cards(selected: Array[TextureButton], scoring: PackedInt32Array, reve
 			faces[i].texture = selected[i].texture_hover
 		var step := reveals[j]
 		game._set_factors(step.base, step.multiplier)
+		AudioManager.play_sfx("tick", 1.0 + (j * 0.06))
 		await AudioSettings.animate(self).tween_interval(0.31).finished
 	var events := dealer.getLastActivations()
 	var final_bonuses := events.filter(func(event): return event.kind == "final")
 	await game.get_node("ScoreFeedback").show_activations(events.filter(func(event): return event.kind != "final"))
 	var total := GameState.last_round_score if finished else dealer.getRoundPoints()
+	AudioManager.play_sfx("play")
 	await game.show_hand_result(HAND_NAMES[dealer.getLastHandType()], dealer.getLastBasePoints(),
 		dealer.getLastMult(), dealer.getLastPlayPoints(), total, final_bonuses)
+	if finished:
+		if won:
+			AudioManager.play_sfx("win")
+		else:
+			AudioManager.stop_bgm()
+			AudioManager.play_sfx("lose")
+
 	var fade := AudioSettings.animate(self).set_parallel()
 	for face in faces:
 		fade.tween_property(face, "modulate:a", 0.0, 0.15)
@@ -281,6 +290,7 @@ func _shred(selected: Array[TextureButton]) -> void:
 
 	var shred := AudioSettings.animate(self)
 	shred.tween_interval(0.12)
+	shred.tween_callback(func(): AudioManager.play_sfx("discard"))
 	shred.tween_method(cutter.feed, 0.0, 1.0, 0.75)
 	await shred.finished
 	cutter.queue_free()

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://nv72jmn7q8jo"
+path="res://.godot/imported/played hand.mp3-bab507e1efe964c1d5a8345fe901cce6.mp3str"
+
+[deps]
+
+source_file="res://audio/played hand.mp3"
+dest_files=["res://.godot/imported/played hand.mp3-bab507e1efe964c1d5a8345fe901cce6.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -23,6 +23,7 @@ func _ready() -> void:
 		var slider: HSlider = levels.get_node(bus)
 		var label: Label = levels.get_node(bus + "Label")
 		slider.value_changed.connect(_show_percent.bind(label, label.text))
+		slider.value_changed.connect(_apply_bus_volume.bind(bus))
 		_show_percent(slider.value, label, label.text)
 	display_mode.add_item("Windowed")
 	display_mode.add_item("Fullscreen")
@@ -34,10 +35,34 @@ func _ready() -> void:
 	confirmed.connect(_apply_settings)
 	canceled.connect(_load_controls)
 	$Layout/Defaults.pressed.connect(_restore_defaults)
+	_connect_ui_sounds(self)
+
+
+func _connect_ui_sounds(node: Node) -> void:
+	for child in node.get_children():
+		if child is BaseButton:
+			if not child.pressed.is_connected(_play_ui_tick):
+				child.pressed.connect(_play_ui_tick)
+		_connect_ui_sounds(child)
+
+
+func _play_ui_tick() -> void:
+	AudioManager.play_sfx("tick", 1.0, 0.0)
 
 
 func _show_percent(value: float, label: Label, caption: String) -> void:
 	label.text = "%s   %d%%" % [caption, value]
+	
+func _apply_bus_volume(value: float, bus: String) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index == -1:
+		push_warning("AudioSettings: missing bus '%s'" % bus)
+		return
+	var percent := int(value)
+	AudioServer.set_bus_mute(index, percent == 0)
+	AudioServer.set_bus_volume_linear(index, percent / 100.0)
+	preferences.set_value("audio", bus, percent)
+	preferences.save(PATH)
 
 
 func _load_controls() -> void:

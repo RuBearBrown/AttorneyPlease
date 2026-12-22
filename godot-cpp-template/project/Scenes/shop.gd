@@ -210,6 +210,7 @@ func _buy() -> void:
 		if dealer.getClearance(sale_slot) != sale_id or not shop.sellJoker(sale_slot, dealer):
 			table.get_node("Total").text = "DENIED"
 			return
+		AudioManager.play_sfx("buy")
 		sale_slot = -1
 		sale_id = GameState.EMPTY
 		_show_market()
@@ -227,6 +228,7 @@ func _buy() -> void:
 	if not shop.pickJoker(index, dealer):
 		table.get_node("Total").text = "DENIED"
 		return
+	AudioManager.play_sfx("buy")
 	selected = null
 	_start_next_round()
 

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cvjar0m7gllnf" path="res://Scenes/main_menu.gd" id="1_28flt"]
 [ext_resource type="Shader" uid="uid://dj6y7tgg7yjj5" path="res://Scenes/swirl.gdshader" id="2_48xlc"]
-
-[ext_resource type="Theme" path="res://Scenes/menu_buttons.tres" id="Buttons"]
+[ext_resource type="Theme" uid="uid://bhmj7p1bglc4y" path="res://Scenes/menu_buttons.tres" id="Buttons"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2k4pb"]
 shader = ExtResource("2_48xlc")
@@ -72,7 +71,7 @@ custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
 text = "Start"
 
-[node name="guide" type="Button" parent="VBoxContainer"]
+[node name="guide" type="Button" parent="VBoxContainer" unique_id=622348175]
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
 text = "Guide"
@@ -88,6 +87,6 @@ layout_mode = 2
 text = "Exit"
 
 [connection signal="pressed" from="VBoxContainer/start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="VBoxContainer/guide" to="." method="_on_guide_pressed"]
 [connection signal="pressed" from="VBoxContainer/settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/exit" to="." method="_on_exit_pressed"]
-[connection signal="pressed" from="VBoxContainer/guide" to="." method="_on_guide_pressed"]

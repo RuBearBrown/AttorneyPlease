@@ -19,6 +19,7 @@ func _ready() -> void:
 	_audio_player = AudioStreamPlayer.new()
 	_audio_player.bus = &"SFX"
 	add_child(_audio_player)
+	AudioManager.play_bgm()
 
 	if title_label:
 		_title_base_y = title_label.offset_top
@@ -31,7 +32,7 @@ func _ready() -> void:
 		btn.pivot_offset = btn.size * 0.5
 		btn.mouse_entered.connect(_on_button_hover.bind(btn, true))
 		btn.mouse_exited.connect(_on_button_hover.bind(btn, false))
-		btn.pressed.connect(func(): _play_sfx(sfx_click))
+		btn.pressed.connect(func(): AudioManager.play_sfx("play", 1.0, -4.0))
 
 	# Save starting positions for floating background cards
 	if bg_cards:
@@ -66,7 +67,7 @@ func _on_button_hover(btn: Button, entered: bool) -> void:
 	var tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(btn, "scale", target_scale, 0.10)
 	if entered:
-		_play_sfx(sfx_hover)
+		AudioManager.play_sfx("play", 1.25, -14.0)
 
 
 func _play_sfx(stream: AudioStream) -> void:

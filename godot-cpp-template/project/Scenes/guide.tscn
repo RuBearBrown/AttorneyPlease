@@ -1,575 +1,689 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cad233cwmboud"]
 
-[ext_resource type="Theme" path="res://Scenes/court_dialog.tres" id="Theme"]
-[ext_resource type="Script" path="res://Scenes/guide.gd" id="1"]
+[ext_resource type="Script" uid="uid://8ak78mpj8x4n" path="res://Scenes/guide.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/mini_card.tscn" id="2"]
+[ext_resource type="Theme" uid="uid://chicyw1vrpi7q" path="res://Scenes/court_dialog.tres" id="Theme"]
 
-[node name="Guide" type="AcceptDialog"]
+[node name="Guide" type="AcceptDialog" unique_id=277190122]
 process_mode = 3
-theme = ExtResource("Theme")
 title = "Court Guide"
 size = Vector2i(780, 540)
-exclusive = true
-transient = true
+theme = ExtResource("Theme")
 ok_button_text = "RETURN"
 script = ExtResource("1")
 
-[node name="Tabs" type="TabContainer" parent="."]
+[node name="Tabs" type="TabContainer" parent="." unique_id=1246151134]
 tab_alignment = 1
+current_tab = 0
 
-[node name="HOW TO PLAY" type="ScrollContainer" parent="Tabs"]
+[node name="HOW TO PLAY" type="ScrollContainer" parent="Tabs" unique_id=2077840954]
+layout_mode = 2
 horizontal_scroll_mode = 0
+metadata/_tab_index = 0
 
-[node name="Entries" type="VBoxContainer" parent="Tabs/HOW TO PLAY"]
+[node name="Entries" type="VBoxContainer" parent="Tabs/HOW TO PLAY" unique_id=1066841833]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Topic0" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
-autowrap_mode = 2
+[node name="Topic0" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1507164670]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Win nine stages"
-
-[node name="Rule0" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule0" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1470890873]
+layout_mode = 2
 text = "Win three rounds each in City Court, High Court and Supreme Court. You have four plays per round. Use all four, even if you reach the target early. Finish with at least the target score to advance. A lower score ends your run."
-
-[node name="Topic1" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic1" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1463211098]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Read your evidence"
-
-[node name="Rule1" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule1" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1924344515]
+layout_mode = 2
 text = "Ranks A through F are worth 1 through 6 points. The suits are Testimonial (T, red), Documentary (D, blue), Physical (P, orange), Forensic (F, purple) and Circumstantial (C, green). Each card has two copies in the deck."
-
-[node name="Topic2" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic2" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=942895573]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Build a hand"
-
-[node name="Rule2" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule2" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1279393167]
+layout_mode = 2
 text = "Click a card to raise it. Click again to deselect it. Choose one to five cards and check Selected Hand before submitting. RANK sorts by value and SUIT groups evidence types. Sorting keeps your selection and carries over to new hands."
-
-[node name="Topic3" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic3" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1075538153]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Play or discard"
-
-[node name="Rule3" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule3" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=366358491]
+layout_mode = 2
 text = "PLAY HAND scores your selection and replaces the entire hand. DISCARD replaces only selected cards and costs one of three discard actions per round. It does not use a play."
-
-[node name="Topic4" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic4" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1909201770]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Calculate the score"
-
-[node name="Rule4" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule4" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1061395750]
+layout_mode = 2
 text = "All selected cards enter Played Evidence. Only cards that form the recognized hand open, score and trigger card bonuses. Add the scoring ranks, apply Clearances, multiply by the hand's adjusted Mult and round up. With 3, 3, 2, 5 and 6 in mixed suits, only the pair scores. 6 x 1.1 rounds up to 7."
-
-[node name="Topic5" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic5" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=18263485]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Visit the shop"
-
-[node name="Rule5" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule5" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1968486783]
+layout_mode = 2
 text = "Completed round scores become money. Unspent money carries forward and prices rise on later visits. Drag a jury card to the Counsel Table to review it. Buy one Clearance to start the next round, or continue without buying."
-
-[node name="Topic6" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Topic6" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=635225422]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Manage Clearances"
-
-[node name="Rule6" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
+
+[node name="Rule6" type="Label" parent="Tabs/HOW TO PLAY/Entries" unique_id=1289507854]
+layout_mode = 2
 text = "Owned Clearances stay with you between rounds. Hover to read an effect. Click an owned slot, then another slot to swap or move it. In the shop you can also drag an owned card to the table to sell it."
+autowrap_mode = 2
 
-[node name="HAND TYPES" type="ScrollContainer" parent="Tabs"]
+[node name="HAND TYPES" type="ScrollContainer" parent="Tabs" unique_id=589422187]
+visible = false
+layout_mode = 2
 horizontal_scroll_mode = 0
+metadata/_tab_index = 1
 
-[node name="Entries" type="VBoxContainer" parent="Tabs/HAND TYPES"]
+[node name="Entries" type="VBoxContainer" parent="Tabs/HAND TYPES" unique_id=24488376]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Priority" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Priority" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=701217872]
+layout_mode = 2
 text = "Use the strongest matching hand. A straight flush beats five of a kind. A full house beats a flush, and a flush beats a straight. For pairs, triples and four of a kind, only matching cards score. Two Pair counts both pairs. All five cards score for hands that require five cards."
-
-[node name="Hand0" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Hand0" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=2122536505]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "High Card"
-
-[node name="Rule0" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule0" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1282755686]
+layout_mode = 2
 text = "Only the highest rank scores when no stronger combination applies."
-
-[node name="Example0" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
-
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example0" instance=ExtResource("2")]
-rank = 6
-suit = 0
-
-[node name="Hand1" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Example0" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1721077902]
+layout_mode = 2
+
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example0" unique_id=89053599 instance=ExtResource("2")]
+layout_mode = 2
+rank = 6
+
+[node name="Hand1" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=37658624]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Pair"
-
-[node name="Rule1" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule1" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1558353859]
+layout_mode = 2
 text = "Two cards of the same rank."
+autowrap_mode = 2
 
-[node name="Example1" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example1" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=353235441]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example1" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example1" unique_id=795522519 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
-suit = 0
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example1" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example1" unique_id=491522555 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 1
 
-[node name="Hand2" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand2" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1818340626]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Two Pair"
-
-[node name="Rule2" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule2" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=952470198]
+layout_mode = 2
 text = "Two different ranks with two cards each."
+autowrap_mode = 2
 
-[node name="Example2" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example2" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1328931160]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example2" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example2" unique_id=783069404 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
-suit = 0
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example2" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example2" unique_id=199146427 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 1
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example2" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example2" unique_id=153111338 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example2" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example2" unique_id=1834506094 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 3
 
-[node name="Hand3" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand3" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1642027567]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Three of a Kind"
-
-[node name="Rule3" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule3" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=240331977]
+layout_mode = 2
 text = "Three cards of one rank."
+autowrap_mode = 2
 
-[node name="Example3" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example3" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1307416830]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example3" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example3" unique_id=1955261699 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 1
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example3" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example3" unique_id=1715658611 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 2
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example3" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example3" unique_id=1475968993 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 3
 
-[node name="Hand4" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand4" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1812165410]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Straight"
-
-[node name="Rule4" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule4" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1193502006]
+layout_mode = 2
 text = "Five consecutive ranks, 1-5 or 2-6, in mixed suits."
+autowrap_mode = 2
 
-[node name="Example4" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example4" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=26296243]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example4" instance=ExtResource("2")]
-rank = 1
-suit = 0
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example4" unique_id=1665252690 instance=ExtResource("2")]
+layout_mode = 2
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example4" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example4" unique_id=2004671065 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 1
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example4" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example4" unique_id=742781050 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example4" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example4" unique_id=1295167460 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 3
 
-[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example4" instance=ExtResource("2")]
+[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example4" unique_id=1289865375 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 4
 
-[node name="Hand5" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand5" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=876255853]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Flush"
-
-[node name="Rule5" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule5" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1040517278]
+layout_mode = 2
 text = "Five cards of one suit, without a stronger combination."
+autowrap_mode = 2
 
-[node name="Example5" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example5" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1665087154]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example5" instance=ExtResource("2")]
-rank = 1
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example5" unique_id=259805531 instance=ExtResource("2")]
+layout_mode = 2
 suit = 2
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example5" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example5" unique_id=1924082483 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 2
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example5" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example5" unique_id=812797161 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example5" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example5" unique_id=1233205535 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 2
 
-[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example5" instance=ExtResource("2")]
+[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example5" unique_id=884979632 instance=ExtResource("2")]
+layout_mode = 2
 rank = 6
 suit = 2
 
-[node name="Hand6" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand6" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1567839399]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Full House"
-
-[node name="Rule6" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule6" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1324278039]
+layout_mode = 2
 text = "Three of one rank and two of another."
+autowrap_mode = 2
 
-[node name="Example6" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example6" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1007378423]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example6" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example6" unique_id=1907538431 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
-suit = 0
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example6" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example6" unique_id=502224386 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 1
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example6" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example6" unique_id=1218536998 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example6" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example6" unique_id=1304473266 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 3
 
-[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example6" instance=ExtResource("2")]
+[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example6" unique_id=996483514 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 4
 
-[node name="Hand7" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand7" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1124806464]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Four of a Kind"
-
-[node name="Rule7" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule7" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=45720517]
+layout_mode = 2
 text = "Four cards of one rank."
+autowrap_mode = 2
 
-[node name="Example7" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example7" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=320906394]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example7" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example7" unique_id=1384230130 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
-suit = 0
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example7" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example7" unique_id=859174526 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 1
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example7" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example7" unique_id=1322396035 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example7" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example7" unique_id=1659234046 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 3
 
-[node name="Hand8" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand8" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1960267909]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Five of a Kind"
-
-[node name="Rule8" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule8" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=591212567]
+layout_mode = 2
 text = "Five cards of one rank."
+autowrap_mode = 2
 
-[node name="Example8" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example8" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=1176613282]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example8" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example8" unique_id=194171279 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
-suit = 0
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example8" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example8" unique_id=1825273948 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 1
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example8" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example8" unique_id=531478366 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 2
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example8" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example8" unique_id=1041655773 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 3
 
-[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example8" instance=ExtResource("2")]
+[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example8" unique_id=967632098 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 4
 
-[node name="Hand9" type="Label" parent="Tabs/HAND TYPES/Entries"]
-autowrap_mode = 2
+[node name="Hand9" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=1517519760]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
 text = "Straight Flush"
-
-[node name="Rule9" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
+
+[node name="Rule9" type="Label" parent="Tabs/HAND TYPES/Entries" unique_id=2719870]
+layout_mode = 2
 text = "Five consecutive ranks of the same suit."
+autowrap_mode = 2
 
-[node name="Example9" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
+[node name="Example9" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries" unique_id=2085272033]
+layout_mode = 2
 
-[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example9" instance=ExtResource("2")]
+[node name="Card0" parent="Tabs/HAND TYPES/Entries/Example9" unique_id=1171148196 instance=ExtResource("2")]
+layout_mode = 2
 rank = 2
 suit = 4
 
-[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example9" instance=ExtResource("2")]
+[node name="Card1" parent="Tabs/HAND TYPES/Entries/Example9" unique_id=1841007858 instance=ExtResource("2")]
+layout_mode = 2
 rank = 3
 suit = 4
 
-[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example9" instance=ExtResource("2")]
+[node name="Card2" parent="Tabs/HAND TYPES/Entries/Example9" unique_id=114331691 instance=ExtResource("2")]
+layout_mode = 2
 rank = 4
 suit = 4
 
-[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example9" instance=ExtResource("2")]
+[node name="Card3" parent="Tabs/HAND TYPES/Entries/Example9" unique_id=103689765 instance=ExtResource("2")]
+layout_mode = 2
 rank = 5
 suit = 4
 
-[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example9" instance=ExtResource("2")]
+[node name="Card4" parent="Tabs/HAND TYPES/Entries/Example9" unique_id=846736347 instance=ExtResource("2")]
+layout_mode = 2
 rank = 6
 suit = 4
 
-[node name="ID CLEARANCES" type="ScrollContainer" parent="Tabs"]
+[node name="ID CLEARANCES" type="ScrollContainer" parent="Tabs" unique_id=1462955938]
+visible = false
+layout_mode = 2
 horizontal_scroll_mode = 0
+metadata/_tab_index = 2
 
-[node name="Entries" type="VBoxContainer" parent="Tabs/ID CLEARANCES"]
+[node name="Entries" type="VBoxContainer" parent="Tabs/ID CLEARANCES" unique_id=1887702477]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Order" type="Label" parent="Tabs/ID CLEARANCES/Entries"]
-autowrap_mode = 2
+[node name="Order" type="Label" parent="Tabs/ID CLEARANCES/Entries" unique_id=1222791452]
+layout_mode = 2
 text = "Effects run left to right. With 1 Mult and one scoring Circumstantial card, Web before Undeniable gives 4.5 Mult. Reverse them for 3.5. Last Minute Objection adds its bonus after the slots. Stature of Limitations doubles the rounded score."
+autowrap_mode = 2
 
-[node name="Clearance0" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance0" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=1579596879]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance0"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance0" unique_id=742660507]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance0"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance0" unique_id=1356789373]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text" unique_id=1045412449]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text" unique_id=269203153]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text" unique_id=341909298]
+layout_mode = 2
 text = "A pair of 3s gives 12 rank points instead of 6."
+autowrap_mode = 2
 
-[node name="Clearance1" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance1" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=1413747601]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance1"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance1" unique_id=1980455204]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance1"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance1" unique_id=1275187149]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text" unique_id=1878043516]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text" unique_id=1410467187]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text" unique_id=1230612780]
+layout_mode = 2
 text = "Two scoring Forensic cards add 40 points."
+autowrap_mode = 2
 
-[node name="Clearance2" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance2" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=1487660968]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance2"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance2" unique_id=1376939638]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance2"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance2" unique_id=1568540048]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text" unique_id=502258139]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text" unique_id=482251995]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text" unique_id=218586482]
+layout_mode = 2
 text = "Three scoring Testimonial cards add 36 points."
+autowrap_mode = 2
 
-[node name="Clearance3" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance3" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=1972566497]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance3"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance3" unique_id=672868117]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance3"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance3" unique_id=174699063]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text" unique_id=1366448497]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text" unique_id=1796836139]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance3/Text" unique_id=487563489]
+layout_mode = 2
 text = "A current Mult of 2 becomes 3."
+autowrap_mode = 2
 
-[node name="Clearance4" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance4" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=2035628187]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance4"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance4" unique_id=114391282]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance4"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance4" unique_id=228295123]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text" unique_id=1578757156]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text" unique_id=876869783]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text" unique_id=1404868859]
+layout_mode = 2
 text = "Two scoring Circumstantial cards add 4 Mult."
+autowrap_mode = 2
 
-[node name="Clearance5" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance5" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=739528258]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance5"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance5" unique_id=1008514663]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance5"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance5" unique_id=2024911052]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text" unique_id=1398506844]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text" unique_id=1056806430]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance5/Text" unique_id=113834428]
+layout_mode = 2
 text = "A first play rounded up to 17 earns 34."
+autowrap_mode = 2
 
-[node name="Clearance6" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
+[node name="Clearance6" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries" unique_id=989966461]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance6"]
+[node name="Art" type="TextureRect" parent="Tabs/ID CLEARANCES/Entries/Clearance6" unique_id=1972249574]
 custom_minimum_size = Vector2(92, 124)
+layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance6"]
+[node name="Text" type="VBoxContainer" parent="Tabs/ID CLEARANCES/Entries/Clearance6" unique_id=764119993]
+layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text"]
-autowrap_mode = 2
+[node name="Name" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text" unique_id=737435810]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.8, 0.47, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text"]
 autowrap_mode = 2
-text = ""
 
-[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text"]
+[node name="Effect" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text" unique_id=265136004]
+layout_mode = 2
 autowrap_mode = 2
+
+[node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance6/Text" unique_id=929308483]
+layout_mode = 2
 text = "On play four, 2 Mult becomes 12."
+autowrap_mode = 2

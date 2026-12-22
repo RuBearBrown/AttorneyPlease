@@ -19,3 +19,11 @@ func _ready() -> void:
 		row.get_node("Art").texture = Seat.CLEARANCE_TEXTURES[i]
 		row.get_node("Text/Name").text = "%s    /    %s" % [GameState.CLEARANCES[i], GameState.clearance_trigger(i)]
 		row.get_node("Text/Effect").text = GameState.EFFECTS[i]
+		_connect_ui_sounds(self)
+
+
+func _connect_ui_sounds(node: Node) -> void:
+	for child in node.get_children():
+		if child is BaseButton:
+			child.pressed.connect(func(): AudioManager.play_sfx("tick", 1.0, -6.0))
+		_connect_ui_sounds(child)

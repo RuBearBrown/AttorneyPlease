@@ -23,6 +23,10 @@ var motion: Tween
 func _ready() -> void:
 	rest_y = position.y
 	toggled.connect(_lift)
+	mouse_entered.connect(func():
+		if not disabled:
+			AudioManager.play_folder_hover()
+	)
 	_update_mask()
 
 
@@ -63,6 +67,7 @@ func _sprite(sheet: Texture2D, bounds: Rect2) -> AtlasTexture:
 
 
 func _lift(selected: bool) -> void:
+	AudioManager.play_folder_select()
 	if motion:
 		motion.kill()
 	motion = AudioSettings.animate(self)

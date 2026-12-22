@@ -11,7 +11,13 @@ func _ready() -> void:
 	actions.get_node("Restart").pressed.connect(_restart)
 	AudioSettings.confirmed.connect(_on_settings_confirmed)
 	$Confirm.confirmed.connect(_leave)
-
+	_connect_ui_sounds(self)
+	
+func _connect_ui_sounds(node: Node) -> void:
+	for child in node.get_children():
+		if child is BaseButton:
+			child.pressed.connect(func(): AudioManager.play_sfx("tick", 1.0, -6.0))
+		_connect_ui_sounds(child)
 
 func _on_settings_confirmed() -> void:
 	if visible:
@@ -21,6 +27,8 @@ func _on_settings_confirmed() -> void:
 func open(game_over := false) -> void:
 	if SceneTransition.active:
 		return
+	if not game_over:
+		AudioManager.play_sfx("tick", 1.0, -6.0)
 	get_tree().paused = true
 	show()
 	actions.get_node("Title").text = "GAME OVER" if game_over else "OPTIONS"
