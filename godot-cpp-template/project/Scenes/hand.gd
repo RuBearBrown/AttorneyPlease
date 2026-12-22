@@ -136,6 +136,7 @@ func _submit(is_discard: bool) -> void:
 	else:
 		await _play_cards(selected, score)
 		if game.goal_reached():
+			GameState.last_round_score = game.round_score
 			GameState.complete_level()
 			return
 		if hands_left == 0:

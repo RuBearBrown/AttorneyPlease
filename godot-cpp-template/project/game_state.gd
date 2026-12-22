@@ -9,9 +9,11 @@ const ROUNDS := ["I", "II", "III"]
 var selected_court: String = COURTS[0]
 var round_index := 0
 var run_finished := false
+var last_round_score := 0
 
 
 func start_run(court: String = COURTS[0]) -> void:
+	last_round_score = 0
 	selected_court = court
 	round_index = 0
 	run_finished = false

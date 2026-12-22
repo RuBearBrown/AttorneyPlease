@@ -1,44 +1,1016 @@
 [gd_scene format=3]
 
-[sub_resource type="GDScript" id="ShopFlow"]
-script/source = "extends Control
+[ext_resource type="Script" path="res://Scenes/shop.gd" id="Script"]
+[ext_resource type="PackedScene" path="res://Scenes/jury_seat.tscn" id="Child"]
 
-func _on_done_pressed() -> void:
-	$Done.disabled = true
-	get_tree().change_scene_to_file(\"res://Scenes/game.tscn\")
-"
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
 
-[sub_resource type="StyleBoxFlat" id="DoneButton"]
-bg_color = Color(0.15686, 0.41961, 0.63137, 1)
+[sub_resource type="Shader" id="DashedOutline"]
+code = "shader_type canvas_item;
+
+void fragment() {
+    vec2 size_px = 1.0 / fwidth(UV);
+    vec2 point = abs((UV - 0.5) * size_px);
+    vec2 q = point - size_px * 0.5 + 9.0;
+    float edge = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - 9.0;
+    float along = q.x > q.y ? point.y : point.x;
+    COLOR.a *= (1.0 - smoothstep(0.0, 1.0, abs(edge + 0.5))) * step(mod(along, 6.0), 3.0);
+}"
+
+[sub_resource type="ShaderMaterial" id="Dashes"]
+shader = SubResource("DashedOutline")
+
+[sub_resource type="StyleBoxFlat" id="Box_242a32"]
+bg_color = Color(0.141176, 0.164706, 0.196078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34902, 0.392157, 0.423529, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="Box_363b45"]
+bg_color = Color(0.211765, 0.231373, 0.270588, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
+[sub_resource type="StyleBoxFlat" id="Box_434c57"]
+bg_color = Color(0.262745, 0.298039, 0.341176, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_275a89"]
+bg_color = Color(0.152941, 0.352941, 0.537255, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_8e4140"]
+bg_color = Color(0.556863, 0.254902, 0.25098, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_1d302e"]
+bg_color = Color(0.113725, 0.188235, 0.180392, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Box_424c5b"]
+bg_color = Color(0.258824, 0.298039, 0.356863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.529412, 0.572549, 0.623529, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_286ba1"]
+bg_color = Color(0.156863, 0.419608, 0.631373, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Box_a34242"]
+bg_color = Color(0.639216, 0.258824, 0.258824, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Sidebar"]
+bg_color = Color(0.14118, 0.16471, 0.19608, 1)
+border_color = Color(0.38824, 0.44314, 0.43137, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(0.2, 0.16863, 0.14902, 1)
+border_color = Color(0.62353, 0.4549, 0.30196, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_left = 13
+corner_radius_bottom_right = 13
+
+[sub_resource type="StyleBoxFlat" id="Felt"]
+bg_color = Color(0.14118, 0.22353, 0.20392, 1)
+border_color = Color(0.46275, 0.38039, 0.2902, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Rail"]
+bg_color = Color(0.61961, 0.45098, 0.31373, 1)
+border_color = Color(0.77647, 0.60392, 0.40784, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Rim"]
+bg_color = Color(0.69804, 0.54118, 0.37647, 1)
+border_color = Color(0.85098, 0.7098, 0.50196, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="Bench"]
+bg_color = Color(0.38431, 0.27059, 0.18824, 1)
+border_color = Color(0.57647, 0.42745, 0.28235, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Counsel"]
+bg_color = Color(0.46667, 0.32549, 0.22353, 1)
+border_color = Color(0.74118, 0.55294, 0.34902, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_left = 13
+corner_radius_bottom_right = 13
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Green"]
+bg_color = Color(0.18824, 0.29804, 0.25098, 1)
+border_color = Color(0.66667, 0.51765, 0.35686, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[sub_resource type="StyleBoxFlat" id="Blue"]
+bg_color = Color(0.16078, 0.41961, 0.60784, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="BlueHover"]
+bg_color = Color(0.21569, 0.51765, 0.74118, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Sage"]
+bg_color = Color(0.27843, 0.42353, 0.34118, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="SageHover"]
+bg_color = Color(0.32941, 0.51765, 0.41176, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Gray"]
+bg_color = Color(0.25882, 0.29804, 0.34118, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="GrayHover"]
+bg_color = Color(0.33725, 0.38039, 0.42745, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Buy"]
+bg_color = Color(0.27451, 0.46275, 0.36078, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="BuyHover"]
+bg_color = Color(0.35294, 0.58039, 0.46275, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Return"]
+bg_color = Color(0.27451, 0.31373, 0.2902, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="ReturnHover"]
+bg_color = Color(0.34902, 0.41176, 0.37647, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
 [node name="Shop" type="ColorRect"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.169, 0.165, 1)
+script = ExtResource("Script")
+
+[node name="Board" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1218
+offset_bottom = 732
+
+
+[node name="Statistics" type="Panel" parent="Board"]
+layout_mode = 0
+offset_left = 20
+offset_top = 20
+offset_right = 297
+offset_bottom = 712
+theme_override_styles/panel = SubResource("Sidebar")
+mouse_filter = 2
+
+[node name="Court" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 4
+offset_top = 15
+offset_right = 273
+offset_bottom = 59
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.92941, 0.91765, 0.88235, 1)
+theme_override_font_sizes/font_size = 26
+text = "CITY COURT II"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Recess" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 8
+offset_top = 60
+offset_right = 269
+offset_bottom = 153
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.92941, 0.81176, 0.53725, 1)
+theme_override_font_sizes/font_size = 34
+text = "COURT\nRECESS"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Available" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 0
+offset_top = 157
+offset_right = 277
+offset_bottom = 190
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.70588, 0.75294, 0.74118, 1)
+theme_override_font_sizes/font_size = 16
+text = "AVAILABLE FUNDS"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Funds" type="Panel" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 21
+offset_top = 193
+offset_right = 255
+offset_bottom = 293
+theme_override_styles/panel = SubResource("Box_363b45")
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Board/Statistics/Funds"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 234
+offset_bottom = 100
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.96471, 0.82353, 0.47843, 1)
+theme_override_font_sizes/font_size = 46
+text = "$12"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Next" type="Button" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 21
+offset_top = 329
+offset_right = 255
+offset_bottom = 404
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
+theme_override_styles/normal = SubResource("Blue")
+theme_override_styles/hover = SubResource("BlueHover")
+theme_override_styles/pressed = SubResource("Blue")
+theme_override_styles/disabled = SubResource("Blue")
+text = "NEXT ROUND"
+
+[node name="Reroll" type="Button" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 21
+offset_top = 423
+offset_right = 255
+offset_bottom = 488
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
+theme_override_styles/normal = SubResource("Sage")
+theme_override_styles/hover = SubResource("SageHover")
+theme_override_styles/pressed = SubResource("Sage")
+theme_override_styles/disabled = SubResource("Sage")
+text = "REROLL · $3"
+
+[node name="LastRound" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 0
+offset_top = 510
+offset_right = 277
+offset_bottom = 542
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.73725, 0.78431, 0.76863, 1)
+theme_override_font_sizes/font_size = 15
+text = "LAST ROUND SCORE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="LastScore" type="Label" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 0
+offset_top = 539
+offset_right = 277
+offset_bottom = 587
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.92941, 0.91765, 0.88235, 1)
+theme_override_font_sizes/font_size = 32
+text = "120"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Options" type="Button" parent="Board/Statistics"]
+layout_mode = 0
+offset_left = 21
+offset_top = 617
+offset_right = 255
+offset_bottom = 672
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
+theme_override_styles/normal = SubResource("Gray")
+theme_override_styles/hover = SubResource("GrayHover")
+theme_override_styles/pressed = SubResource("Gray")
+theme_override_styles/disabled = SubResource("Gray")
+text = "OPTIONS"
+
+[node name="IDClearance" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 332
+offset_top = 20
+offset_right = 833
+offset_bottom = 190
+
+
+[node name="Heading" type="Label" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 501
+offset_bottom = 36
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.78431, 0.85098, 0.81961, 1)
+theme_override_font_sizes/font_size = 21
+text = "ID CLEARANCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Slot1" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 0
+offset_top = 45
+offset_right = 88
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot1"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Slot2" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 103
+offset_top = 45
+offset_right = 191
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot2"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Slot3" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 206
+offset_top = 45
+offset_right = 294
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot3"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Slot4" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 310
+offset_top = 45
+offset_right = 398
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot4"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Slot5" type="TextureButton" parent="Board/IDClearance"]
+layout_mode = 0
+offset_left = 413
+offset_top = 45
+offset_right = 501
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot5"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Tickets" type="Control" parent="Board"]
+layout_mode = 0
+offset_left = 968
+offset_top = 20
+offset_right = 1164
+offset_bottom = 190
+
+
+[node name="Heading" type="Label" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 196
+offset_bottom = 36
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.78431, 0.85098, 0.81961, 1)
+theme_override_font_sizes/font_size = 21
+text = "TICKETS"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Slot1" type="TextureButton" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 0
+offset_top = 45
+offset_right = 88
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot1"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Slot2" type="TextureButton" parent="Board/Tickets"]
+layout_mode = 0
+offset_left = 108
+offset_top = 45
+offset_right = 196
+offset_bottom = 170
+ignore_texture_size = true
+focus_mode = 0
+
+[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot2"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 88
+offset_bottom = 125
+material = SubResource("Dashes")
+color = Color(0.47,0.57,0.54,1)
+mouse_filter = 2
+
+[node name="Jury" type="Panel" parent="Board"]
+layout_mode = 0
+offset_left = 321
+offset_top = 216
+offset_right = 949
+offset_bottom = 692
+theme_override_styles/panel = SubResource("Frame")
+mouse_filter = 2
+
+[node name="Felt" type="Panel" parent="Board/Jury"]
+layout_mode = 0
+offset_left = 11
+offset_top = 12
+offset_right = 617
+offset_bottom = 457
+theme_override_styles/panel = SubResource("Felt")
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Board/Jury"]
+layout_mode = 0
+offset_left = 10
+offset_top = 19
+offset_right = 618
+offset_bottom = 71
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.92941, 0.81569, 0.55294, 1)
+theme_override_font_sizes/font_size = 36
+text = "JURY"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Rail" type="Panel" parent="Board/Jury"]
+layout_mode = 0
+offset_left = 23
+offset_top = 76
+offset_right = 604
+offset_bottom = 91
+theme_override_styles/panel = SubResource("Rail")
+mouse_filter = 2
+
+[node name="Bench" type="Panel" parent="Board/Jury"]
+layout_mode = 0
+offset_left = 23
+offset_top = 407
+offset_right = 604
+offset_bottom = 457
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Rim" type="Panel" parent="Board/Jury"]
+layout_mode = 0
+offset_left = 16
+offset_top = 393
+offset_right = 610
+offset_bottom = 408
+theme_override_styles/panel = SubResource("Rim")
+mouse_filter = 2
+
+[node name="Inset1" type="Panel" parent="Board/Jury/Bench"]
+layout_mode = 0
+offset_left = 5
+offset_top = 10
+offset_right = 99
+offset_bottom = 39
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Seat1" instance=ExtResource("Child") parent="Board/Jury"]
+layout_mode = 0
+offset_left = 19
+offset_top = 100
+offset_right = 135
+offset_bottom = 378
+offer_id = &"preview_1"
+title = "Expert\nWitness"
+category = 0
+price = 5
+paper = Color(0.83922, 0.76863, 0.61961, 1)
+ink = Color(0.37647, 0.29804, 0.2, 1)
+
+[node name="Inset2" type="Panel" parent="Board/Jury/Bench"]
+layout_mode = 0
+offset_left = 122
+offset_top = 10
+offset_right = 216
+offset_bottom = 39
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Seat2" instance=ExtResource("Child") parent="Board/Jury"]
+layout_mode = 0
+offset_left = 136
+offset_top = 100
+offset_right = 252
+offset_bottom = 378
+offer_id = &"preview_2"
+title = "Continu-\nance"
+category = 1
+price = 3
+paper = Color(0.8902, 0.76863, 0.66275, 1)
+ink = Color(0.53333, 0.24314, 0.20392, 1)
+
+[node name="Inset3" type="Panel" parent="Board/Jury/Bench"]
+layout_mode = 0
+offset_left = 239
+offset_top = 10
+offset_right = 333
+offset_bottom = 39
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Seat3" instance=ExtResource("Child") parent="Board/Jury"]
+layout_mode = 0
+offset_left = 253
+offset_top = 100
+offset_right = 369
+offset_bottom = 378
+offer_id = &"preview_3"
+title = "Case\nAnalyst"
+category = 0
+price = 6
+paper = Color(0.72157, 0.78824, 0.71373, 1)
+ink = Color(0.18824, 0.34902, 0.29804, 1)
+
+[node name="Inset4" type="Panel" parent="Board/Jury/Bench"]
+layout_mode = 0
+offset_left = 356
+offset_top = 10
+offset_right = 450
+offset_bottom = 39
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Seat4" instance=ExtResource("Child") parent="Board/Jury"]
+layout_mode = 0
+offset_left = 370
+offset_top = 100
+offset_right = 486
+offset_bottom = 378
+offer_id = &"preview_4"
+title = "Second\nOpinion"
+category = 0
+price = 4
+paper = Color(0.78824, 0.74902, 0.83529, 1)
+ink = Color(0.37255, 0.2902, 0.44706, 1)
+
+[node name="Inset5" type="Panel" parent="Board/Jury/Bench"]
+layout_mode = 0
+offset_left = 473
+offset_top = 10
+offset_right = 567
+offset_bottom = 39
+theme_override_styles/panel = SubResource("Bench")
+mouse_filter = 2
+
+[node name="Seat5" instance=ExtResource("Child") parent="Board/Jury"]
+layout_mode = 0
+offset_left = 487
+offset_top = 100
+offset_right = 603
+offset_bottom = 378
+offer_id = &"preview_5"
+title = "Extra\nExhibit"
+category = 1
+price = 3
+paper = Color(0.87451, 0.77255, 0.54902, 1)
+ink = Color(0.44314, 0.32549, 0.14902, 1)
+
+[node name="Counsel" type="Panel" parent="Board"]
+layout_mode = 0
+offset_left = 962
+offset_top = 216
+offset_right = 1196
+offset_bottom = 692
+theme_override_styles/panel = SubResource("Counsel")
+mouse_filter = 2
+
+[node name="Felt" type="Panel" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 12
+offset_top = 13
+offset_right = 222
+offset_bottom = 459
+theme_override_styles/panel = SubResource("Green")
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 5
+offset_top = 25
+offset_right = 229
+offset_bottom = 65
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.93725, 0.81961, 0.57255, 1)
+theme_override_font_sizes/font_size = 21
+text = "COUNSEL TABLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Drop" type="ColorRect" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 59
+offset_top = 85
+offset_right = 175
+offset_bottom = 263
+material = SubResource("Dashes")
+color = Color(0.82,0.85,0.65,1)
+
+[node name="Hint" type="Label" parent="Board/Counsel/Drop"]
+layout_mode = 0
+offset_left = 0
+offset_top = 9
+offset_right = 116
+offset_bottom = 49
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.73725, 0.79216, 0.70588, 1)
+theme_override_font_sizes/font_size = 14
+text = "DRAG CARD\nHERE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Total" type="Label" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 8
+offset_top = 275
+offset_right = 226
+offset_bottom = 317
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.95686, 0.82745, 0.48235, 1)
+theme_override_font_sizes/font_size = 23
+text = "TOTAL  $0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Buy" type="Button" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 25
+offset_top = 326
+offset_right = 209
+offset_bottom = 378
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
+theme_override_styles/normal = SubResource("Buy")
+theme_override_styles/hover = SubResource("BuyHover")
+theme_override_styles/pressed = SubResource("Buy")
+theme_override_styles/disabled = SubResource("Buy")
+text = "BUY CARD"
+
+[node name="Return" type="Button" parent="Board/Counsel"]
+layout_mode = 0
+offset_left = 25
+offset_top = 389
+offset_right = 209
+offset_bottom = 438
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
+theme_override_styles/normal = SubResource("Return")
+theme_override_styles/hover = SubResource("ReturnHover")
+theme_override_styles/pressed = SubResource("Return")
+theme_override_styles/disabled = SubResource("Return")
+text = "RETURN CARD"
+
+[node name="PauseMenu" type="ColorRect" parent="."]
+process_mode = 2
+visible = false
+z_index = 10
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0902, 0.16863, 0.16471, 1)
-script = SubResource("ShopFlow")
+color = Color(0.02, 0.05, 0.06, 0.78)
 
-[node name="Done" type="Button" parent="."]
+[node name="Panel" type="Panel" parent="PauseMenu"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -97.0
-offset_top = -24.0
-offset_right = 97.0
-offset_bottom = 24.0
+offset_left = -150.0
+offset_top = -145.0
+offset_right = 150.0
+offset_bottom = 145.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("DoneButton")
-text = "Done"
+theme_override_styles/panel = SubResource("Box_242a32")
 
-[connection signal="pressed" from="Done" to="." method="_on_done_pressed"]
+[node name="Actions" type="VBoxContainer" parent="PauseMenu/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -24.0
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="PauseMenu/Panel/Actions"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="PauseMenu/Panel/Actions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "Resume"
+
+[node name="Restart" type="Button" parent="PauseMenu/Panel/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_286ba1")
+text = "Restart"
+
+[node name="Back" type="Button" parent="PauseMenu/Panel/Actions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_434c57")
+text = "Back"
+
+[node name="Exit" type="Button" parent="PauseMenu/Panel/Actions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_styles/normal = SubResource("Box_a34242")
+text = "Exit"
+
+[node name="PreviewNotice" type="AcceptDialog" parent="."]
+title = "Shop preview"
+dialog_text = "Purchases, rerolls, funds and inventory are previews.\nNo cards or funds have changed."
+
+[connection signal="pressed" from="Board/Statistics/Next" to="." method="_on_done_pressed"]
+[connection signal="pressed" from="Board/Statistics/Reroll" to="." method="_reroll"]
+[connection signal="pressed" from="Board/Counsel/Buy" to="." method="_buy"]
+[connection signal="pressed" from="Board/Counsel/Return" to="." method="_return_card"]
+[connection signal="pressed" from="Board/Statistics/Options" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="PauseMenu/Panel/Actions/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="PauseMenu/Panel/Actions/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="PauseMenu/Panel/Actions/Exit" to="." method="_on_exit_pressed"]
+
+[editable path="Board/Jury/Seat1"]
+
+[editable path="Board/Jury/Seat2"]
+
+[editable path="Board/Jury/Seat3"]
+
+[editable path="Board/Jury/Seat4"]
+
+[editable path="Board/Jury/Seat5"]

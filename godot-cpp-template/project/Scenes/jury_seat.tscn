@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/jury_seat.gd" id="Script"]
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="StyleBoxFlat" id="Leather"]
+bg_color = Color(0.28235, 0.20784, 0.16863, 1)
+border_color = Color(0.67451, 0.47451, 0.30588, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_left = 26
+corner_radius_bottom_right = 26
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+shadow_color = Color(0,0,0,0.32)
+
+[sub_resource type="StyleBoxFlat" id="Pad"]
+bg_color = Color(0.22353, 0.16078, 0.12157, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_left = 19
+corner_radius_bottom_right = 19
+
+[sub_resource type="StyleBoxFlat" id="Arm"]
+bg_color = Color(0.61569, 0.44706, 0.30588, 1)
+border_color = Color(0.74118, 0.56471, 0.36471, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Base"]
+bg_color = Color(0.28627, 0.18824, 0.1451, 1)
+border_color = Color(0.67843, 0.47451, 0.3098, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[sub_resource type="StyleBoxFlat" id="Price"]
+bg_color = Color(0.18824, 0.16863, 0.14118, 1)
+border_color = Color(0.63529, 0.47843, 0.31373, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(1.0, 1.0, 1.0, 1)
+border_color = Color(0.70588, 0.63529, 0.54118, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0,0,0,0.32)
+
+[node name="JurySeat" type="Control" unique_id=158752141]
+offset_right = 116.0
+offset_bottom = 278.0
+script = ExtResource("Script")
+
+[node name="Back" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 5
+offset_top = 0
+offset_right = 111
+offset_bottom = 226
+theme_override_styles/panel = SubResource("Leather")
+mouse_filter = 2
+
+[node name="Cushion" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 14
+offset_top = 10
+offset_right = 102
+offset_bottom = 203
+theme_override_styles/panel = SubResource("Pad")
+mouse_filter = 2
+
+[node name="Base" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 5
+offset_top = 193
+offset_right = 111
+offset_bottom = 230
+theme_override_styles/panel = SubResource("Base")
+mouse_filter = 2
+
+[node name="LeftArm" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 2
+offset_top = 138
+offset_right = 14
+offset_bottom = 199
+theme_override_styles/panel = SubResource("Arm")
+mouse_filter = 2
+
+[node name="RightArm" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 102
+offset_top = 138
+offset_right = 114
+offset_bottom = 199
+theme_override_styles/panel = SubResource("Arm")
+mouse_filter = 2
+
+[node name="Seat" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 190
+offset_right = 116
+offset_bottom = 217
+theme_override_styles/panel = SubResource("Arm")
+mouse_filter = 2
+
+[node name="Price" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 11
+offset_top = 238
+offset_right = 105
+offset_bottom = 278
+theme_override_styles/panel = SubResource("Price")
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Price"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 94
+offset_bottom = 40
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.94902, 0.80784, 0.50196, 1)
+theme_override_font_sizes/font_size = 20
+text = "$5"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 16
+offset_top = 22
+offset_right = 100
+offset_bottom = 184
+theme_override_styles/panel = SubResource("Paper")
+mouse_default_cursor_shape = 6
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 1
+offset_top = 40
+offset_right = 83
+offset_bottom = 100
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_font_sizes/font_size = 14
+text = "Expert\nWitness"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Category" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 0
+offset_top = 94
+offset_right = 84
+offset_bottom = 114
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_font_sizes/font_size = 9
+text = "ID CLEARANCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Art" type="TextureRect" parent="Card"]
+layout_mode = 0
+offset_left = 2
+offset_top = 2
+offset_right = 82
+offset_bottom = 160
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
