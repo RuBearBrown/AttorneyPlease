@@ -1,5 +1,8 @@
 extends Control
 
+const CardFace := preload("res://Scenes/clearance_card.tscn")
+const JurySeat := preload("res://Scenes/jury_seat.gd")
+
 var slots: Array[TextureButton] = []
 var chosen := -1
 
@@ -9,15 +12,10 @@ func _ready() -> void:
 		if child is TextureButton:
 			child.pressed.connect(_choose.bind(slots.size()))
 			slots.append(child)
-			var label := Label.new()
-			label.name = "Name"
-			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			label.add_theme_font_size_override("font_size", 11)
-			child.add_child(label)
-			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			var face: Panel = CardFace.instantiate()
+			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			child.add_child(face)
+			face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	refresh()
 
 
@@ -28,9 +26,12 @@ func refresh() -> void:
 		slot.visible = i < GameState.dealer.getClearanceCap()
 		if slot.visible:
 			var id := GameState.dealer.getClearance(i)
-			var title: String = "" if id == GameState.EMPTY else GameState.CLEARANCES[id]
-			slot.get_node("Name").text = title
-			slot.tooltip_text = title
+			var face: Panel = slot.get_node("Card")
+			face.visible = id != GameState.EMPTY
+			slot.get_node("Outline").visible = not face.visible
+			slot.tooltip_text = GameState.CLEARANCES[id] if face.visible else ""
+			if face.visible:
+				JurySeat.show_clearance(face, id, slot.tooltip_text)
 			slot.modulate = Color.WHITE
 
 

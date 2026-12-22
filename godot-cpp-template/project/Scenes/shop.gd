@@ -68,7 +68,6 @@ func _show_market() -> void:
 			seat.offer_id = StringName(str(id))
 			seat.title = GameState.CLEARANCES[id].replace(" ", "\n")
 			seat.price = shop.getCost(id)
-			seat.get_node("Card/Title").add_theme_font_size_override("font_size", 11)
 	_refresh()
 
 
