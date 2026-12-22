@@ -22,7 +22,6 @@ var busy := false
 @onready var dealer: Dealer = GameState.dealer
 var discards_left: int
 var finished := false
-var skipped := false
 var won := false
 
 
@@ -46,31 +45,33 @@ func _ready() -> void:
 	for card in cards:
 		card.hide()
 	_set_busy(true)
+	if SceneTransition.active:
+		await SceneTransition.finished
 	await _deal(cards)
 	_set_busy(false)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if finished or get_tree().paused or not event is InputEventKey:
+	if busy or finished or get_tree().paused or not event is InputEventKey:
 		return
 	if not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
 		return
 	if event.keycode not in [KEY_SLASH, KEY_QUESTION] and event.unicode not in [47, 63]:
 		return
 	get_viewport().set_input_as_handled()
-	skipped = true
 	dealer.skipRound()
 	GameState.complete_level()
 
 
-func _round_finished(victory: bool, round_points: int) -> void:
+func _round_finished(victory: bool, _round_points: int) -> void:
 	finished = true
 	won = victory
-	GameState.last_round_score = round_points
 
 
 func _set_busy(value: bool) -> void:
 	busy = value
+	for slot in $"../IDClearance".slots:
+		slot.disabled = busy
 	for card in cards:
 		card.disabled = busy
 	_update_actions()
@@ -241,11 +242,13 @@ func _play_cards(selected: Array[TextureButton], scoring: PackedInt32Array, reve
 			faces[i].texture = selected[i].texture_hover
 		var step := reveals[j]
 		game._set_factors(step.base, step.multiplier)
-		game.calculation.get_node("FirstPlayBonus").visible = step.doublings > 0
 		await AudioSettings.animate(self).tween_interval(0.31).finished
+	var events := dealer.getLastActivations()
+	var final_bonuses := events.filter(func(event): return event.kind == "final")
+	await game.get_node("ScoreFeedback").show_activations(events.filter(func(event): return event.kind != "final"))
 	var total := GameState.last_round_score if finished else dealer.getRoundPoints()
 	await game.show_hand_result(HAND_NAMES[dealer.getLastHandType()], dealer.getLastBasePoints(),
-		dealer.getLastMult(), dealer.getLastPlayPoints(), total)
+		dealer.getLastMult(), dealer.getLastPlayPoints(), total, final_bonuses)
 	var fade := AudioSettings.animate(self).set_parallel()
 	for face in faces:
 		fade.tween_property(face, "modulate:a", 0.0, 0.15)

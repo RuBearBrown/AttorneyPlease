@@ -43,6 +43,7 @@ private:
 	int lastBasePoints; //Card points after Clearance point bonuses.
 	double lastMult; //Total multiplier.
 	int lastPlayPoints; //Final points that play added to roundPoints.
+	Array lastActivations;
 
 	struct ScoreFactors {
 		HandType type;
@@ -50,7 +51,7 @@ private:
 		double multiplier;
 		int doublings;
 	};
-	ScoreFactors evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring = nullptr, bool reveal = false) const;
+	ScoreFactors evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring = nullptr, bool reveal = false, Array *events = nullptr) const;
 
 	void finishRound();
 	int baseGoal = 100; //goal at the start of a new game.
@@ -133,6 +134,7 @@ public:
 	int getLastBasePoints();
 	double getLastMult();
 	int getLastPlayPoints();
+	Array getLastActivations() const;
 
 	//Clearance (joker) access for GDScript.
 	int getClearanceCap();

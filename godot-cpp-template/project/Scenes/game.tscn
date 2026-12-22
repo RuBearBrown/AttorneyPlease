@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://du8ombmm8dx6d"]
 
 [ext_resource type="PackedScene" path="res://Scenes/options.tscn" id="Pause"]
+[ext_resource type="Script" path="res://Scenes/score_feedback.gd" id="Feedback"]
 [ext_resource type="PackedScene" uid="uid://c62lqkk60vrdo" path="res://Scenes/card.tscn" id="Card"]
 [ext_resource type="Script" uid="uid://dhrokwfme21oc" path="res://Scenes/hand.gd" id="HandScript"]
 [ext_resource type="Script" uid="uid://n2c2by41ai21" path="res://Scenes/clearance_slots.gd" id="Owned"]
@@ -74,7 +75,7 @@ func _set_factors(points: int, multiplier: float) -> void:
 	value.add_theme_font_size_override(\"font_size\", 21 if value.text.length() >= 5 else 26)
 
 
-func show_hand_result(hand_name: String, points: int, multiplier: float, award: int, total: int) -> void:
+func show_hand_result(hand_name: String, points: int, multiplier: float, award: int, total: int, final_bonuses: Array) -> void:
 	_set_factors(points, multiplier)
 	stamp.text = hand_name.to_upper().replace(\" \", \"\\n\")
 	var font := stamp.get_theme_font(\"font\")
@@ -97,7 +98,7 @@ func show_hand_result(hand_name: String, points: int, multiplier: float, award: 
 	await strike.finished
 
 	calculation.hide()
-	result.text = str(award)
+	result.text = str(award if final_bonuses.is_empty() else final_bonuses[0].before)
 	result.position = calculation.position + (calculation.size - result.size) / 2
 	result.pivot_offset = result.size / 2
 	result.scale = Vector2.ONE * 0.6
@@ -107,23 +108,28 @@ func show_hand_result(hand_name: String, points: int, multiplier: float, award: 
 	flight.parallel().tween_property(result, \"scale\", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	flight.tween_callback(gavel.hide)
 	flight.tween_interval(0.12)
+	if not final_bonuses.is_empty():
+		await flight.finished
+		await $ScoreFeedback.show_final_bonuses(final_bonuses, result)
+		flight = AudioSettings.animate(self)
 	var destination: Vector2 = result.get_parent().get_global_transform().affine_inverse() * current.global_position + (current.size - result.size) / 2
 	flight.tween_property(result, \"position\", destination, score_travel_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await flight.finished
 
 	result.hide()
-	current.text = str(total)
+	if current.text.to_int() >= $ScoreFeedback.target or total < $ScoreFeedback.target:
+		current.modulate = result.get_theme_color(\"font_color\")
+		AudioSettings.animate(self).tween_property(current, \"modulate\", Color.WHITE, 0.15)
+	await $ScoreFeedback.count_to(total)
 	$Board/Statistics/Money.text = \"$\" + str(GameState.dealer.getPoints())
-	current.modulate = result.get_theme_color(\"font_color\")
 	_set_factors(0, 0.0)
-	calculation.get_node(\"FirstPlayBonus\").hide()
 	calculation.show()
 	ring.hide()
 	stamp.text = \"\"
-	await AudioSettings.animate(self).tween_property(current, \"modulate\", Color.WHITE, 0.25).finished
 
 
 func show_game_over() -> void:
+	await SceneTransition.case_lost()
 	$PauseMenu.open(true)
 
 
@@ -132,15 +138,11 @@ func _on_options_pressed() -> void:
 
 
 func _on_court_advanced() -> void:
-	GameState.shop.beginVisit()
-	get_tree().change_scene_to_file(\"res://Scenes/shop.tscn\")
+	SceneTransition.recess()
 
 
 func _on_run_completed() -> void:
-	if $Board/Hand.skipped:
-		_on_court_advanced()
-		return
-	get_tree().change_scene_to_file(\"res://Scenes/main_menu.tscn\")
+	SceneTransition.victory()
 "
 
 [sub_resource type="StyleBoxFlat" id="Box_242a32"]
@@ -257,6 +259,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GameFlow")
+
+[node name="ScoreFeedback" type="Node" parent="."]
+script = ExtResource("Feedback")
 
 [node name="Background" type="ColorRect" parent="." unique_id=798040710]
 layout_mode = 1

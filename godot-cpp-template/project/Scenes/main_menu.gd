@@ -76,8 +76,7 @@ func _play_sfx(stream: AudioStream) -> void:
 
 
 func _on_start_pressed() -> void:
-	GameState.start_run()
-	get_tree().change_scene_to_file("res://Scenes/game.tscn")
+	SceneTransition.open_case()
 
 
 func _on_guide_pressed() -> void:

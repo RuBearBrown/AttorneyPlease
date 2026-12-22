@@ -1,0 +1,330 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/scene_transition.gd" id="Script"]
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.65
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.945098, 0.87451, 0.721569, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.509804, 0.337255, 0.215686, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 16
+shadow_offset = Vector2(0, 9)
+
+[sub_resource type="StyleBoxFlat" id="Seal"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="SceneTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("Script")
+
+[node name="Veil" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.062745, 0.164706, 0.152941, 1)
+
+[node name="Board" type="Control" parent="Veil"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1000.0
+offset_bottom = 600.0
+
+
+[node name="Folder" type="Panel" parent="Veil/Board"]
+offset_left = 170.0
+offset_top = 146.0
+offset_right = 830.0
+offset_bottom = 454.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Tab" type="ColorRect" parent="Veil/Board/Folder"]
+offset_left = 14.0
+offset_top = -18.0
+offset_right = 190.0
+offset_bottom = 2.0
+color = Color(0.509804, 0.337255, 0.215686, 1)
+
+[node name="Edge" type="ColorRect" parent="Veil/Board/Folder"]
+offset_left = 25.0
+offset_top = 20.0
+offset_right = 635.0
+offset_bottom = 22.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="Footer" type="ColorRect" parent="Veil/Board/Folder"]
+offset_left = 25.0
+offset_top = 286.0
+offset_right = 635.0
+offset_bottom = 288.0
+color = Color(0.72549, 0.596078, 0.376471, 1)
+
+[node name="Heading" type="Label" parent="Veil/Board/Folder"]
+offset_left = 28.0
+offset_top = 30.0
+offset_right = 632.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.501961, 0.321569, 0.184314, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = "CASE FILE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Veil/Board/Folder"]
+offset_left = 18.0
+offset_top = 98.0
+offset_right = 642.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.098039, 0.239216, 0.211765, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 42
+text = "CITY COURT I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Veil/Board/Folder"]
+offset_left = 20.0
+offset_top = 198.0
+offset_right = 640.0
+offset_bottom = 235.0
+theme_override_colors/font_color = Color(0.466667, 0.258824, 0.137255, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stamp" type="Label" parent="Veil/Board/Folder"]
+offset_left = 145.0
+offset_top = 184.0
+offset_right = 515.0
+offset_bottom = 254.0
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 42
+text = "CASE OPENED"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("Seal")
+pivot_offset = Vector2(185,35)
+modulate = Color(0.662745, 0.2, 0.160784, 1)
+
+[node name="Tiers" type="ColorRect" parent="Veil/Board/Folder"]
+offset_left = 26.0
+offset_top = 133.0
+offset_right = 634.0
+offset_bottom = 243.0
+visible = false
+color = Color(0.094118, 0.227451, 0.203922, 1)
+
+[node name="Tier0" type="Control" parent="Veil/Board/Folder/Tiers"]
+offset_left = 4.0
+offset_top = 0.0
+offset_right = 204.0
+offset_bottom = 110.0
+
+
+[node name="Roof" type="Polygon2D" parent="Veil/Board/Folder/Tiers/Tier0"]
+polygon = PackedVector2Array(54, 32, 100, 9, 146, 32)
+
+[node name="Lintel" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 58.0
+offset_top = 34.0
+offset_right = 142.0
+offset_bottom = 38.0
+
+
+[node name="Steps" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 54.0
+offset_top = 72.0
+offset_right = 146.0
+offset_bottom = 77.0
+
+
+[node name="Column0" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 64.0
+offset_top = 40.0
+offset_right = 73.0
+offset_bottom = 70.0
+
+
+[node name="Column1" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 85.0
+offset_top = 40.0
+offset_right = 94.0
+offset_bottom = 70.0
+
+
+[node name="Column2" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 106.0
+offset_top = 40.0
+offset_right = 115.0
+offset_bottom = 70.0
+
+
+[node name="Column3" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 127.0
+offset_top = 40.0
+offset_right = 136.0
+offset_bottom = 70.0
+
+
+[node name="Name" type="Label" parent="Veil/Board/Folder/Tiers/Tier0"]
+offset_left = 0.0
+offset_top = 79.0
+offset_right = 200.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 17
+text = "CITY COURT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tier1" type="Control" parent="Veil/Board/Folder/Tiers"]
+offset_left = 204.0
+offset_top = 0.0
+offset_right = 404.0
+offset_bottom = 110.0
+
+
+[node name="Roof" type="Polygon2D" parent="Veil/Board/Folder/Tiers/Tier1"]
+polygon = PackedVector2Array(54, 32, 100, 9, 146, 32)
+
+[node name="Lintel" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 58.0
+offset_top = 34.0
+offset_right = 142.0
+offset_bottom = 38.0
+
+
+[node name="Steps" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 54.0
+offset_top = 72.0
+offset_right = 146.0
+offset_bottom = 77.0
+
+
+[node name="Column0" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 64.0
+offset_top = 40.0
+offset_right = 73.0
+offset_bottom = 70.0
+
+
+[node name="Column1" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 85.0
+offset_top = 40.0
+offset_right = 94.0
+offset_bottom = 70.0
+
+
+[node name="Column2" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 106.0
+offset_top = 40.0
+offset_right = 115.0
+offset_bottom = 70.0
+
+
+[node name="Column3" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 127.0
+offset_top = 40.0
+offset_right = 136.0
+offset_bottom = 70.0
+
+
+[node name="Name" type="Label" parent="Veil/Board/Folder/Tiers/Tier1"]
+offset_left = 0.0
+offset_top = 79.0
+offset_right = 200.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 17
+text = "HIGH COURT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tier2" type="Control" parent="Veil/Board/Folder/Tiers"]
+offset_left = 404.0
+offset_top = 0.0
+offset_right = 604.0
+offset_bottom = 110.0
+
+
+[node name="Roof" type="Polygon2D" parent="Veil/Board/Folder/Tiers/Tier2"]
+polygon = PackedVector2Array(54, 32, 100, 9, 146, 32)
+
+[node name="Lintel" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 58.0
+offset_top = 34.0
+offset_right = 142.0
+offset_bottom = 38.0
+
+
+[node name="Steps" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 54.0
+offset_top = 72.0
+offset_right = 146.0
+offset_bottom = 77.0
+
+
+[node name="Column0" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 64.0
+offset_top = 40.0
+offset_right = 73.0
+offset_bottom = 70.0
+
+
+[node name="Column1" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 85.0
+offset_top = 40.0
+offset_right = 94.0
+offset_bottom = 70.0
+
+
+[node name="Column2" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 106.0
+offset_top = 40.0
+offset_right = 115.0
+offset_bottom = 70.0
+
+
+[node name="Column3" type="ColorRect" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 127.0
+offset_top = 40.0
+offset_right = 136.0
+offset_bottom = 70.0
+
+
+[node name="Name" type="Label" parent="Veil/Board/Folder/Tiers/Tier2"]
+offset_left = 0.0
+offset_top = 79.0
+offset_right = 200.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 17
+text = "SUPREME COURT"
+horizontal_alignment = 1
+vertical_alignment = 1

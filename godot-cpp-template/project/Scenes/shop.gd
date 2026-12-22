@@ -26,8 +26,6 @@ func _ready() -> void:
 	resized.connect(_fit)
 	AudioSettings.scale_changed.connect(_fit)
 	_fit()
-	if GameState.run_finished:
-		sidebar.get_node("Next").text = "FINISH RUN"
 	sidebar.get_node("Court").text = GameState.court_title()
 	sidebar.get_node("LastScore").text = str(GameState.last_round_score)
 	for seat in $Board/Jury.get_children():
@@ -206,6 +204,8 @@ func _return_card() -> void:
 
 
 func _buy() -> void:
+	if SceneTransition.active:
+		return
 	if sale_slot >= 0:
 		if dealer.getClearance(sale_slot) != sale_id or not shop.sellJoker(sale_slot, dealer):
 			table.get_node("Total").text = "DENIED"
@@ -232,7 +232,7 @@ func _buy() -> void:
 
 
 func _on_done_pressed() -> void:
-	if sidebar.get_node("Next").disabled:
+	if SceneTransition.active or sidebar.get_node("Next").disabled:
 		return
 	shop.clearContent()
 	_start_next_round()
@@ -240,10 +240,7 @@ func _on_done_pressed() -> void:
 
 func _start_next_round() -> void:
 	$Board/Statistics/Next.disabled = true
-	if GameState.run_finished:
-		get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
-	else:
-		get_tree().change_scene_to_file("res://Scenes/game.tscn")
+	SceneTransition.resume_court()
 
 
 func _on_options_pressed() -> void:
