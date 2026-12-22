@@ -4,8 +4,9 @@ signal submitted(card_ids: Array[int], is_discard: bool)
 
 const MAX_SELECTED := 5
 const HAND_NAMES := [
-	"High Card", "Pair", "Two Pair", "Three of a Kind", "Straight",
-	"Flush", "Full House", "Four of a Kind", "Five of a Kind", "Straight Flush",
+	"Single Exhibit", "Corroboration", "Double Corroboration", "Pattern of Behavior",
+	"Chain of Custody", "Consistent Narrative", "Full House", "Smoking Gun",
+	"Confession", "Perfect Timeline",
 ]
 
 @onready var play: Button = $"../Actions/PlayHand"
@@ -18,6 +19,7 @@ var busy := false
 @onready var dealer: Dealer = GameState.dealer
 var discards_left: int
 var finished := false
+var skipped := false
 var won := false
 
 
@@ -39,6 +41,19 @@ func _ready() -> void:
 	_set_busy(true)
 	await _deal(cards)
 	_set_busy(false)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if finished or get_tree().paused or not event is InputEventKey:
+		return
+	if not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	if event.keycode not in [KEY_SLASH, KEY_QUESTION] and event.unicode not in [47, 63]:
+		return
+	get_viewport().set_input_as_handled()
+	skipped = true
+	dealer.skipRound()
+	GameState.complete_level()
 
 
 func _round_finished(victory: bool, round_points: int) -> void:
@@ -92,9 +107,13 @@ func _submit(is_discard: bool) -> void:
 	if (is_discard and discards_left <= 0) or (not is_discard and dealer.getPlayNumber() <= 0):
 		return
 	_set_busy(true)
-	var indices: Array[int] = []
-	for card in selected:
-		indices.append(cards.find(card))
+	# Snapshot right-to-left reveals before takeAt compacts the native hand.
+	var reveals: Array[Dictionary] = []
+	var indices := PackedInt32Array()
+	for i in range(selected.size() - 1, -1, -1):
+		indices.append(cards.find(selected[i]))
+		if not is_discard:
+			reveals.append(dealer.previewHand(indices))
 	indices.sort()
 	indices.reverse()
 	for index in indices:
@@ -125,7 +144,7 @@ func _submit(is_discard: bool) -> void:
 			if not selected.has(card):
 				unused.append(card)
 		await _shred(unused)
-		await _play_cards(selected)
+		await _play_cards(selected, reveals)
 		if finished:
 			if won:
 				GameState.complete_level()
@@ -138,7 +157,7 @@ func _submit(is_discard: bool) -> void:
 	_set_busy(false)
 
 
-func _play_cards(selected: Array[TextureButton]) -> void:
+func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> void:
 	var faces: Array[TextureRect] = []
 	var width := 78.0
 	var spacing := minf(88.0, (table.size.x - width - 16.0) / maxi(1, selected.size() - 1))
@@ -154,8 +173,6 @@ func _play_cards(selected: Array[TextureButton]) -> void:
 		table.move_child(face, table.get_node("Heading").get_index())
 		face.global_position = card.global_position
 		face.size = card.size
-		if card.get_node("Placeholder").visible:
-			face.add_child(card.get_node("Placeholder").duplicate())
 		faces.append(face)
 		var delay := i * 0.09
 		face.hide()
@@ -168,6 +185,9 @@ func _play_cards(selected: Array[TextureButton]) -> void:
 	for i in range(faces.size() - 1, -1, -1):
 		if selected[i].texture_hover:
 			faces[i].texture = selected[i].texture_hover
+		var step := reveals[faces.size() - 1 - i]
+		game._set_factors(step.base, step.multiplier)
+		game.calculation.get_node("FirstPlayBonus").visible = step.doublings > 0
 		await get_tree().create_timer(0.31, false).timeout
 	var total := GameState.last_round_score if finished else dealer.getRoundPoints()
 	await game.show_hand_result(HAND_NAMES[dealer.getLastHandType()], dealer.getLastBasePoints(),

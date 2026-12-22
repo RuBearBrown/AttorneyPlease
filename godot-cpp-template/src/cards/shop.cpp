@@ -1,8 +1,12 @@
 #include "dealerClass.h"
 #include "shopClass.h"
+#include <cmath>
 #include <godot_cpp/variant/utility_functions.hpp> //randi_range, print.
 
 void Shop::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("beginVisit"), &Shop::beginVisit);
+	ClassDB::bind_method(D_METHOD("getRefund", "id"), &Shop::getRefund);
+	ClassDB::bind_method(D_METHOD("sellJoker", "slot", "dealer"), &Shop::sellJoker);
 	ClassDB::bind_method(D_METHOD("generateContent"), &Shop::generateContent);
 	ClassDB::bind_method(D_METHOD("pickJoker", "index", "dealer"), &Shop::pickJoker);
 	ClassDB::bind_method(D_METHOD("clearContent"), &Shop::clearContent);
@@ -13,7 +17,6 @@ void Shop::_bind_methods() {
 
 Shop::Shop() {
 	cost = { memnew_arr(int, Clearances::ClearanceCount) };
-	costMult = 1.3;
 	cost[0] = 100;
 	cost[1] = 100;
 	cost[2] = 100;
@@ -40,6 +43,17 @@ Shop::~Shop() {
 	memdelete_arr(alreadyBought);
 	memdelete_arr(content);
 	memdelete_arr(cost);
+}
+
+// Only the gameplay-to-shop transition starts a visit. Refreshing offers is free.
+void Shop::beginVisit() {
+	if (!hasVisited) {
+		hasVisited = true;
+		return;
+	}
+	for (int i = 0; i < ClearanceCount; i++) {
+		cost[i] = static_cast<int>(std::lround(cost[i] * costMult));
+	}
 }
 
 //Offers up to SHOP_SLOTS different Clearances, picked at random from the ones still for sale.
@@ -101,15 +115,36 @@ bool Shop::pickJoker(int index, Dealer *dealer) {
 		return false;
 
 	dealer->points -= price;
+	paid[picked] = price;
 	alreadyBought[picked] = picked;
 	canBeBought[picked] = Clearances::ClearanceCount;
-    
-	for (int i = 0; i < ClearanceCount; i++) {
-		cost[i] *= costMult;
-	} //Increases base cost value;
 
 	clearContent();
 	UtilityFunctions::print("[Shop::pickJoker()] Picked Clearance ", (int)picked);
+	return true;
+}
+
+int Shop::getRefund(int id) const {
+	if (id < 0 || id >= ClearanceCount || alreadyBought[id] != id)
+		return -1;
+	return static_cast<int>(static_cast<int64_t>(paid[id]) * 85 / 100);
+}
+
+bool Shop::sellJoker(int slot, Dealer *dealer) {
+	if (!dealer || !dealer->clearances || dealer->clearances->size <= 0)
+		return false;
+	const int id = dealer->getClearance(slot);
+	const int refund = getRefund(id);
+	if (refund < 0)
+		return false;
+
+	// Leave every other slot in place because effect order changes scoring.
+	dealer->clearances->clearance[slot] = ClearanceCount;
+	dealer->clearances->size--;
+	dealer->points += refund;
+	paid[id] = 0;
+	alreadyBought[id] = ClearanceCount;
+	canBeBought[id] = static_cast<Clearances>(id);
 	return true;
 }
 
@@ -131,11 +166,11 @@ int Shop::getContent(int index) {
 	return content[index];
 }
 
-//Price of a Clearance id (from getContent()), after costMult. -1 if the id is invalid.
+// Display and purchase both use the price fixed at the start of this visit.
 int Shop::getCost(int id) {
 	if (id < 0 || id >= Clearances::ClearanceCount) {
 		print_error("[Shop::getCost()] Error: invalid Clearance id.");
 		return -1;
 	}
-	return cost[id] * costMult;
+	return cost[id];
 }

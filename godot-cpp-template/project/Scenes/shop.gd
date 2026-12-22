@@ -1,5 +1,16 @@
 extends Control
 
+# Indexed by the native Clearances enum.
+const EFFECTS := [
+	"Count each card's rank points twice.",
+	"+30 points per Forensic card.",
+	"+20 points per Testimonial card.",
+	"Multiply the current Mult by 1.5.",
+	"+4 Mult per Circumstancial card.",
+	"Double the first play's score after rounding.",
+	"+25 Mult on the last play of each round.",
+]
+
 @onready var shop: Shop = GameState.shop
 @onready var dealer: Dealer = GameState.dealer
 var seats: Array[Control] = []
@@ -11,6 +22,10 @@ var seats: Array[Control] = []
 @onready var sidebar: Control = $Board/Statistics
 @onready var table: Control = $Board/Counsel
 @onready var target: Control = $Board/Counsel/Drop
+@onready var inventory = $Board/IDClearance
+@onready var owned: Label = $Board/Counsel/Drop/Owned
+var sale_slot := -1
+var sale_id := GameState.EMPTY
 var dragging: Control
 var selected: Control
 var grab_offset: Vector2
@@ -21,14 +36,17 @@ var moving := false
 func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
+	if GameState.run_finished:
+		sidebar.get_node("Next").text = "FINISH RUN"
 	sidebar.get_node("Court").text = GameState.court_title()
 	sidebar.get_node("LastScore").text = str(GameState.last_round_score)
-	sidebar.get_node("Reroll").disabled = true
-	sidebar.get_node("Reroll").text = "REROLL"
 	for seat in $Board/Jury.get_children():
 		if seat.has_node("Card"):
 			seats.append(seat)
 			seat.get_node("Card").gui_input.connect(_start_drag.bind(seat))
+	for i in inventory.slots.size():
+		inventory.slots[i].set_drag_forwarding(_drag_owned.bind(i), Callable(), Callable())
+	target.set_drag_forwarding(Callable(), _can_sell_here, _drop_owned)
 	shop.generateContent()
 	_show_market()
 
@@ -49,16 +67,52 @@ func _show_market() -> void:
 			var id := shop.getContent(i)
 			seat.offer_id = StringName(str(id))
 			seat.title = GameState.CLEARANCES[id].replace(" ", "\n")
-			seat.category = 0
 			seat.price = shop.getCost(id)
 			seat.get_node("Card/Title").add_theme_font_size_override("font_size", 11)
 	_refresh()
 
 
+func _drag_owned(_position: Vector2, slot: int) -> Variant:
+	if selected or sale_slot >= 0 or moving or dragging or get_tree().paused:
+		return null
+	var id := dealer.getClearance(slot)
+	if id == GameState.EMPTY:
+		return null
+	inventory.refresh()
+	var preview: Label = owned.duplicate()
+	preview.text = GameState.CLEARANCES[id]
+	preview.position = -preview.size / 2
+	preview.show()
+	inventory.slots[slot].set_drag_preview(preview)
+	target.modulate = drop_highlight
+	return slot
+
+
+func _can_sell_here(_position: Vector2, data: Variant) -> bool:
+	return data is int and data >= 0 and data < dealer.getClearanceCap() and dealer.getClearance(data) != GameState.EMPTY
+
+
+func _drop_owned(_position: Vector2, data: Variant) -> void:
+	_preview_sale(data)
+
+
+func _preview_sale(slot: int) -> void:
+	if selected or sale_slot >= 0 or moving or dragging or get_tree().paused:
+		return
+	var id := dealer.getClearance(slot)
+	if shop.getRefund(id) < 0:
+		return
+	inventory.refresh()
+	sale_slot = slot
+	sale_id = id
+	_refresh()
+
+
 func _start_drag(event: InputEvent, seat: Control) -> void:
-	if moving or selected or dragging or get_tree().paused:
+	if moving or selected or sale_slot >= 0 or dragging or get_tree().paused:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		inventory.refresh()
 		dragging = seat
 		var card: Control = seat.get_node("Card")
 		home = card.position
@@ -68,6 +122,12 @@ func _start_drag(event: InputEvent, seat: Control) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if inventory.chosen >= 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var local := table.make_canvas_position_local(event.position)
+		if Rect2(Vector2.ZERO, table.size).has_point(local) and local.y < table.get_node("Buy").position.y:
+			get_viewport().set_input_as_handled()
+			_preview_sale(inventory.chosen)
+			return
 	if not dragging:
 		return
 	if event is InputEventMouseMotion:
@@ -83,6 +143,8 @@ func _over_drop(pointer: Vector2) -> bool:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and is_instance_valid(target):
+		target.modulate = Color.WHITE
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and dragging:
 		_finish_drag(false)
 
@@ -111,9 +173,22 @@ func _slide(seat: Control, destination: Vector2) -> void:
 
 
 func _refresh() -> void:
-	var occupied := selected != null
+	var selling := sale_slot >= 0
+	var occupied := selected != null or selling
+	for i in inventory.slots.size():
+		inventory.slots[i].disabled = occupied or moving or dragging != null
+		inventory.slots[i].modulate = drop_highlight if i == sale_slot else Color.WHITE
+	owned.visible = selling
+	owned.text = GameState.CLEARANCES[sale_id] if selling else ""
+	table.get_node("Buy").text = "SELL CARD" if selling else "BUY CARD"
 	target.get_node("Hint").visible = not occupied
-	table.get_node("Total").text = "TOTAL  $%d" % (selected.price if occupied else 0)
+	var effect: Label = table.get_node("Effect")
+	effect.visible = occupied
+	effect.text = EFFECTS[sale_id if selling else int(str(selected.offer_id))] if occupied else ""
+	if selling:
+		table.get_node("Total").text = "REFUND  $%d" % shop.getRefund(sale_id)
+	else:
+		table.get_node("Total").text = "TOTAL  $%d" % (selected.price if occupied else 0)
 	table.get_node("Buy").disabled = moving or not occupied
 	table.get_node("Return").disabled = moving or not occupied
 	sidebar.get_node("Next").disabled = occupied or moving or dragging != null
@@ -123,6 +198,11 @@ func _refresh() -> void:
 
 
 func _return_card() -> void:
+	if sale_slot >= 0:
+		sale_slot = -1
+		sale_id = GameState.EMPTY
+		_refresh()
+		return
 	if selected and not moving:
 		var seat := selected
 		selected = null
@@ -130,6 +210,14 @@ func _return_card() -> void:
 
 
 func _buy() -> void:
+	if sale_slot >= 0:
+		if dealer.getClearance(sale_slot) != sale_id or not shop.sellJoker(sale_slot, dealer):
+			table.get_node("Total").text = "DENIED"
+			return
+		sale_slot = -1
+		sale_id = GameState.EMPTY
+		_show_market()
+		return
 	if not selected or moving:
 		return
 	var index := seats.find(selected)
@@ -138,23 +226,28 @@ func _buy() -> void:
 		_return_card()
 		return
 	if dealer.getPoints() < shop.getCost(id):
-		table.get_node("Total").text = "INSUFFICIENT FUNDS"
+		table.get_node("Total").text = "DENIED"
 		return
 	if not shop.pickJoker(index, dealer):
-		table.get_node("Total").text = "PURCHASE DECLINED"
+		table.get_node("Total").text = "DENIED"
 		return
-	selected.get_node("Card").position = home
-	selected.get_node("Card").z_index = 0
 	selected = null
-	_show_market()
+	_start_next_round()
 
 
 func _on_done_pressed() -> void:
 	if sidebar.get_node("Next").disabled:
 		return
 	shop.clearContent()
+	_start_next_round()
+
+
+func _start_next_round() -> void:
 	$Board/Statistics/Next.disabled = true
-	get_tree().change_scene_to_file("res://Scenes/game.tscn")
+	if GameState.run_finished:
+		get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	else:
+		get_tree().change_scene_to_file("res://Scenes/game.tscn")
 
 
 func _on_options_pressed() -> void:

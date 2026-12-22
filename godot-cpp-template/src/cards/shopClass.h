@@ -14,7 +14,9 @@ private:
 	Clearances *alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
 	Clearances *canBeBought; //Indexed by Clearance id; ClearanceCount = no longer for sale.
 	int *cost;
-    int costMult;
+	int paid[Clearances::ClearanceCount] = {};
+	static constexpr double costMult = 1.3;
+	bool hasVisited = false;
 
 	Clearances *content; //What generateContent() is offering right now.
 	int contentSize;
@@ -26,12 +28,15 @@ public:
 	Shop();
 	~Shop() override;
 
+	void beginVisit();
 	void generateContent();
 	bool pickJoker(int index, Dealer *dealer);
+	int getRefund(int id) const;
+	bool sellJoker(int slot, Dealer *dealer);
 	void clearContent();
 
 	//Display getters for GDScript.
 	int getContentSize();
 	int getContent(int index); //Clearance id, or ClearanceCount if index is invalid.
-	int getCost(int id); //Price of Clearance id (cost[id] * costMult), or -1 if id is invalid.
+	int getCost(int id); //Current whole-coin price, or -1 if id is invalid.
 };

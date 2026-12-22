@@ -260,6 +260,18 @@ shadow_size = 2
 shadow_offset = Vector2(0, 3)
 shadow_color = Color(0,0,0,0.32)
 
+[sub_resource type="StyleBoxFlat" id="OwnedPaper"]
+bg_color = Color(0.89, 0.81, 0.65, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.63, 0.46, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="Buy"]
 bg_color = Color(0.27451, 0.46275, 0.36078, 1)
 corner_radius_top_left = 9
@@ -407,21 +419,6 @@ theme_override_styles/pressed = SubResource("Blue")
 theme_override_styles/disabled = SubResource("Blue")
 text = "NEXT ROUND"
 
-[node name="Reroll" type="Button" parent="Board/Statistics"]
-layout_mode = 0
-offset_left = 21
-offset_top = 423
-offset_right = 255
-offset_bottom = 488
-theme_override_fonts/font = SubResource("Bold")
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_disabled_color = Color(0.86,0.88,0.84,0.82)
-theme_override_styles/normal = SubResource("Sage")
-theme_override_styles/hover = SubResource("SageHover")
-theme_override_styles/pressed = SubResource("Sage")
-theme_override_styles/disabled = SubResource("Sage")
-text = "REROLL · $3"
-
 [node name="LastRound" type="Label" parent="Board/Statistics"]
 layout_mode = 0
 offset_left = 0
@@ -470,9 +467,9 @@ text = "OPTIONS"
 [node name="IDClearance" type="Control" parent="Board"]
 script = ExtResource("Owned")
 layout_mode = 0
-offset_left = 332
+offset_left = 498
 offset_top = 20
-offset_right = 833
+offset_right = 999
 offset_bottom = 190
 
 
@@ -586,67 +583,6 @@ material = SubResource("Dashes")
 color = Color(0.47,0.57,0.54,1)
 mouse_filter = 2
 
-[node name="Tickets" type="Control" parent="Board"]
-layout_mode = 0
-offset_left = 968
-offset_top = 20
-offset_right = 1164
-offset_bottom = 190
-
-
-[node name="Heading" type="Label" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 196
-offset_bottom = 36
-mouse_filter = 2
-theme_override_fonts/font = SubResource("Bold")
-theme_override_colors/font_color = Color(0.78431, 0.85098, 0.81961, 1)
-theme_override_font_sizes/font_size = 21
-text = "TICKETS"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-
-[node name="Slot1" type="TextureButton" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 0
-offset_top = 45
-offset_right = 88
-offset_bottom = 170
-ignore_texture_size = true
-focus_mode = 0
-
-[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot1"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 88
-offset_bottom = 125
-material = SubResource("Dashes")
-color = Color(0.47,0.57,0.54,1)
-mouse_filter = 2
-
-[node name="Slot2" type="TextureButton" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 108
-offset_top = 45
-offset_right = 196
-offset_bottom = 170
-ignore_texture_size = true
-focus_mode = 0
-
-[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot2"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 88
-offset_bottom = 125
-material = SubResource("Dashes")
-color = Color(0.47,0.57,0.54,1)
-mouse_filter = 2
-
 [node name="Jury" type="Panel" parent="Board"]
 layout_mode = 0
 offset_left = 321
@@ -724,7 +660,6 @@ offset_right = 135
 offset_bottom = 378
 offer_id = &"preview_1"
 title = "Expert\nWitness"
-category = 0
 price = 5
 paper = Color(0.83922, 0.76863, 0.61961, 1)
 ink = Color(0.37647, 0.29804, 0.2, 1)
@@ -746,7 +681,6 @@ offset_right = 252
 offset_bottom = 378
 offer_id = &"preview_2"
 title = "Continu-\nance"
-category = 1
 price = 3
 paper = Color(0.8902, 0.76863, 0.66275, 1)
 ink = Color(0.53333, 0.24314, 0.20392, 1)
@@ -768,7 +702,6 @@ offset_right = 369
 offset_bottom = 378
 offer_id = &"preview_3"
 title = "Case\nAnalyst"
-category = 0
 price = 6
 paper = Color(0.72157, 0.78824, 0.71373, 1)
 ink = Color(0.18824, 0.34902, 0.29804, 1)
@@ -790,7 +723,6 @@ offset_right = 486
 offset_bottom = 378
 offer_id = &"preview_4"
 title = "Second\nOpinion"
-category = 0
 price = 4
 paper = Color(0.78824, 0.74902, 0.83529, 1)
 ink = Color(0.37255, 0.2902, 0.44706, 1)
@@ -812,7 +744,6 @@ offset_right = 603
 offset_bottom = 378
 offer_id = &"preview_5"
 title = "Extra\nExhibit"
-category = 1
 price = 3
 paper = Color(0.87451, 0.77255, 0.54902, 1)
 ink = Color(0.44314, 0.32549, 0.14902, 1)
@@ -853,33 +784,63 @@ clip_text = true
 [node name="Drop" type="ColorRect" parent="Board/Counsel"]
 layout_mode = 0
 offset_left = 59
-offset_top = 85
+offset_top = 64
 offset_right = 175
-offset_bottom = 263
+offset_bottom = 242
 material = SubResource("Dashes")
 color = Color(0.82,0.85,0.65,1)
+
+[node name="Owned" type="Label" parent="Board/Counsel/Drop"]
+visible = false
+layout_mode = 0
+offset_left = 9
+offset_top = 24
+offset_right = 107
+offset_bottom = 154
+mouse_filter = 2
+theme_override_styles/normal = SubResource("OwnedPaper")
+theme_override_fonts/font = SubResource("Bold")
+theme_override_colors/font_color = Color(0.27, 0.17, 0.1, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Hint" type="Label" parent="Board/Counsel/Drop"]
 layout_mode = 0
 offset_left = 0
-offset_top = 9
+offset_top = 12
 offset_right = 116
-offset_bottom = 49
+offset_bottom = 166
 mouse_filter = 2
 theme_override_fonts/font = SubResource("Bold")
 theme_override_colors/font_color = Color(0.73725, 0.79216, 0.70588, 1)
 theme_override_font_sizes/font_size = 14
-text = "DRAG CARD\nHERE"
+text = "DRAG HERE\n\nJury to buy\nOwned to sell"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
+[node name="Effect" type="Label" parent="Board/Counsel"]
+visible = false
+layout_mode = 0
+offset_left = 17
+offset_top = 244
+offset_right = 217
+offset_bottom = 287
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Total" type="Label" parent="Board/Counsel"]
 layout_mode = 0
 offset_left = 8
-offset_top = 275
+offset_top = 287
 offset_right = 226
-offset_bottom = 317
+offset_bottom = 323
 mouse_filter = 2
 theme_override_fonts/font = SubResource("Bold")
 theme_override_colors/font_color = Color(0.95686, 0.82745, 0.48235, 1)

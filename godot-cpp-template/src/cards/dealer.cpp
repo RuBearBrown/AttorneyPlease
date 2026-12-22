@@ -7,14 +7,17 @@
 #include <cmath>
 #include <ctime> //For seeding rand().
 #include <random>
+#include <vector>
 
 void Dealer::_bind_methods() {
 	//Gameplay
+	ClassDB::bind_method(D_METHOD("skipRound"), &Dealer::skipRound);
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
 	ClassDB::bind_method(D_METHOD("shuffleDeck"), &Dealer::shuffleDeck);
 	ClassDB::bind_method(D_METHOD("drawToHand", "amt"), &Dealer::drawToHand, DEFVAL(0));
 	ClassDB::bind_method(D_METHOD("pickCard", "index"), &Dealer::pickCard);
 	ClassDB::bind_method(D_METHOD("discardCard", "index"), &Dealer::discardCard);
+	ClassDB::bind_method(D_METHOD("previewHand", "indices"), &Dealer::previewHand);
 	ClassDB::bind_method(D_METHOD("calculatePoints"), &Dealer::calculatePoints);
 	ClassDB::bind_method(D_METHOD("returnAllToDeck"), &Dealer::returnAllToDeck);
 	ClassDB::bind_method(D_METHOD("clearPlayHandToDiscard"), &Dealer::clearPlayHandToDiscard);
@@ -498,12 +501,28 @@ bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculat
 	return (a % b == 0);
 }
 
-void Dealer::calculatePoints() {
-	if (play == nullptr || play->size <= 0 || clearances == nullptr) {
-		return; //Nothing played, or called before _ready().
+// Evaluate visible cards without moving them or consuming a play.
+Dictionary Dealer::previewHand(const PackedInt32Array &indices) const {
+	Dictionary result;
+	if (!hand || !play || !clearances || indices.is_empty() || indices.size() > play->cap)
+		return result;
+
+	std::vector<Card *> visible;
+	for (int i = 0; i < indices.size(); ++i) {
+		int index = indices[i];
+		if (index < 0 || index >= hand->size || indices.find(index) != i)
+			return result;
+		visible.push_back(hand->array[index]);
 	}
+	const ScoreFactors factors = evaluateCards(visible.data(), static_cast<int>(visible.size()));
+	result["base"] = factors.base;
+	result["multiplier"] = factors.multiplier;
+	result["doublings"] = factors.doublings;
+	return result;
+}
+
+Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const {
 	int totalPoints = 0;
-	int calculatedPoints = 0;
 
 	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
 	double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
@@ -515,9 +534,9 @@ void Dealer::calculatePoints() {
 	int *type_bucket = EviType.llist; //type_bucket[t] = how many played cards have type t.
 	int *lett_bucket = EviLet.llist; //lett_bucket[l] = how many played cards have letter l.
 
-	for (int i = 0; i < play->size; i++) //Put each played card into its buckets.
+	for (int i = 0; i < count; i++) //Put each played card into its buckets.
 	{
-		Card *card = play->array[i];
+		Card *card = cards[i];
 		if (card == nullptr || card->getEvi() == nullptr) {
 			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
 			continue;
@@ -529,8 +548,7 @@ void Dealer::calculatePoints() {
 	int *sortedType = EviType.sortDescending(type_bucket);
 	int *sortedLett = EviLet.sortDescending(lett_bucket);
 
-	HandType handType = classifyHand(sortedLett, sortedType, play->size, lett_bucket); //lett_bucket is still unsorted.
-	lastHandType = handType; //For getLastHandType().
+	HandType handType = classifyHand(sortedLett, sortedType, count, lett_bucket); //lett_bucket is still unsorted.
 	totalMult *= handMult[handType];
 	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
 		totalPoints += lett_bucket[i] * (i + 1);
@@ -539,6 +557,47 @@ void Dealer::calculatePoints() {
 	for (int i = 0; i < clearances->cap; i++) {
 		clearances->applyMultiplier(clearances->clearance[i], &totalPoints, &totalMult, type_bucket, lett_bucket);
 	}
+
+	if (playNumber == 1 && clearances->ifHas(LastMinuteObjection)) {
+		totalMult += 25;
+	}
+	const int doublings = playNumber == maxPlay ? clearances->ifHas(StatureOfLimitations) : 0;
+	godot::memdelete_arr(sortedType);
+	godot::memdelete_arr(sortedLett);
+	return { handType, totalPoints, totalMult, doublings };
+}
+
+void Dealer::skipRound() {
+	if (!hand || !play || !discard)
+		return;
+	clearPlayHandToDiscard();
+	roundPoints = goal;
+	finishRound();
+}
+
+void Dealer::finishRound() {
+	const bool won = roundPoints >= goal;
+	const int finishedRoundPoints = roundPoints;
+	points += roundPoints;
+	roundPoints = 0;
+	playNumber = maxPlay;
+	discardNumber = maxDiscard;
+
+	bool addition = (rand() % 10);
+	goal *= goalMult;
+	goal += goal * addition / 100;
+	emit_signal("round_finished", won, finishedRoundPoints);
+}
+
+void Dealer::calculatePoints() {
+	if (play == nullptr || play->size <= 0 || clearances == nullptr) {
+		return; //Nothing played, or called before _ready().
+	}
+	const ScoreFactors factors = evaluateCards(play->array, play->size);
+	const HandType handType = factors.type;
+	lastHandType = handType;
+	const int totalPoints = factors.base;
+	const double totalMult = factors.multiplier;
 
 	if (Debug_debug) {
 		print_line("Total Points: ", totalPoints);
@@ -591,23 +650,14 @@ void Dealer::calculatePoints() {
 		}
 	}
 
-	if(playNumber == 1 && clearances->ifHas(LastMinuteObjection)) {
-		totalMult += 25;
-	}
-	calculatedPoints = ceil(totalPoints * totalMult);
-
-	if (playNumber == maxPlay) { //First Play: each StatureOfLimitations doubles the result.
-		int stature = clearances->ifHas(StatureOfLimitations);
-		for (int i = 0; i < stature; i++) {
-			calculatedPoints *= 2;
-		}
+	int calculatedPoints = ceil(totalPoints * totalMult);
+	for (int i = 0; i < factors.doublings; i++) {
+		calculatedPoints *= 2;
 	}
 
 	if (Debug_debug)
 		print_line("Calculated Points: ", calculatedPoints);
 
-	godot::memdelete_arr(sortedType);
-	godot::memdelete_arr(sortedLett);
 	roundPoints += calculatedPoints;
 
 	//For the score display (getLastBasePoints / getLastMult / getLastPlayPoints).
@@ -618,23 +668,8 @@ void Dealer::calculatePoints() {
 	clearPlayHandToDiscard();
 	playNumber--;
 
-	if(playNumber == 0) {
-		//Update goal *= 1.3 + (plus or minus 10%)
-
-		bool won = (roundPoints >= goal);
-		int finishedRoundPoints = roundPoints;
-
-		points += roundPoints; //Put roundpoints to points.
-		roundPoints = 0;
-		playNumber = maxPlay;
-		discardNumber = maxDiscard;
-		
-		bool addition = (rand() % 10); 
-		goal *= goalMult;
-		goal += (goal * addition/100); //+ 0 to 10% more.
-
-		//Sent last, so GDScript's handler already sees the reset state for the next round.
-		emit_signal("round_finished", won, finishedRoundPoints);
+	if (playNumber == 0) {
+		finishRound();
 	}
 	
 

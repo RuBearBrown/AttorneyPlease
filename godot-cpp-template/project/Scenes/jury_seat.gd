@@ -6,10 +6,6 @@ extends Control
 	set(value):
 		title = value
 		_update_display()
-@export_enum("ID CLEARANCE", "TICKET") var category := 0:
-	set(value):
-		category = value
-		_update_display()
 @export var price := 5:
 	set(value):
 		price = value
@@ -38,7 +34,7 @@ func _update_display() -> void:
 	$Price/Amount.text = "$%d" % price
 	$Card.self_modulate = paper
 	$Card/Title.text = title
-	$Card/Category.text = "ID CLEARANCE" if category == 0 else "TICKET"
+	$Card/Category.text = "ID CLEARANCE"
 	$Card/Title.modulate = ink
 	$Card/Category.modulate = ink
 	$Card/Art.texture = artwork

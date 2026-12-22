@@ -45,7 +45,9 @@ func _ready() -> void:
 
 func _set_factors(points: int, multiplier: float) -> void:
 	$Board/Statistics/Calculation/Score/Contents/Value.text = str(points)
-	$Board/Statistics/Calculation/Multiplier/Contents/Value.text = str(multiplier)
+	var value: Label = $Board/Statistics/Calculation/Multiplier/Contents/Value
+	value.text = str(multiplier)
+	value.add_theme_font_size_override(\"font_size\", 21 if value.text.length() >= 5 else 26)
 
 
 func show_hand_result(hand_name: String, points: int, multiplier: float, award: int, total: int) -> void:
@@ -90,6 +92,7 @@ func show_hand_result(hand_name: String, points: int, multiplier: float, award: 
 	$Board/Statistics/Money.text = \"$\" + str(GameState.dealer.getPoints())
 	current.modulate = result.get_theme_color(\"font_color\")
 	_set_factors(0, 0.0)
+	calculation.get_node(\"FirstPlayBonus\").hide()
 	calculation.show()
 	ring.hide()
 	stamp.text = \"\"
@@ -135,10 +138,14 @@ func _on_exit_pressed() -> void:
 
 
 func _on_court_advanced() -> void:
+	GameState.shop.beginVisit()
 	get_tree().change_scene_to_file(\"res://Scenes/shop.tscn\")
 
 
 func _on_run_completed() -> void:
+	if $Board/Hand.skipped:
+		_on_court_advanced()
+		return
 	get_tree().change_scene_to_file(\"res://Scenes/main_menu.tscn\")
 "
 
@@ -517,6 +524,20 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
+[node name="FirstPlayBonus" type="Label" parent="Board/Statistics/Calculation"]
+visible = false
+layout_mode = 0
+offset_top = 94.0
+offset_right = 218.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93725, 0.81961, 0.57255, 1)
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 14
+text = "FIRST PLAY  ×2 AFTER ROUNDING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="HandTotal" type="Label" parent="Board/Statistics"]
 visible = false
 layout_mode = 0
@@ -603,9 +624,9 @@ antialiased = true
 [node name="IDClearance" type="Control" parent="Board"]
 script = ExtResource("Owned")
 layout_mode = 0
-offset_left = 296.0
+offset_left = 426.0
 offset_top = 22.0
-offset_right = 724.0
+offset_right = 854.0
 offset_bottom = 158.0
 
 [node name="Heading" type="Label" parent="Board/IDClearance"]
@@ -711,66 +732,6 @@ ignore_texture_size = true
 stretch_mode = 0
 
 [node name="Outline" type="ColorRect" parent="Board/IDClearance/Slot5"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-material = SubResource("Dashes")
-color = Color(0.470588, 0.572549, 0.541176, 1)
-
-[node name="Tickets" type="Control" parent="Board"]
-layout_mode = 0
-offset_left = 809.0
-offset_top = 22.0
-offset_right = 985.0
-offset_bottom = 158.0
-
-[node name="Heading" type="Label" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 0.0
-offset_right = 110.0
-offset_bottom = 18.0
-theme_override_colors/font_color = Color(0.815686, 0.862745, 0.839216, 1)
-theme_override_font_sizes/font_size = 16
-text = "TICKETS"
-horizontal_alignment = 0
-vertical_alignment = 1
-clip_text = true
-
-[node name="Slot1" type="TextureButton" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 32.0
-offset_right = 76.0
-offset_bottom = 136.0
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot1"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-material = SubResource("Dashes")
-color = Color(0.470588, 0.572549, 0.541176, 1)
-
-[node name="Slot2" type="TextureButton" parent="Board/Tickets"]
-layout_mode = 0
-offset_left = 100.0
-offset_top = 32.0
-offset_right = 176.0
-offset_bottom = 136.0
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="Outline" type="ColorRect" parent="Board/Tickets/Slot2"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -5,11 +5,11 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hans5"]
 atlas = ExtResource("1_0qqmn")
-region = Rect2(912, 554, 342, 421)
+region = Rect2(900, 114, 341, 421)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a6ge6"]
 atlas = ExtResource("1_0qqmn")
-region = Rect2(912, 1009, 342, 420)
+region = Rect2(900, 563, 341, 420)
 
 [sub_resource type="StyleBoxFlat" id="Box_e9ddc4"]
 bg_color = Color(0.913725, 0.866667, 0.768627, 1)

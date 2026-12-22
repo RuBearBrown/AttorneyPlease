@@ -1,6 +1,8 @@
 //Dealer is going to handle the Card generation, storing of Deck, Shuffling, and Card type checking.
 #pragma once
 #include "cardClass.h"
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
 #include "godot_cpp/classes/wrapped.hpp"
 #include <godot_cpp/classes/node2d.hpp>
 
@@ -42,6 +44,15 @@ private:
 	double lastMult; //Total multiplier.
 	int lastPlayPoints; //Final points that play added to roundPoints.
 
+	struct ScoreFactors {
+		HandType type;
+		int base;
+		double multiplier;
+		int doublings;
+	};
+	ScoreFactors evaluateCards(Card *const *cards, int count) const;
+
+	void finishRound();
 	double goalMult;
 
 protected:
@@ -73,7 +84,9 @@ public:
 	void pickCard(int index); //Moves 1 hand[index] into play.
 	void discardCard(int index); //Moves 1 hand[index] into discard.
 
+	Dictionary previewHand(const PackedInt32Array &indices) const;
 	void calculatePoints();
+	void skipRound();
 
 	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
 	void shuffleDeck();
