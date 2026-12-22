@@ -719,30 +719,3 @@ void Dealer::calculatePoints() {
 	}
 // ==================== Game Loop ==================== //
 
-//L, T = sorted letter / type counts. letters = UNSORTED letter counts (to know which letter is missing).
-HandType classifyHand(int *L, int *T, int n, int *letters) {
-	bool flush = (n == 5 && T[0] == 5);
-	//5 different letters out of 6, so exactly one is missing.
-	//It is a straight only if the missing one is at an end: A-E (no F) or B-F (no A).
-	bool straight = (n == 5 && L[0] == 1 && (letters[A] == 0 || letters[F] == 0));
-
-	if (straight && flush)
-		return StraightFlush;
-	if (L[0] == 5)
-		return FiveKind;
-	if (L[0] == 4)
-		return FourKind;
-	if (L[0] == 3 && L[1] == 2)
-		return FullHouse;
-	if (flush)
-		return Flush;
-	if (straight)
-		return Straight;
-	if (L[0] == 3)
-		return ThreeKind;
-	if (L[0] == 2 && L[1] == 2)
-		return TwoPair;
-	if (L[0] == 2)
-		return HandType::Pair;
-	return HighCard;
-}

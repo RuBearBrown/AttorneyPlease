@@ -8,22 +8,6 @@
 
 using namespace godot;
 
-enum HandType : int {
-	HighCard,
-	Pair,
-	TwoPair,
-	ThreeKind,
-	Straight,
-	Flush,
-	FullHouse,
-	FourKind,
-	FiveKind,
-	StraightFlush,
-	HandCount, // For counting, like TypeCount.
-};
-
-HandType classifyHand(int *L, int *T, int n, int *letters);
-
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
