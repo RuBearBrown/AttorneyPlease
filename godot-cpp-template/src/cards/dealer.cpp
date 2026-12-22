@@ -67,7 +67,6 @@ Dealer::Dealer() {
 	points = 0;
 	roundPoints = 0;
 	goal = 100; //Default target; GDScript can change it with setGoal().
-	goalMult = 1.8;
 
 	lastHandType = HighCard;
 	lastBasePoints = 0;
@@ -591,6 +590,7 @@ void Dealer::finishRound() {
 
 	bool addition = (rand() % 10);
 	goal *= goalMult;
+	goalMult *= goalMultIncrease;
 	goal += goal * addition / 100;
 	emit_signal("round_finished", won, finishedRoundPoints);
 }

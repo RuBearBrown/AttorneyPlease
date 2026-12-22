@@ -53,7 +53,8 @@ private:
 	ScoreFactors evaluateCards(Card *const *cards, int count) const;
 
 	void finishRound();
-	double goalMult;
+	double goalMult = 1.8;
+	double goalMultIncrease = 1.5;
 
 protected:
 	static void _bind_methods();

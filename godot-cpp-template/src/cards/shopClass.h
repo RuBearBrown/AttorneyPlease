@@ -13,9 +13,19 @@ class Shop : public Node2D {
 private:
 	Clearances *alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
 	Clearances *canBeBought; //Indexed by Clearance id; ClearanceCount = no longer for sale.
-	int *cost;
+	int cost[Clearances::ClearanceCount] = {
+		250, /*PaperTrail*/
+		730, /*ForensicDoctrine*/
+		520, /*EyewitnessStandard*/
+		120, /*Undeniable*/
+		900, /*CircumstancialWeb*/
+		200, /*StructureOfLimitations*/
+		1300 /*LastMinuteObjection*/
+	};
+	
 	int paid[Clearances::ClearanceCount] = {};
-	static constexpr double costMult = 1.3;
+	double costMult = 1.75;
+	double costMultIncrease = 1.5;
 	bool hasVisited = false;
 
 	Clearances *content; //What generateContent() is offering right now.

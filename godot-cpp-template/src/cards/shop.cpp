@@ -16,14 +16,6 @@ void Shop::_bind_methods() {
 }
 
 Shop::Shop() {
-	cost = { memnew_arr(int, Clearances::ClearanceCount) };
-	cost[0] = 100;
-	cost[1] = 100;
-	cost[2] = 100;
-	cost[3] = 100;
-	cost[4] = 100;
-	cost[5] = 100;
-	cost[6] = 100; //cost has ClearanceCount (7) slots: 0 to 6.
 
 	canBeBought = memnew_arr(Clearances, Clearances::ClearanceCount);
 	alreadyBought = memnew_arr(Clearances, Clearances::ClearanceCount);
@@ -53,6 +45,7 @@ void Shop::beginVisit() {
 	}
 	for (int i = 0; i < ClearanceCount; i++) {
 		cost[i] = static_cast<int>(std::lround(cost[i] * costMult));
+		costMult *= costMultIncrease; //Increase
 	}
 }
 
