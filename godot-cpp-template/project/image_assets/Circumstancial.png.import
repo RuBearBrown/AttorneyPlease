@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhqliyl8r8i2g"
-path="res://.godot/imported/Circumstancial.png-55a24ab707f045ca13c7ae9df15d2859.ctex"
+uid="uid://cc7dji0yyrjil"
+path="res://.godot/imported/circumstancial.png-e4e2a3c4224f13bfdb8dcd4f8b5ab11d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://image_assets/Circumstancial.png"
-dest_files=["res://.godot/imported/Circumstancial.png-55a24ab707f045ca13c7ae9df15d2859.ctex"]
+source_file="res://image_assets/circumstancial.png"
+dest_files=["res://.godot/imported/circumstancial.png-e4e2a3c4224f13bfdb8dcd4f8b5ab11d.ctex"]
 
 [params]
 

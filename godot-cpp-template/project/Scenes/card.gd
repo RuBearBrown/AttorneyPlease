@@ -2,45 +2,17 @@ extends TextureButton
 
 enum EvidenceType { TESTIMONIAL, DOCUMENTARY, PHYSICAL, FORENSIC, CIRCUMSTANCIAL }
 
+# Make sure these exact lowercase filenames match your files in image_assets/
 const SHEETS := {
-	EvidenceType.TESTIMONIAL: preload("res://image_assets/Testimony.png"),
-	EvidenceType.DOCUMENTARY: preload("res://image_assets/Documentary.png"),
-	EvidenceType.PHYSICAL: preload("res://image_assets/Physical.png"),
-	EvidenceType.FORENSIC: preload("res://image_assets/Forensic.png"),
-	EvidenceType.CIRCUMSTANCIAL: preload("res://image_assets/Circumstancial.png"),
+	EvidenceType.TESTIMONIAL: preload("res://image_assets/testimonial.png"),
+	EvidenceType.DOCUMENTARY: preload("res://image_assets/documentary.png"),
+	EvidenceType.PHYSICAL: preload("res://image_assets/physical.png"),
+	EvidenceType.FORENSIC: preload("res://image_assets/forensic.png"),
+	EvidenceType.CIRCUMSTANCIAL: preload("res://image_assets/circumstancial.png"),
 }
 
-# Ranks 1-4 share the first two columns. Each pair is closed, then revealed.
-const REGIONS := [
-	[Rect2(65, 113, 341, 420), Rect2(439, 113, 342, 420)],
-	[Rect2(65, 568, 341, 421), Rect2(439, 568, 342, 421)],
-	[Rect2(65, 1009, 341, 420), Rect2(439, 1009, 342, 420)],
-	[Rect2(65, 1456, 341, 421), Rect2(439, 1456, 342, 421)],
-]
-
-# Ranks 5 and 6 are stacked in the last column, with offsets specific to each sheet.
-const LAST_RANKS := {
-	EvidenceType.TESTIMONIAL: [
-		[Rect2(900, 114, 341, 421), Rect2(900, 563, 341, 420)],
-		[Rect2(893, 1009, 341, 420), Rect2(892, 1455, 342, 420)],
-	],
-	EvidenceType.DOCUMENTARY: [
-		[Rect2(894, 113, 342, 420), Rect2(896, 562, 341, 421)],
-		[Rect2(889, 1011, 341, 420), Rect2(884, 1456, 341, 420)],
-	],
-	EvidenceType.PHYSICAL: [
-		[Rect2(882, 113, 341, 420), Rect2(876, 568, 342, 421)],
-		[Rect2(876, 1009, 342, 420), Rect2(874, 1458, 341, 421)],
-	],
-	EvidenceType.FORENSIC: [
-		[Rect2(894, 113, 342, 420), Rect2(894, 567, 342, 420)],
-		[Rect2(893, 1005, 341, 421), Rect2(894, 1438, 342, 420)],
-	],
-	EvidenceType.CIRCUMSTANCIAL: [
-		[Rect2(894, 113, 342, 420), Rect2(894, 567, 342, 420)],
-		[Rect2(889, 1011, 341, 420), Rect2(889, 1456, 341, 421)],
-	],
-}
+const COLS := 6
+const ROWS := 2
 
 # Unassigned preview slots use negative IDs until the Dealer supplies real IDs.
 @export var card_id := -1
@@ -52,28 +24,25 @@ var motion: Tween
 func _ready() -> void:
 	rest_y = position.y
 	toggled.connect(_lift)
-	_update_mask()
+	# Clear his white-background removal shader since your sheets are already transparent
+	material = null
 
 
 func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
 	if not SHEETS.has(evidence_type) or rank < 1 or rank > 6:
 		return
 	var sheet: Texture2D = SHEETS[evidence_type]
-	var pair: Array = REGIONS[rank - 1] if rank <= 4 else LAST_RANKS[evidence_type][rank - 5]
-	texture_normal = _sprite(sheet, pair[0])
-	texture_hover = _sprite(sheet, pair[1])
+	var cell_w := sheet.get_width() / float(COLS)
+	var cell_h := sheet.get_height() / float(ROWS)
+	var col := rank - 1
+
+	# Row 0 (y = 0) = closed folder; Row 1 (y = cell_h) = open folder
+	var closed_rect := Rect2(col * cell_w, 0.0, cell_w, cell_h)
+	var open_rect := Rect2(col * cell_w, cell_h, cell_w, cell_h)
+
+	texture_normal = _sprite(sheet, closed_rect)
+	texture_hover = _sprite(sheet, open_rect)
 	texture_pressed = texture_hover
-	_update_mask()
-
-
-func _update_mask() -> void:
-	var mask := material as ShaderMaterial
-	if not mask:
-		mask = ShaderMaterial.new()
-		mask.shader = preload("res://Scenes/evidence_mask.gdshader")
-		material = mask
-	mask.set_shader_parameter("closed_region", texture_normal.region)
-	mask.set_shader_parameter("open_region", texture_hover.region)
 
 
 func _sprite(sheet: Texture2D, bounds: Rect2) -> AtlasTexture:
