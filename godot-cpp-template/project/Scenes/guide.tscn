@@ -72,7 +72,7 @@ text = "Calculate the score"
 
 [node name="Rule4" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
-text = "Only cards that form the recognized hand score and trigger card bonuses. The rest go straight to discard. Add the scoring ranks, apply Clearances, multiply by the hand's adjusted Mult and round up. With 3, 3, 2, 5 and 6 in mixed suits, only the pair scores. 6 x 1.1 rounds up to 7."
+text = "All selected cards enter Played Evidence. Only cards that form the recognized hand open, score and trigger card bonuses. Add the scoring ranks, apply Clearances, multiply by the hand's adjusted Mult and round up. With 3, 3, 2, 5 and 6 in mixed suits, only the pair scores. 6 x 1.1 rounds up to 7."
 
 [node name="Topic5" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
