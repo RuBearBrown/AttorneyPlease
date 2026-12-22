@@ -24,13 +24,14 @@ func refresh() -> void:
 	for i in slots.size():
 		var slot := slots[i]
 		slot.visible = i < GameState.dealer.getClearanceCap()
+		slot.tooltip_text = ""
 		if slot.visible:
 			var id := GameState.dealer.getClearance(i)
 			var face: Panel = slot.get_node("Card")
 			face.visible = id != GameState.EMPTY
 			slot.get_node("Outline").visible = not face.visible
-			slot.tooltip_text = GameState.clearance_tooltip(id) if face.visible else ""
 			if face.visible:
+				slot.tooltip_text = GameState.clearance_tooltip(id)
 				JurySeat.show_clearance(face, id, GameState.CLEARANCES[id])
 			slot.modulate = Color.WHITE
 

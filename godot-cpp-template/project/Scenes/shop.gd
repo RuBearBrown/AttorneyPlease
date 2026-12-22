@@ -56,7 +56,6 @@ func _show_market() -> void:
 			seat.offer_id = StringName(str(id))
 			seat.title = GameState.CLEARANCES[id].replace(" ", "\n")
 			seat.price = shop.getCost(id)
-			seat.get_node("Card").tooltip_text = GameState.clearance_tooltip(id)
 	_refresh()
 
 
@@ -122,7 +121,6 @@ func _input(event: InputEvent) -> void:
 		dragging.get_node("Card").position = dragging.make_canvas_position_local(event.position) - grab_offset
 		target.modulate = drop_highlight if _over_drop(event.position) else Color.WHITE
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		get_viewport().set_input_as_handled()
 		_finish_drag(_over_drop(event.position))
 
 
@@ -139,12 +137,17 @@ func _notification(what: int) -> void:
 
 func _finish_drag(valid: bool) -> void:
 	var seat := dragging
+	var card: Control = seat.get_node("Card")
+	# Release GUI mouse capture before the slide, including on focus loss.
+	# Both visibility changes happen before the next frame is drawn.
+	card.hide()
+	card.show()
 	dragging = null
 	target.modulate = Color.WHITE
 	var destination := home
 	if valid:
 		selected = seat
-		destination = seat.get_global_transform().affine_inverse() * target.get_global_transform() * (target.size / 2) - seat.get_node("Card").size / 2
+		destination = seat.get_global_transform().affine_inverse() * target.get_global_transform() * (target.size / 2) - card.size / 2
 	_slide(seat, destination)
 
 
@@ -172,7 +175,9 @@ func _refresh() -> void:
 	target.get_node("Hint").visible = not occupied
 	var effect: Label = table.get_node("Effect")
 	effect.visible = occupied
-	effect.text = GameState.EFFECTS[sale_id if selling else int(str(selected.offer_id))] if occupied else ""
+	var table_id := int(str(selected.offer_id)) if selected else sale_id
+	effect.text = GameState.EFFECTS[table_id] if occupied else ""
+	target.tooltip_text = GameState.clearance_tooltip(table_id) if occupied and not moving else ""
 	if selling:
 		table.get_node("Total").text = "REFUND  $%d" % shop.getRefund(sale_id)
 	else:
@@ -180,9 +185,12 @@ func _refresh() -> void:
 	table.get_node("Buy").disabled = moving or not occupied
 	table.get_node("Return").disabled = moving or not occupied
 	sidebar.get_node("Next").disabled = occupied or moving or dragging != null
-	for seat in $Board/Jury.get_children():
-		if seat.has_node("Card"):
-			seat.get_node("Card").mouse_default_cursor_shape = CURSOR_ARROW if occupied or moving else CURSOR_DRAG
+	for seat in seats:
+		var card: Control = seat.get_node("Card")
+		card.mouse_default_cursor_shape = CURSOR_ARROW if occupied or moving else CURSOR_DRAG
+		var at_seat := seat.visible and seat != dragging and seat != selected and not moving
+		card.mouse_filter = MOUSE_FILTER_STOP if at_seat else MOUSE_FILTER_IGNORE
+		card.tooltip_text = GameState.clearance_tooltip(int(str(seat.offer_id))) if at_seat else ""
 
 
 func _return_card() -> void:
