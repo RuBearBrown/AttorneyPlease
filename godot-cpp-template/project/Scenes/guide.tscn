@@ -72,7 +72,7 @@ text = "Calculate the score"
 
 [node name="Rule4" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
-text = "Add the rank points of every submitted card. Your hand type sets the starting multiplier. Apply Clearance bonuses, multiply points by Mult and round up. For example, two 3s earn 6 x 1.1, rounded up to 7."
+text = "Only cards that form the recognized hand score and trigger card bonuses. The rest go straight to discard. Add the scoring ranks, apply Clearances, multiply by the hand's adjusted Mult and round up. With 3, 3, 2, 5 and 6 in mixed suits, only the pair scores. 6 x 1.1 rounds up to 7."
 
 [node name="Topic5" type="Label" parent="Tabs/HOW TO PLAY/Entries"]
 autowrap_mode = 2
@@ -103,7 +103,7 @@ theme_override_constants/separation = 10
 
 [node name="Priority" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
-text = "Use the strongest matching hand. A straight flush beats five of a kind. A full house beats a flush, and a flush beats a straight."
+text = "Use the strongest matching hand. A straight flush beats five of a kind. A full house beats a flush, and a flush beats a straight. For pairs, triples and four of a kind, only matching cards score. Two Pair counts both pairs. All five cards score for hands that require five cards."
 
 [node name="Hand0" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
@@ -113,7 +113,7 @@ text = "High Card"
 
 [node name="Rule0" type="Label" parent="Tabs/HAND TYPES/Entries"]
 autowrap_mode = 2
-text = "No stronger combination. Every submitted rank still scores."
+text = "Only the highest rank scores when no stronger combination applies."
 
 [node name="Example0" type="HBoxContainer" parent="Tabs/HAND TYPES/Entries"]
 
@@ -390,7 +390,7 @@ theme_override_constants/separation = 10
 
 [node name="Order" type="Label" parent="Tabs/ID CLEARANCES/Entries"]
 autowrap_mode = 2
-text = "Effects run left to right. With 1 Mult and one Circumstantial card, Web before Undeniable gives 4.5 Mult. Reverse them for 3.5. Last Minute Objection adds its bonus after the slots. Stature of Limitations doubles the rounded score."
+text = "Effects run left to right. With 1 Mult and one scoring Circumstantial card, Web before Undeniable gives 4.5 Mult. Reverse them for 3.5. Last Minute Objection adds its bonus after the slots. Stature of Limitations doubles the rounded score."
 
 [node name="Clearance0" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -416,7 +416,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance0/Text"]
 autowrap_mode = 2
-text = "Ranks 2 and 5 give 14 rank points instead of 7."
+text = "A pair of 3s gives 12 rank points instead of 6."
 
 [node name="Clearance1" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -442,7 +442,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance1/Text"]
 autowrap_mode = 2
-text = "Two Forensic cards add 40 points."
+text = "Two scoring Forensic cards add 40 points."
 
 [node name="Clearance2" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -468,7 +468,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance2/Text"]
 autowrap_mode = 2
-text = "Three Testimonial cards add 36 points."
+text = "Three scoring Testimonial cards add 36 points."
 
 [node name="Clearance3" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16
@@ -520,7 +520,7 @@ text = ""
 
 [node name="Example" type="Label" parent="Tabs/ID CLEARANCES/Entries/Clearance4/Text"]
 autowrap_mode = 2
-text = "Two Circumstantial cards add 4 Mult."
+text = "Two scoring Circumstantial cards add 4 Mult."
 
 [node name="Clearance5" type="HBoxContainer" parent="Tabs/ID CLEARANCES/Entries"]
 theme_override_constants/separation = 16

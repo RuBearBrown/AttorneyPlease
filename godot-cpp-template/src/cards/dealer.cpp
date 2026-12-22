@@ -515,7 +515,22 @@ Dictionary Dealer::previewHand(const PackedInt32Array &indices) const {
 			return result;
 		visible.push_back(hand->array[index]);
 	}
-	const ScoreFactors factors = evaluateCards(visible.data(), static_cast<int>(visible.size()));
+	PackedInt32Array scoring;
+	const ScoreFactors factors = evaluateCards(visible.data(), static_cast<int>(visible.size()), &scoring);
+	// Input is in display order. Reveal only the final hand's members, right to left.
+	Array reveals;
+	std::vector<Card *> shown;
+	for (int i = scoring.size() - 1; i >= 0; --i) {
+		shown.push_back(visible[scoring[i]]);
+		const ScoreFactors step = i == 0 ? factors : evaluateCards(shown.data(), static_cast<int>(shown.size()), nullptr, true);
+		Dictionary display;
+		display["base"] = step.base;
+		display["multiplier"] = step.multiplier;
+		display["doublings"] = step.doublings;
+		reveals.append(display);
+	}
+	result["scoring_positions"] = scoring;
+	result["reveals"] = reveals;
 	result["type"] = static_cast<int>(factors.type);
 	result["base"] = factors.base;
 	result["multiplier"] = factors.multiplier;
@@ -527,7 +542,7 @@ double Dealer::getHandMultiplier(int type) const {
 	return type >= 0 && type < HandCount ? handMult[type] : 0.0;
 }
 
-Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const {
+Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count, PackedInt32Array *scoring, bool reveal) const {
 	int totalPoints = 0;
 
 	double totalMult = 1;
@@ -553,6 +568,26 @@ Dealer::ScoreFactors Dealer::evaluateCards(Card *const *cards, int count) const 
 	int *sortedLett = EviLet.sortDescending(lett_bucket);
 
 	HandType handType = classifyHand(sortedLett, sortedType, count, lett_bucket); //lett_bucket is still unsorted.
+	// A partial reveal already contains only qualifying cards. Keep every revealed
+	// rank even when the combination (e.g. a straight) isn't complete yet.
+	if (!reveal) {
+		int highest = EvidenceLetter::NameCount - 1;
+		while (highest > 0 && !lett_bucket[highest])
+			--highest;
+		const bool matching = handType == HandType::Pair || handType == TwoPair || handType == ThreeKind || handType == FourKind;
+		for (int i = 0; i < count; ++i) {
+			if (!cards[i] || !cards[i]->getEvi())
+				continue;
+			Evidence *evidence = cards[i]->getEvi();
+			const int rank = evidence->getEviName();
+			if ((handType == HighCard && rank != highest) || (matching && lett_bucket[rank] == 1)) {
+				--lett_bucket[rank];
+				--type_bucket[evidence->getEviType()];
+			} else if (scoring) {
+				scoring->append(i);
+			}
+		}
+	}
 	totalMult *= getHandMultiplier(handType);
 	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
 		totalPoints += lett_bucket[i] * (i + 1);

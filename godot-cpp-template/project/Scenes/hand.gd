@@ -159,10 +159,14 @@ func _submit(is_discard: bool) -> void:
 	# Snapshot right-to-left reveals before takeAt compacts the native hand.
 	var reveals: Array[Dictionary] = []
 	var indices := PackedInt32Array()
-	for i in range(selected.size() - 1, -1, -1):
-		indices.append(cards.find(selected[i]))
-		if not is_discard:
-			reveals.append(dealer.previewHand(indices))
+	var scoring: Array[TextureButton] = []
+	for card in selected:
+		indices.append(cards.find(card))
+	if not is_discard:
+		var preview := dealer.previewHand(indices)
+		for position_index in preview.scoring_positions:
+			scoring.append(selected[position_index])
+		reveals.assign(preview.reveals)
 	indices.sort()
 	indices.reverse()
 	for index in indices:
@@ -190,10 +194,10 @@ func _submit(is_discard: bool) -> void:
 	else:
 		var unused: Array[TextureButton] = []
 		for card in cards:
-			if not selected.has(card):
+			if not scoring.has(card):
 				unused.append(card)
 		await _shred(unused)
-		await _play_cards(selected, reveals)
+		await _play_cards(scoring, reveals)
 		if finished:
 			if won:
 				GameState.complete_level()
