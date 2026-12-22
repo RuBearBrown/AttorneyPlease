@@ -35,6 +35,19 @@ func _ready() -> void:
 
 
 func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
+	$Placeholder.visible = rank == 6 or not SHEETS.has(evidence_type)
+	$Placeholder.self_modulate.a = 1.0 if rank == 6 else 0.0
+	$Placeholder/Category.visible = rank == 6
+	$Placeholder/Rank.text = "ABCDEF".substr(rank - 1, 1)
+	if rank == 6:
+		$Placeholder/Category.text = EvidenceType.keys()[evidence_type].left(5).capitalize()
+		var paper := GradientTexture2D.new()
+		paper.gradient = Gradient.new()
+		paper.gradient.colors = PackedColorArray([Color.ANTIQUE_WHITE, Color.WHEAT])
+		texture_normal = paper
+		texture_hover = paper
+		texture_pressed = paper
+		return
 	if rank < 1 or rank > REGIONS.size():
 		return
 	if not SHEETS.has(evidence_type):

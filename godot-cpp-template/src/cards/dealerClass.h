@@ -7,18 +7,36 @@
 
 using namespace godot;
 
+enum HandType : int {
+	HighCard,
+	Pair,
+	TwoPair,
+	ThreeKind,
+	Straight,
+	Flush,
+	FullHouse,
+	FourKind,
+	FiveKind,
+	StraightFlush,
+	HandCount, // For counting, like TypeCount.
+};
 
+HandType classifyHand(int *L, int *T, int n, int *letters);
 
 class Dealer : public Node2D {
 	GDCLASS(Dealer, Node2D)
 
 private:
-	CardArr * hand;
-	CardArr * play;
-	CardArr * deck;
-	CardArr * discard;
-	CardArr * joker;
-	CardArr * tarot;
+	CardArr *hand;
+	CardArr *play;
+	CardArr *deck;
+	CardArr *discard;
+	Clearance *clearances;
+
+	int points;
+	Dictionary lastScore;
+
+	int lastHandType; //HandType of the last calculatePoints() call, for GDScript.
 
 protected:
 	static void _bind_methods();
@@ -31,20 +49,35 @@ public:
 	void _ready() override;
 
 	void generateDeck();
-	int getHandSize() const;
-	Card *getHandCard(int index) const;
-	int getDeckSize() const;
-	Dictionary getScoreReport();
-
-	void clearCard(int *size = nullptr);
 
 	Card **initializeCardArr(int cap, int *size = nullptr);
 
 	//Gameplay Functions//
 	void shuffleCard(CardArr *arr, int cap);
-	void drawCards(int amt = 0, int *cap = nullptr, CardArr* arr = nullptr, int *arr_size = nullptr);
-	void displayCardInfo(CardArr *arr, int cap, bool showNull = false);
-	
-	void pickCard();
-	int calculatePoints(Dictionary *details = nullptr);
+	void drawCards(int amt = 0, int *cap = nullptr, CardArr *arr = nullptr, int *arr_size = nullptr);
+
+	void displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull = false);
+
+	void pickCard(int index); //Moves 1 hand[index] into play.
+	void discardCard(int index); //Moves 1 hand[index] into discard.
+
+	void calculatePoints();
+	Dictionary getScoreReport();
+	void clearPlayToDiscard();
+
+	//GDScript-facing wrappers (only int / void / Card* cross into Godot)//
+	void shuffleDeck();
+	void drawToHand(int amt = 0);
+
+	int getHandSize();
+	int getDeckSize();
+	int getPlaySize();
+	int getDiscardSize();
+
+	Card *getHandCard(int index);
+	Card *getPlayCard(int index);
+
+	int getLastHandType();
+	void returnAllToDeck();
+	void clearPlayHandToDiscard();
 };

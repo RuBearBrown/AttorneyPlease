@@ -1,0 +1,34 @@
+#pragma once
+#include "cardClass.h"
+#include <godot_cpp/classes/node2d.hpp>
+#include "cardsData.h"
+
+using namespace godot;
+
+const int SHOP_SLOTS = 5; //Most Clearances shown per shop visit.
+
+class Shop : public Node2D {
+	GDCLASS(Shop, Node2D)
+
+private:
+    Clearances * alreadyBought; //Indexed by Clearance id; ClearanceCount = not bought.
+    Clearances * canBeBought;   //Indexed by Clearance id; ClearanceCount = no longer for sale.
+
+    Clearances * content; //What generateContent() is offering right now.
+    int contentSize;
+
+protected:
+	static void _bind_methods();
+
+public:
+    Shop();
+    ~Shop() override;
+
+    void generateContent();
+    void pickJoker(int index);
+    void clearContent();
+
+    //Display getters for GDScript.
+    int getContentSize();
+    int getContent(int index); //Clearance id, or ClearanceCount if index is invalid.
+};

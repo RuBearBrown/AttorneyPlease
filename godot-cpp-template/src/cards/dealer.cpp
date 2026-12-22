@@ -1,53 +1,63 @@
 //dealer.cpp
+#include "ADT.h"
 #include "dealerClass.h"
+#include "cardsData.h"
 #include "debug.h" //For all the if(Debug_debug) lines.
 #include <assert.h>
+#include <cmath>
 #include <ctime> //For seeding rand().
 #include <random>
-#include <cmath>
 
 void Dealer::_bind_methods() {
+	//Gameplay
 	ClassDB::bind_method(D_METHOD("getScoreReport"), &Dealer::getScoreReport);
+	ClassDB::bind_method(D_METHOD("clearPlayToDiscard"), &Dealer::clearPlayToDiscard);
 	ClassDB::bind_method(D_METHOD("generateDeck"), &Dealer::generateDeck);
+	ClassDB::bind_method(D_METHOD("shuffleDeck"), &Dealer::shuffleDeck);
+	ClassDB::bind_method(D_METHOD("drawToHand", "amt"), &Dealer::drawToHand, DEFVAL(0));
+	ClassDB::bind_method(D_METHOD("pickCard", "index"), &Dealer::pickCard);
+	ClassDB::bind_method(D_METHOD("discardCard", "index"), &Dealer::discardCard);
+	ClassDB::bind_method(D_METHOD("calculatePoints"), &Dealer::calculatePoints);
+	ClassDB::bind_method(D_METHOD("returnAllToDeck"), &Dealer::returnAllToDeck);
+	ClassDB::bind_method(D_METHOD("clearPlayHandToDiscard"), &Dealer::clearPlayHandToDiscard);
+
+	//Getters
 	ClassDB::bind_method(D_METHOD("getHandSize"), &Dealer::getHandSize);
-	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
 	ClassDB::bind_method(D_METHOD("getDeckSize"), &Dealer::getDeckSize);
-}
-
-int Dealer::getHandSize() const {
-	return hand ? hand->size : 0;
-}
-
-Card *Dealer::getHandCard(int index) const {
-	if (index < 0 || index >= getHandSize()) {
-		return nullptr;
-	}
-	return hand->array[index];
-}
-
-int Dealer::getDeckSize() const {
-	return deck ? deck->size : 0;
+	ClassDB::bind_method(D_METHOD("getPlaySize"), &Dealer::getPlaySize);
+	ClassDB::bind_method(D_METHOD("getDiscardSize"), &Dealer::getDiscardSize);
+	ClassDB::bind_method(D_METHOD("getHandCard", "index"), &Dealer::getHandCard);
+	ClassDB::bind_method(D_METHOD("getPlayCard", "index"), &Dealer::getPlayCard);
+	ClassDB::bind_method(D_METHOD("getLastHandType"), &Dealer::getLastHandType);
 }
 
 // ==================== Game Initialize ====================//
 Dealer::Dealer() {
+	setThisTo(&Debug_drawCard, true); //Debugs
+
 	//Initialize CardArrs;
 	hand = nullptr;
 	deck = nullptr;
 	play = nullptr;
 	discard = nullptr;
-	joker = nullptr;
-	tarot = nullptr;
+	clearances = nullptr;
+	points = 0;
+
+	lastHandType = HighCard;
 }
 
 Dealer::~Dealer() {
 	//Frees the CardArr containers. The Card nodes are children of this node, so the scene tree frees them.
-	if (hand) memdelete(hand);
-	if (deck) memdelete(deck);
-	if (play) memdelete(play);
-	if (discard) memdelete(discard);
-	if (joker) memdelete(joker);
-	if (tarot) memdelete(tarot);
+	if (clearances)
+		memdelete(clearances);
+	if (hand)
+		memdelete(hand);
+	if (deck)
+		memdelete(deck);
+	if (play)
+		memdelete(play);
+	if (discard)
+		memdelete(discard);
 }
 
 void Dealer::_ready() {
@@ -64,32 +74,38 @@ void Dealer::_ready() {
 
 	srand((unsigned int)time(nullptr)); //Seed once, otherwise the shuffle is identical every run.
 
-	deck = memnew(CardArr(50));
-	discard = memnew(CardArr(50));
+	deck = memnew(CardArr(DECK_SIZE));
+	discard = memnew(CardArr(DECK_SIZE));
 	hand = memnew(CardArr(8));
 
 	play = memnew(CardArr(5)); //Default cards per play is 5.
-	joker = memnew(CardArr(5)); //Default joker slots is 5.
-	tarot = memnew(CardArr(2)); //Default tarot storage is 2.
+	clearances = memnew(Clearance); //Default joker slots is 5.
 
 	if (deck->isEmpty()) {
 		generateDeck();
 	}
 
-	//*
+	/*
 	// Debug_debug Purposes
 
-	displayCardInfo(deck, deck->cap);
+	displayCardInfo("Deck", deck, deck->cap);
 	shuffleCard(deck, deck->cap);
-	displayCardInfo(deck, deck->cap);
+	displayCardInfo("Deck", deck, deck->cap);
 
 	if (Debug_debug)
 		print_line(hand->cap - hand->size);
 
-	drawCards();
+	drawCards(8);
+	displayCardInfo("Hand", hand, hand->cap);
 
-	displayCardInfo(hand, hand->cap);
-	//*/
+	for (int i = 0; i < play->cap; i++) {
+		pickCard(0); //Placeholder: plays the first 5 cards. takeAt shifts the hand, so index 0 each time.
+	}
+	displayCardInfo("Play", play, play->cap);
+
+	calculatePoints();
+
+	/*/
 }
 // ==================== Game Initialize ====================//
 
@@ -104,12 +120,16 @@ void Dealer::generateDeck() {
 		print_line("[generateDeck()] Start");
 
 	//generateDeck() is bound to GDScript, so it may be called before _ready().
-	if (deck == nullptr) {
-		deck = memnew(CardArr(50));
+	if (deck == nullptr || deck->isEmpty()) {
+		if (deck != nullptr)
+			memdelete(deck);
+		deck = memnew(CardArr(DECK_SIZE));
+	} else {
+		return;
 	}
 
 	for (int i = 0; i < EvidenceType::TypeCount; i++) {
-		for (int j = 0; j < 5; j++) {
+		for (int j = 0; j < EvidenceLetter::NameCount; j++) {
 			//Adds two card each.
 			Card *blankCard1 = memnew(Card);
 			Card *blankCard2 = memnew(Card);
@@ -130,9 +150,6 @@ void Dealer::generateDeck() {
 
 	if (Debug_debug || Debug_startEnd)
 		print_line("[generateDeck()] End");
-}
-
-void Dealer::clearCard(int *size) {
 }
 
 //Shuffles only the live cards (arr->array[0 .. size-1]), so no nullptr gets scattered into the middle.
@@ -179,7 +196,7 @@ void Dealer::shuffleCard(CardArr *arr, int cap) {
 		print_line("[shuffleCard(*arr, ", cap, ")] End");
 }
 
-void Dealer::displayCardInfo(CardArr *arr, int cap, bool showNull) {
+void Dealer::displayCardInfo(godot::String arrName, CardArr *arr, int cap, bool showNull) {
 	if (Debug_debug && Debug_startEnd)
 		print_line("[displayCardInfo(*arr, ", cap, ")] Start");
 
@@ -193,12 +210,13 @@ void Dealer::displayCardInfo(CardArr *arr, int cap, bool showNull) {
 	for (int i = 0; i < cap; i++) {
 		if (arr->array[i] != nullptr) {
 			Evidence *evi = arr->array[i]->getEvi();
+			Card *card = arr->array[i];
 			if (evi != nullptr)
-				print_line("Index ", i, " ", evi->getEviName());
+				print_line("[", arrName, "] Index ", i, ":  ", card->typeToString(), " ", card->letterToString());
 			else
-				print_line("Index ", i, ": card has no evidence");
+				print_line("[", arrName, "] Index ", i, ": card has no Evidence variable");
 		} else if (showNull) {
-			print_line("Index ", i, ": nullptr");
+			print_line("[", arrName, "] Index ", i, ": nullptr");
 		}
 	}
 
@@ -230,8 +248,6 @@ Card **Dealer::initializeCardArr(int cap, int *size) {
 void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 	if (Debug_debug && Debug_startEnd)
 		print_line("[drawCards(", amt, "))] Start");
-
-	setThisTo(&Debug_drawCard, true); //Debugs
 
 	if (arr == nullptr) {
 		arr = deck; //Make deck the default source.
@@ -265,19 +281,146 @@ void Dealer::drawCards(int amt, int *size, CardArr *arr, int *arr_size) {
 		print_line("[drawCards(", amt, "))] End");
 }
 
-void Dealer::pickCard() {
-	//Need Implementation for if "picked", pop from Hand to Play
-}
+//Moves hand[index] into discard. Bound to GDScript, so every input is checked first.
+void Dealer::discardCard(int index) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[discardCards(", index, ")] Start");
 
-
-Dictionary Dealer::getScoreReport() {
-	Dictionary details;
-	int award = calculatePoints(&details);
-	if (details.has("classification")) {
-		details["award"] = award;
+	if (hand == nullptr || discard == nullptr) {
+		print_error("[Dealer::discardCard()] Error: called before hand/discard were created.");
+		return;
 	}
-	return details;
+	if (index < 0 || index >= hand->size) {
+		//Checked here because CardArr::takeAt() asserts on a bad index.
+		print_error("[Dealer::discardCard()] Error: invalid hand index ", index, " (hand size ", hand->size, ").");
+		return;
+	}
+
+	discard->push_back(hand->takeAt(index)); //Removes the card from the hand, then adds it to discard.
+
+	if (Debug_debug && Debug_startEnd)
+		print_line("[discardCards(", index, ")] End");
 }
+
+//Moves hand[index] into play. Bound to GDScript, so every input is checked first.
+void Dealer::pickCard(int index) {
+	if (Debug_debug && Debug_startEnd)
+		print_line("[pickCard(", index, ")] Start");
+	if (hand == nullptr || play == nullptr) {
+		print_error("[Dealer::pickCard()] Error: called before hand/play were created.");
+		return;
+	}
+	if (index < 0 || index >= hand->size) {
+		//Checked here because CardArr::takeAt() asserts on a bad index.
+		print_error("[Dealer::pickCard()] Error: invalid hand index ", index, " (hand size ", hand->size, ").");
+		return;
+	}
+	if (play->size >= play->cap) {
+		//Checked here because CardArr::push_back() would grow play past 5 instead of refusing.
+		print_error("[Dealer::pickCard()] Error: play is full (", play->cap, " cards).");
+		return;
+	}
+
+	play->push_back(hand->takeAt(index)); //Removes the card from the hand, then adds it to play.
+
+	if (Debug_debug && Debug_startEnd)
+		print_line("[pickCard(", index, ")] End");
+}
+
+void Dealer::returnAllToDeck() {
+	if (deck == nullptr || hand == nullptr || play == nullptr || discard == nullptr) {
+		print_error("[Dealer::returnAllToDeck()] Error: called before the piles were created.");
+		return;
+	}
+
+	while (!hand->isEmpty()) {
+		deck->push_back(hand->pop_back());
+	}
+
+	while (!play->isEmpty()) {
+		deck->push_back(play->pop_back());
+	}
+
+	while (!discard->isEmpty()) {
+		deck->push_back(discard->pop_back());
+	}
+}
+
+void Dealer::clearPlayToDiscard() {
+	if (!play || !discard)
+		return;
+	while (!play->isEmpty()) {
+		discard->push_back(play->pop_back());
+	}
+}
+
+void Dealer::clearPlayHandToDiscard() {
+	if (hand == nullptr || play == nullptr || discard == nullptr) {
+		print_error("[Dealer::clearPlayHandToDiscard()] Error: called before the piles were created.");
+		return;
+	}
+
+	clearPlayToDiscard();
+	while (!hand->isEmpty()) {
+		discard->push_back(hand->pop_back());
+	}
+}
+// ==================== GDScript Wrappers ====================//
+//These only take/return int, void or Card*, so bind_method can register them.
+
+void Dealer::shuffleDeck() {
+	if (deck == nullptr || deck->isEmpty()) {
+		print_error("[Dealer::shuffleDeck()] Error: called before the deck was created.");
+		return;
+	}
+	shuffleCard(deck, deck->cap);
+}
+
+void Dealer::drawToHand(int amt) {
+	if (deck == nullptr || hand == nullptr) {
+		//Checked here so drawCards()'s assert is never reached from GDScript.
+		print_error("[Dealer::drawToHand()] Error: called before deck/hand were created.");
+		return;
+	}
+	drawCards(amt); //amt <= 0 fills the hand.
+}
+
+//Helpers for the getters: safe size / safe index into any pile.
+static int pileSize(CardArr *arr) {
+	return (arr == nullptr) ? 0 : arr->size;
+}
+
+static Card *pileCard(CardArr *arr, int index) {
+	if (arr == nullptr || index < 0 || index >= arr->size) {
+		return nullptr; //GDScript receives null.
+	}
+	return arr->array[index];
+}
+
+int Dealer::getHandSize() {
+	return pileSize(hand);
+}
+int Dealer::getDeckSize() {
+	return pileSize(deck);
+}
+int Dealer::getPlaySize() {
+	return pileSize(play);
+}
+int Dealer::getDiscardSize() {
+	return pileSize(discard);
+}
+
+Card *Dealer::getHandCard(int index) {
+	return pileCard(hand, index);
+}
+Card *Dealer::getPlayCard(int index) {
+	return pileCard(play, index);
+}
+
+int Dealer::getLastHandType() {
+	return lastHandType;
+}
+// ==================== GDScript Wrappers ====================//
 
 bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculation.
 	if (a == 0 || b == 0) //0 is never a valid ID, and % 0 is undefined.
@@ -285,11 +428,75 @@ bool isDivBy(unsigned long long a, unsigned long long b) { //Helper for calculat
 	return (a % b == 0);
 }
 
-int Dealer::calculatePoints(Dictionary *details) {
+Dictionary Dealer::getScoreReport() {
+	return lastScore;
+}
+
+void Dealer::calculatePoints() {
+	lastScore = Dictionary();
 	if (play == nullptr || play->size <= 0) {
-		return 0; //Nothing played.
+		return; //Nothing played.
+	}
+	int totalPoints = 0;
+	int calculatedPoints = 0;
+
+	//                      High, Pair, 2Pair, Three, Str,  Flush, Full, Four, Five, SFlush,
+	double handMult[HandCount] = { 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5 };
+	double totalMult = 1;
+	//One bucket per type / per letter. The constructor zeroes llist, and the destructor frees it at the end of this function.
+	Hash EviType(EvidenceType::TypeCount);
+	Hash EviLet(EvidenceLetter::NameCount);
+
+	int *type_bucket = EviType.llist; //type_bucket[t] = how many played cards have type t.
+	int *lett_bucket = EviLet.llist; //lett_bucket[l] = how many played cards have letter l.
+
+	for (int i = 0; i < play->size; i++) //Put each played card into its buckets.
+	{
+		Card *card = play->array[i];
+		if (card == nullptr || card->getEvi() == nullptr) {
+			print_error("[Dealer::calculatePoints()] Error: found an invalid card in play.");
+			continue;
+		}
+		type_bucket = EviType.hash(card->getEvi()->getEviType(), type_bucket);
+		lett_bucket = EviLet.hash(card->getEvi()->getEviName(), lett_bucket);
 	}
 
+	for (int i = 0; i < EvidenceLetter::NameCount; i++) {
+		totalPoints += lett_bucket[i] * (i + 1);
+	}
+	if (Debug_debug)
+		print_line("Total Points: ", totalPoints);
+
+	int *sortedType = EviType.sortDescending(type_bucket);
+	int *sortedLett = EviLet.sortDescending(lett_bucket);
+
+	HandType handType = classifyHand(sortedLett, sortedType, play->size, lett_bucket); //lett_bucket is still unsorted.
+	lastHandType = handType; //For getLastHandType().
+	totalMult *= handMult[handType];
+
+	if (Debug_debug)
+		print_line("Total Multiplier: ", totalMult, "x");
+
+	static const char *handNames[HandCount] = {
+		"High Card", "Pair", "Two Pair", "Three of a Kind", "Straight",
+		"Flush", "Full House", "Four of a Kind", "Five of a Kind", "Straight Flush"
+	};
+	if (Debug_debug)
+		print_line(handNames[handType]);
+
+	calculatedPoints = ceil(totalPoints * totalMult);
+	lastScore["classification"] = String(handNames[handType]);
+	lastScore["base"] = totalPoints;
+	lastScore["multiplier"] = totalMult;
+	lastScore["award"] = calculatedPoints;
+	if (Debug_debug)
+		print_line("Calculated Points: ", calculatedPoints);
+
+	memdelete_arr(sortedType);
+	memdelete_arr(sortedLett);
+	points += calculatedPoints;
+
+	/*
 	unsigned int totalPoints = 0;
 	unsigned long long totalID = 1; //64-bit: a 5-card product can reach ~3.3e12.
 	for (int i = 0; i < play->size; i++) {
@@ -303,7 +510,6 @@ int Dealer::calculatePoints(Dictionary *details) {
 		totalID *= (unsigned long long)card->getCardId();
 	}
 
-	const char *classification = nullptr;
 	double totalMultipliers = 1;
 	unsigned int resultPoints = 0;
 
@@ -319,13 +525,13 @@ int Dealer::calculatePoints(Dictionary *details) {
 	unsigned long long Cir = 29;
 
 	double highCard_mult = 1.1;
-	double pair_mult = 1.3;
-	double three_mult = 1.5;
-	double four_mult = 1.8;
-	double five_mult = 2.0;
-	double straight_mult = 1.7;
-	double flush_mult = 2.0;
-	double straightFlush_mult = 2.5;
+	double pair_mult = 1.1;
+	double three_mult = 1.1;
+	double four_mult = 1.1;
+	double five_mult = 1.1;
+	double straight_mult = 1.1;
+	double flush_mult = 1.1;
+	double straightFlush_mult = 1.1;
 
 	unsigned long long a_pair =A *A; //a_pair to e_pair
 	unsigned long long b_pair = B * B;
@@ -379,44 +585,58 @@ int Dealer::calculatePoints(Dictionary *details) {
 	}
 
 	if (isDivBy(totalID, tes_straightFlush) || isDivBy(totalID, doc_straightFlush) || isDivBy(totalID, phy_straightFlush) || isDivBy(totalID, for_straightFlush) || isDivBy(totalID, cir_straightFlush)) {
-		classification = "Straight Flush";
 		totalMultipliers *= straightFlush_mult;
 	} else if (isDivBy(totalID, straight)) {
-		classification = "Straight";
 		totalMultipliers *= straight_mult;
 	} else if (isDivBy(totalID, tes_flush) || isDivBy(totalID, doc_flush) || isDivBy(totalID, phy_flush) || isDivBy(totalID, for_flush) || isDivBy(totalID, cir_flush)) {
-		classification = "Flush";
 		totalMultipliers *= flush_mult;
 	} else {
 		if (isDivBy(totalID, a_five) || isDivBy(totalID, b_five) || isDivBy(totalID, c_five) || isDivBy(totalID, d_five) || isDivBy(totalID, e_five)) {
-			classification = "Five of a Kind";
 			totalMultipliers *= five_mult;
 		} else if (isDivBy(totalID, a_four) || isDivBy(totalID, b_four) || isDivBy(totalID, c_four) || isDivBy(totalID, d_four) || isDivBy(totalID, e_four)) {
-			classification = "Four of a Kind";
 			totalMultipliers *= four_mult;
 		} else if (isDivBy(totalID, a_three) || isDivBy(totalID, b_three) || isDivBy(totalID, c_three) || isDivBy(totalID, d_three) || isDivBy(totalID, e_three)) {
-			if (fullHouse) /*for cases where 3 of a kind and 2 of a kind exists*/ {
-				classification = "Full House";
+			if (fullHouse) {
 				totalMultipliers *= three_mult * pair_mult;
 			} else {
-				classification = "Three of a Kind";
 				totalMultipliers *= three_mult;
 			}
 		} else if (isDivBy(totalID, a_pair) || isDivBy(totalID, b_pair) || isDivBy(totalID, c_pair) || isDivBy(totalID, d_pair) || isDivBy(totalID, e_pair)) {
-			classification = "Pair";
 			totalMultipliers *= pair_mult;
 		} else {
-			classification = "High Card";
 			totalMultipliers *= highCard_mult;
 		}
 	}
 	resultPoints = (unsigned int)ceil(totalPoints * totalMultipliers);
-	if (details && classification) {
-		(*details)["classification"] = String(classification);
-		(*details)["base"] = totalPoints;
-		(*details)["multiplier"] = totalMultipliers;
-	}
 	return (int)resultPoints;
+	*/
 }
-
 // ==================== Game Loop ==================== //
+
+//L, T = sorted letter / type counts. letters = UNSORTED letter counts (to know which letter is missing).
+HandType classifyHand(int *L, int *T, int n, int *letters) {
+	bool flush = (n == 5 && T[0] == 5);
+	//5 different letters out of 6, so exactly one is missing.
+	//It is a straight only if the missing one is at an end: A-E (no F) or B-F (no A).
+	bool straight = (n == 5 && L[0] == 1 && (letters[A] == 0 || letters[F] == 0));
+
+	if (straight && flush)
+		return StraightFlush;
+	if (L[0] == 5)
+		return FiveKind;
+	if (L[0] == 4)
+		return FourKind;
+	if (L[0] == 3 && L[1] == 2)
+		return FullHouse;
+	if (flush)
+		return Flush;
+	if (straight)
+		return Straight;
+	if (L[0] == 3)
+		return ThreeKind;
+	if (L[0] == 2 && L[1] == 2)
+		return TwoPair;
+	if (L[0] == 2)
+		return HandType::Pair;
+	return HighCard;
+}

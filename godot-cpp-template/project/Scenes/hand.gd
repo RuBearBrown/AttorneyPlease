@@ -31,6 +31,8 @@ func _ready() -> void:
 	if _dealer_available():
 		dealer = ClassDB.instantiate("Dealer")
 		add_child(dealer)
+		dealer.shuffleDeck()
+		dealer.drawToHand()
 		draw_count = dealer.getDeckSize()
 	else:
 		prototype = PrototypeHand.new()
@@ -53,7 +55,10 @@ func _ready() -> void:
 func _dealer_available() -> bool:
 	if not ClassDB.class_exists("Dealer") or not ClassDB.class_exists("Card"):
 		return false
-	for method in ["pickCard", "getHandSize", "getHandCard", "getDeckSize"]:
+	for method in [
+		"shuffleDeck", "drawToHand", "pickCard", "discardCard", "calculatePoints",
+		"getScoreReport", "clearPlayToDiscard", "getHandSize", "getHandCard", "getDeckSize",
+	]:
 		if not ClassDB.class_has_method("Dealer", method):
 			return false
 	for method in ["getCardId", "getEvidenceType", "getCardValue"]:
@@ -106,14 +111,23 @@ func _submit(is_discard: bool) -> void:
 	if (is_discard and discards_left <= 0) or (not is_discard and hands_left <= 0):
 		return
 	_set_busy(true)
-	var score: Dictionary
+	var score: Dictionary = {}
 	if prototype:
 		score = prototype.submit(is_discard)
 	else:
-		var indices := PackedInt32Array()
+		# takeAt compacts the hand. Keep the slot list in the same order as the Dealer.
 		for card in selected:
-			indices.append(cards.find(card))
-		score = dealer.call("pickCard", indices, is_discard)
+			var index := cards.find(card)
+			if is_discard:
+				dealer.discardCard(index)
+			else:
+				dealer.pickCard(index)
+			cards.remove_at(index)
+		if not is_discard:
+			dealer.calculatePoints()
+			score = dealer.getScoreReport()
+			dealer.clearPlayToDiscard()
+		cards.append_array(selected)
 	if score.has("error"):
 		push_error(score.error)
 		_set_busy(false)
@@ -142,6 +156,8 @@ func _submit(is_discard: bool) -> void:
 		if hands_left == 0:
 			game.show_game_over()
 			return
+	if dealer:
+		dealer.drawToHand(selected.size())
 	await _deal(selected)
 	_set_busy(false)
 
@@ -162,6 +178,8 @@ func _play_cards(selected: Array[TextureButton], score: Dictionary) -> void:
 		table.move_child(face, table.get_node("Heading").get_index())
 		face.global_position = card.global_position
 		face.size = card.size
+		if card.get_node("Placeholder").visible:
+			face.add_child(card.get_node("Placeholder").duplicate())
 		faces.append(face)
 		var delay := i * 0.09
 		face.hide()

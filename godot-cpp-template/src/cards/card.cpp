@@ -5,13 +5,11 @@
 #include <limits>
 
 void Card::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("getEvidenceType"), &Card::getEvidenceType);
+	ClassDB::bind_method(D_METHOD("getEvidenceType"), &Card::getCardType);
 	ClassDB::bind_method(D_METHOD("getCardValue"), &Card::getCardValue);
 	ClassDB::bind_method(D_METHOD("getCardId"), &Card::getCardId);
-}
-
-int Card::getEvidenceType() const {
-	return evi ? static_cast<int>(evi->evidence_type) : -1;
+	ClassDB::bind_method(D_METHOD("getCardType"), &Card::getCardType);
+	ClassDB::bind_method(D_METHOD("getCardLetter"), &Card::getCardLetter);
 }
 
 // ==================== Game Initialize ====================//
@@ -43,11 +41,6 @@ Card::~Card() {
 	}
 }
 
-LinkedList::LinkedList() {
-	head = tail = nullptr;
-	size = 0;
-}
-
 void Card::_ready() {
 }
 
@@ -60,7 +53,7 @@ void Card::_process(double delta) {
 
 // ==================== Card ====================//
 
-void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 4*/) { //For iterations.
+void Card::setEvi(int evi_type /*0 to 4*/, int evi_let /*0 to 5*/) { //For iterations.
 	switch (evi_type) {
 		case 0:
 			setEvi(EvidenceType::Testimonial, evi_let);
@@ -95,34 +88,86 @@ void Card::setEvi(EvidenceType evi_type) { //For quick Initialization
 	if (evi != nullptr) {
 		memdelete(evi); //Don't leak the previous evidence.
 	}
-	evi = memnew(Evidence(evi_type, EvidenceName::NameCount));
+	evi = memnew(Evidence(evi_type, EvidenceLetter::NameCount));
 }
 
 Evidence *Card::getEvi() {
 	return evi;
 }
 
-int Card::getCardId() {
-	if (evi != nullptr) {
-		return evi->getEviId();
-	} else {
-		print_error("[Card::getCardId()] Error: invalid pointer.");
-		assert(evi != nullptr); //Stop the Program.
-	}
-	return INT_MIN;
+int64_t Card::getCardId() {
+	return get_instance_id();
 }
 
 int Card::getCardValue() {
-	if (evi != nullptr) {
-		int res = (evi->getEviName() % 5) + 1; //Letter A to E = 1 to 5.
-		return res;
-	} else {
-		print_error("[Card::getCardValue()] Error: invalid pointer.");
-		assert(evi != nullptr); //Stop the Program.
-	}
-	return INT_MIN;
+	return getCardLetter() + 1;
 }
 
+int Card::getCardType() {
+	return evi ? evi->evidence_type : -1;
+}
+
+int Card::getCardLetter() {
+	return evi ? evi->evidence_letter : -1;
+}
+
+godot::String Card::typeToString() {
+	int type = evi->getEviType();
+
+	switch (type) {
+		case 0:
+			return "Testimonial";
+			break;
+		case 1:
+			return "Documentary";
+			break;
+		case 2:
+			return "Physical";
+			break;
+		case 3:
+			return "Forensic";
+			break;
+		case 4:
+			return "Circumstancial";
+			break;
+		case 5:
+			return "TypeCount";
+			break;
+		default:
+			break;
+	}
+	return "Unknown"; //Every path must return a value.
+}
+godot::String Card::letterToString() {
+	int letter = evi->getEviName(); //The letter, not the type.
+
+	switch (letter) {
+		case 0:
+			return "A";
+			break;
+		case 1:
+			return "B";
+			break;
+		case 2:
+			return "C";
+			break;
+		case 3:
+			return "D";
+			break;
+		case 4:
+			return "E";
+			break;
+		case 5:
+			return "F";
+			break;
+		case 6:
+			return "NameCount";
+			break;
+		default:
+			break;
+	}
+	return "Unknown"; //Every path must return a value.
+}
 // ==================== Card ====================//
 
 // ==================== CardArr ====================//
@@ -206,84 +251,15 @@ Card *CardArr::takeAt(int index) { //0th start;
 }
 
 bool CardArr::isEmpty() {
-	for (int i = 0; i < cap; i++) {
-		if (array[i] != nullptr) {
-			return false;
+	if (array == nullptr) {
+		return true;
+	} else {
+		for (int i = 0; i < cap; i++) {
+			if (array[i] != nullptr) {
+				return false;
+			}
 		}
 	}
 	return true;
 }
 // ==================== CardArr ====================//
-
-// ==================== LinkedList ====================//
-
-void LinkedList::push_back(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		tail->next = cursor;
-		cursor->prev = tail;
-		cursor->next = nullptr;
-		tail = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-void LinkedList::pop_back() {
-	ListNode *cursor = tail;
-
-	if (size > 1) {
-		tail = tail->prev;
-		tail->next = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(tail);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_back()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-void LinkedList::push_front(ListNode *node) {
-	ListNode *cursor = node;
-	if (size > 0) {
-		cursor->prev = nullptr;
-		cursor->next = head;
-		head->prev = cursor;
-		head = cursor;
-	} else {
-		cursor->prev = nullptr;
-		cursor->next = nullptr;
-		head = tail = node;
-	}
-	size++; //Count the node on both paths.
-}
-
-void LinkedList::pop_front() {
-	ListNode *cursor = head;
-	if (size > 1) {
-		head = head->next;
-		head->prev = nullptr;
-		memdelete(cursor);
-	} else if (size == 1) {
-		memdelete(head);
-		head = tail = nullptr;
-	} else {
-		print_error("[LinkedList::pop_front()] Error: insufficient size.");
-		assert(size > 0); //Stop the Program.
-		return; //Never let size go negative.
-	}
-	size--;
-}
-
-LinkedList::~LinkedList() {
-	while (size > 0) {
-		pop_back();
-	}
-}
-// ==================== LinkedList ====================//
