@@ -1,7 +1,4 @@
 #include "ADT.h"
-#include <assert.h>
-
-//LinkedList<T> is a template, so its code lives in ADT.h.
 
 // ==================== Initialize ====================//
 Hash::Hash(int num) {
