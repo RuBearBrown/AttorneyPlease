@@ -15,18 +15,18 @@ private:
 	Clearances *canBeBought; //Indexed by Clearance id; ClearanceCount = no longer for sale.
 	//Prices at the start of a new game. cost[] is reset from these by newGame().
 	const int baseCost[Clearances::ClearanceCount] = {
-		260, /*PaperTrail*/
-		430, /*ForensicDoctrine*/
-		175, /*EyewitnessStandard*/
-		165, /*Undeniable*/
-		955, /*CircumstancialWeb*/
-		100, /*StructureOfLimitations*/
-		395 /*LastMinuteObjection*/
+		210, /*PaperTrail*/
+		300, /*ForensicDoctrine*/
+		130, /*EyewitnessStandard*/
+		125, /*Undeniable*/
+		525, /*CircumstancialWeb*/
+		80, /*StructureOfLimitations*/
+		280 /*LastMinuteObjection*/
 	};
 	int cost[Clearances::ClearanceCount]; //Current prices; grow each visit in beginVisit().
 
 	int paid[Clearances::ClearanceCount] = {};
-	double baseCostMult = 1.2;
+	double baseCostMult = 1.35;
 	double costMult = baseCostMult;
 	bool hasVisited = false;
 
