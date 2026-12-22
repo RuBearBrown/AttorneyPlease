@@ -52,6 +52,7 @@ var motion: Tween
 func _ready() -> void:
 	rest_y = position.y
 	toggled.connect(_lift)
+	_update_mask()
 
 
 func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
@@ -62,6 +63,17 @@ func set_evidence(evidence_type: EvidenceType, rank: int) -> void:
 	texture_normal = _sprite(sheet, pair[0])
 	texture_hover = _sprite(sheet, pair[1])
 	texture_pressed = texture_hover
+	_update_mask()
+
+
+func _update_mask() -> void:
+	var mask := material as ShaderMaterial
+	if not mask:
+		mask = ShaderMaterial.new()
+		mask.shader = preload("res://Scenes/evidence_mask.gdshader")
+		material = mask
+	mask.set_shader_parameter("closed_region", texture_normal.region)
+	mask.set_shader_parameter("open_region", texture_hover.region)
 
 
 func _sprite(sheet: Texture2D, bounds: Rect2) -> AtlasTexture:

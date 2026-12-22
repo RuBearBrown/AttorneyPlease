@@ -169,6 +169,7 @@ func _play_cards(selected: Array[TextureButton], reveals: Array[Dictionary]) -> 
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.texture = card.texture_normal
+		face.material = card.material
 		table.add_child(face)
 		table.move_child(face, table.get_node("Heading").get_index())
 		face.global_position = card.global_position
@@ -214,6 +215,7 @@ func _shred(selected: Array[TextureButton]) -> void:
 
 	var cutter := preload("res://Scenes/shredder.gd").new()
 	cutter.paper = selected.back().texture_normal
+	cutter.material = selected.back().material
 	cutter.size = pile.size
 	pile.add_child(cutter)
 	for i in selected.size():
